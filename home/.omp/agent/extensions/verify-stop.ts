@@ -15,8 +15,8 @@ import * as path from "node:path";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 
 const SCRIPT_CANDIDATES = [
-	path.join(os.homedir(), ".ccp/profiles/default/hooks/verify-stop/scripts/verify-stop.sh"),
-	path.join(os.homedir(), ".dotfiles/home/.ccp/hub/hooks/verify-stop/scripts/verify-stop.sh"),
+	path.join(os.homedir(), ".ccp/profiles/default/hooks/stop-gate/scripts/stop-gate.sh"),
+	path.join(os.homedir(), ".dotfiles/home/.ccp/hub/hooks/stop-gate/scripts/stop-gate.sh"),
 ];
 
 export default function verifyStop(pi: ExtensionAPI) {

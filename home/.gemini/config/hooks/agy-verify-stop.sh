@@ -2,7 +2,7 @@
 # Thin agy Stop adapter delegating to hub verify-stop.sh (single source of truth).
 set -euo pipefail
 
-HOOK_SCRIPT="$HOME/.dotfiles/home/.ccp/hub/hooks/verify-stop/scripts/verify-stop.sh"
+HOOK_SCRIPT="$HOME/.dotfiles/home/.ccp/hub/hooks/stop-gate/scripts/stop-gate.sh"
 [ -x "$HOOK_SCRIPT" ] || { echo '{}'; exit 0; }
 
 input=$(cat)
