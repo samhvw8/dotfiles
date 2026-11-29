@@ -66,6 +66,14 @@ path = 'sources/samhvw8--claude-code-profile'
 ref = 'main'
 installed = ['skills/ccp']
 
+[sources.'samhvw8/okf']
+registry = 'github'
+provider = 'git'
+url = 'https://github.com/samhvw8/okf.git'
+path = 'sources/samhvw8--okf'
+ref = 'main'
+installed = ['skills/okf']
+
 [sources.'samhvw8/thinking-skills']
 registry = 'github'
 provider = 'git'
@@ -80,7 +88,7 @@ provider = 'git'
 url = 'https://github.com/scaccogatto/okf-skills.git'
 path = 'sources/scaccogatto--okf-skills'
 ref = 'main'
-installed = ['skills/okf', 'skills/validate', 'skills/visualize', 'skills/backfill']
+installed = ['skills/visualize', 'skills/backfill']
 
 [sources.'typesafe-ai/skills']
 registry = 'github'
