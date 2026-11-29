@@ -1,0 +1,5 @@
+name: stop-gate
+type: Stop
+timeout: 15
+command: stop-gate.sh
+interpreter: bash
