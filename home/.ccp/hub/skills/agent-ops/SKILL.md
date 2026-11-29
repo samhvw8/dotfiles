@@ -13,6 +13,7 @@ every command: a shell variable does not survive between tool calls.
 harness-ops ls [--mine]                # panes: id, harness, label, folder, status; --mine: panes you started or attached (shows dialog/stalled/scope)
 harness-ops which <target>             # check which pane a target picks; never sends
 harness-ops read <target> [-n 40]      # look at a pane's screen without interrupting it
+harness-ops read <target> --image [--gray] [-n 40]   # the same screen as a PNG; prints its path (read it as an image)
 harness-ops send <target> "<message>"  # one tagged line, then Enter (msg is the same command)
 harness-ops send --clear-first <target> "<message>"   # /clear alone, wait for idle, then the message
 harness-ops slash [--wait] <target> /command          # a slash command, alone on its line
@@ -28,6 +29,7 @@ harness-ops pull <target>              # into your tab (move --to self)
 harness-ops swap <a> <b>               # trade the places of two panes
 harness-ops arrange [<tab>] --layout even|rows|columns|tiled|main-left|main-top [--main <pane>]
 harness-ops whoami
+harness-ops config [get|set|unset KEY [VALUE]]   # settings and where each comes from (spawn-backend)
 harness-ops task new <harness> --title T (--brief "..." | --brief-file F) --cwd D [--reuse <target>] [--command CMD] [--max N] [--timeout S]
                  [--sub-depth K] [--tree-max M] [--defer [--wait-ack S]]   # K levels it may start below it (default 0: a leaf)
 harness-ops task ls [--all] [--tree] | task show <id> | task send <id> "<text>"
@@ -62,6 +64,12 @@ that drops the environment (an omp `eval` kernel) makes `whoami` fail with `cann
 runs in`. There, pass the variable yourself, with the value from the parent shell:
 `ITERM_SESSION_ID=<value> harness-ops ...`. Put options before the target: everything after it is
 message text.
+
+**Where new panes open:** `spawn`, `task new` (without `--reuse`) and `task review` open on your own
+backend, unless the `spawn-backend` setting names another one (`harness-ops config` shows it and its
+source; `--backend` and `TERMCTL_SPAWN_BACKEND` win over it). With it set, a bare target such as a label
+resolves on both backends, so `read`, `send` and `close` reach those panes with no `--backend`. The
+setting is the user's: run `config set` only when the user asks.
 
 To reach Herdr from another terminal, run `harness-ops --backend hc <command>`, or `ls --all` to list
 every backend. A target like `hc:t7` routes by itself. On Herdr, `spawn` is refused until the Herdr app
@@ -126,6 +134,10 @@ template: `memory.md`.
   with the reason.
 - **Delegate** a task to the agent that already has the context.
 - **Check in:** use `read` first. It costs the other agent nothing. Send only when you need an answer.
+- **Text or image:** for a look (is it working, a layout, a dialog's shape, colors), `read --image` and
+  read the PNG: it costs about 2-3x fewer tokens than the text. For anything exact (a fingerprint, a
+  command, an error, text you will quote or parse), use text `read`. `--squeeze` shortens long runs of
+  one character; it is lossy, so never parse it.
 
 ## Task or subagent
 
