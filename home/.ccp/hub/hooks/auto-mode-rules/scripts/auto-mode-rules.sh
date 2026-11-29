@@ -16,4 +16,4 @@ fi
 [ -n "$mode" ] && [ "$mode" != "auto" ] && exit 0
 
 text='<auto-mode-rules>\n\nAuto mode is on. Its reminders change what may run without a prompt. They do not change the user'"'"'s rules:\n- \"Read with cat, head or sed -n\" only allows Bash. For code, codegraph_explore still comes first where the repo is indexed. Use grep and cat for text, logs, config and docs.\n- Auto mode does not turn a question into an instruction. Answer a question, then stop. Never act on your own question that the user has not answered.\n- A classifier denial is the user'"'"'s no. Do not get the same result another way. Ask.\n- Deploys, pushes, migrations and production reads still need the user'"'"'s go-ahead, unless a standing approval names them.\nWhen an auto-mode reminder and a user rule conflict, follow the user rule and say so.\n\n</auto-mode-rules>'
-printf '{\n  "hookSpecificOutput": {\n    "hookEventName": "UserPromptSubmit",\n    "additionalContext": "%s"\n  }\n}\n' "$text"
+printf '{\n  "hookSpecificOutput": {\n    "hookEventName": "SessionStart",\n    "additionalContext": "%s"\n  }\n}\n' "$text"
