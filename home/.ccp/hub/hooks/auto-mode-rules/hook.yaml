@@ -1,5 +1,5 @@
 name: auto-mode-rules
-type: UserPromptSubmit
+type: SessionStart
 timeout: 5
 command: auto-mode-rules.sh
 interpreter: bash

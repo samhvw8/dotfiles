@@ -41,6 +41,16 @@
       "command(cut)",
       "command(cargo fmt --check)",
       "mcp(grep/searchGitHub)"
+    ],
+    "ask": [
+      "command(git push)",
+      "command(git push*)",
+      "command(gh pr merge)",
+      "command(gh pr merge*)",
+      "command(gh release)",
+      "command(gh release*)",
+      "command(git tag)",
+      "command(git tag*)"
     ]
   },
   "pickerGrouping": "grouped",
