@@ -1,0 +1,25 @@
+{
+  "okf": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "bash ~/.ccp/hub/hooks/okf-docs/scripts/okf-docs.sh --format agy",
+        "timeout": 5
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "bash ~/.ccp/hub/hooks/okf-prompt/scripts/okf-prompt.sh --format agy",
+        "timeout": 5
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "bash ~/.ccp/hub/hooks/okf-stop/scripts/okf-stop.sh --format agy",
+        "timeout": 10
+      }
+    ]
+  }
+}

@@ -157,3 +157,9 @@ run = "bash $HOME/.dotfiles/mise/scripts/local-config.sh"
 description = "Check that every file in home/ is linked; list ccp hub items missing from the repository"
 tools = { python = "3.11" }
 run = "python3 $HOME/.dotfiles/mise/scripts/dot-check.py"
+
+# okf (github:samhvw8/okf): keep the search cache out of bundles, and point
+# okf init at the skill's templates (installed by ccp from samhvw8/okf).
+[env]
+OKF_CACHE_DIR = "{{env.HOME}}/.cache/okf"
+OKF_TEMPLATES = "{{env.HOME}}/.ccp/hub/skills/okf/templates"

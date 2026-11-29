@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-11-29
+* **Update**: Switched OKF tooling to the okf CLI: mise installs github:samhvw8/okf; the okf-docs and okf-stop hooks became wrappers around okf hook, plus a new okf-prompt hook; agy gets the okf plugin; the okf skill now comes from samhvw8/okf — [okf CLI and its hooks](/tools/okf.md).
+
 ## 2026-11-27
 * **Update** (uncommitted, waits for the termctl release that adds `--accept-trust`): hub skill `agent-ops`: a lead may pass `--accept-trust` to `spawn` and `task new`, so harness-ops answers Claude Code's folder-trust prompt when the folder is under a root in Sam's `~/.config/termctl/trust-roots`, and exits 6 outside them. Agents still never answer a trust prompt by hand and never edit that file. `superagent.md` makes Tier 0 pass the flag on every start; a trust prompt outside the roots still goes to Sam. Runs: nothing new (Sam writes the roots file).
 

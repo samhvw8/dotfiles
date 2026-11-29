@@ -1,0 +1,5 @@
+name: okf-prompt
+type: UserPromptSubmit
+timeout: 5
+command: okf-prompt.sh
+interpreter: bash

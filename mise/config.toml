@@ -87,6 +87,7 @@ herdr = "latest"
 "github:bendlang/bend" = "2.0.40"
 "npm:firebase-tools" = "latest"
 tree-sitter = "latest"
+"github:samhvw8/okf" = { version = "latest", minimum_release_age = "0s" }
 
 # Full install. Shared dotfiles and bootstrap entries are in conf.d/dotfiles.toml.
 [dotfiles]
