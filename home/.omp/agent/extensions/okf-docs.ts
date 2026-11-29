@@ -1,101 +1,56 @@
 /**
- * okf-docs — omp port of the Claude Code SessionStart hook in
- * ~/.ccp/hub/hooks/okf-docs. Project documentation is OKF (Open Knowledge Format).
+ * okf-docs — omp adapter for the okf hooks (https://github.com/samhvw8/okf).
  *
- * Carries NO OKF rules on purpose: the `okf` skill and the spec it bundles are the
- * single source of truth, so this can't drift from the spec. It only decides which
- * pointer the model gets:
- *   1. .okf/ found from cwd up to the git root -> bundle path + its root index.md
- *   2. git repo without a bundle               -> write docs as OKF via the skill
- *   3. outside a git repo, or skill missing    -> silent (nothing to document)
- *
- * Built once per session (the index is a session-start snapshot) and appended to each
- * turn's system prompt, so the text stays byte-stable for prompt caching and never
- * piles up in history.
+ * Delegates to the hub wrappers, which run the okf binary, so the text and the
+ * bundle search have one source of truth:
+ *   - session start: `okf hook session-start` (bundle pointer + root index), built once
+ *     per session and cwd and appended to the system prompt, so it stays byte-stable
+ *     for prompt caching.
+ *   - each user prompt: `okf hook prompt` (matching sections and decisions, or nothing),
+ *     added as a hidden custom message, so the system prompt never changes per turn.
+ * The stop check runs through verify-stop.ts -> stop-gate.sh -> okf-stop.
+ * Silent on any failure: a missing okf or a timeout never blocks a turn.
  */
+import { spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 
-const SKILLS_DIR = path.join(os.homedir(), ".omp/agent/skills");
-const MAX_INDEX_LINES = 60;
+const HUB = path.join(os.homedir(), ".ccp/hub/hooks");
+const SESSION_START = path.join(HUB, "okf-docs/scripts/okf-docs.sh");
+const PROMPT = path.join(HUB, "okf-prompt/scripts/okf-prompt.sh");
 
-const isDir = (p: string) => fs.statSync(p, { throwIfNoEntry: false })?.isDirectory() ?? false;
-
-function gitRoot(start: string): string | undefined {
-	for (let d = start; ; d = path.dirname(d)) {
-		if (fs.existsSync(path.join(d, ".git"))) return d;
-		if (path.dirname(d) === d) return undefined;
-	}
-}
-
-// Walk up from cwd to the git root; outside a repo only cwd itself counts, so a
-// personal ~/.okf never poses as project documentation.
-function findBundle(start: string, root: string): string | undefined {
-	for (let d = start; ; d = path.dirname(d)) {
-		if (isDir(path.join(d, ".okf"))) return path.join(d, ".okf");
-		if (d === root || path.dirname(d) === d) return undefined;
-	}
-}
-
-function indexSnapshot(bundle: string): string {
-	const index = path.join(bundle, "index.md");
-	let text: string;
-	try {
-		text = fs.readFileSync(index, "utf8");
-	} catch {
-		return "(No index.md at the bundle root.)";
-	}
-	const lines = text.replace(/\n$/, "").split("\n");
-	const head = lines.slice(0, MAX_INDEX_LINES).join("\n");
-	const more = lines.length - MAX_INDEX_LINES;
-	return `--- ${index} ---\n${head}${more > 0 ? `\n[... ${more} more lines, read the file for the rest]` : ""}`;
-}
-
-// omp doesn't expand Claude Code's ${CLAUDE_SKILL_DIR}; the OKF skills use it for
-// their scripts, and skill:// can't express their `../validate` sibling paths.
-const skillDirLine = `- In the okf, validate, visualize and backfill skills, \`\${CLAUDE_SKILL_DIR}\` means \`${SKILLS_DIR}/<skill-name>\`. omp doesn't expand it: substitute the absolute path yourself.`;
-
-function buildNote(cwd: string): string | undefined {
-	let start = path.resolve(cwd);
-	try {
-		start = fs.realpathSync(start);
-	} catch {}
-	const root = gitRoot(start);
-	const bundle = findBundle(start, root ?? start);
-	if (bundle) {
-		return `<okf_docs>
-This project's knowledge lives in an OKF (Open Knowledge Format) bundle: \`${bundle}\`
-- Before reading, writing or restructuring it, read \`skill://okf\` and follow it. The skill carries the spec: work from it, not from memory of OKF.
-- Treat the bundle as the project's documentation: consult it when it bears on the task, and update it in the same change as the code it describes.
-${skillDirLine}
-${indexSnapshot(bundle)}
-</okf_docs>`;
-	}
-	if (!root) return undefined;
-	return `<okf_docs>
-Documentation convention: project knowledge is written as OKF (Open Knowledge Format) bundles. None exists here yet.
-- When the task calls for documentation, read \`skill://okf\` first and follow it. The skill carries the spec: don't write OKF from memory.
-- READMEs, changelogs and agent config (AGENTS.md, CLAUDE.md, SKILL.md, rules) keep their own conventions.
-${skillDirLine}
-</okf_docs>`;
+function run(script: string, input: Record<string, unknown>): string | undefined {
+	if (!fs.existsSync(script)) return undefined;
+	const r = spawnSync("bash", [script], { input: JSON.stringify(input), encoding: "utf8", timeout: 5_000 });
+	if (r.status !== 0) return undefined;
+	const out = (r.stdout ?? "").trim();
+	return out || undefined;
 }
 
 export default function okfDocs(pi: ExtensionAPI) {
-	if (!isDir(path.join(SKILLS_DIR, "okf"))) return;
-
+	let session = `omp-${randomUUID()}`;
 	let note: string | null | undefined;
 	let noteCwd: string | undefined;
+
 	pi.on("session_start", () => {
+		session = `omp-${randomUUID()}`;
 		note = undefined;
 	});
+
 	pi.on("before_agent_start", async (event, ctx) => {
 		if (note === undefined || noteCwd !== ctx.cwd) {
-			note = buildNote(ctx.cwd) ?? null;
+			note = run(SESSION_START, { session_id: session, cwd: ctx.cwd, source: "startup", harness: "omp" }) ?? null;
 			noteCwd = ctx.cwd;
 		}
-		if (!note) return;
-		return { systemPrompt: [...event.systemPrompt, note] };
+		const prompt = (event as { prompt?: string }).prompt ?? "";
+		const hint = prompt.trim() ? run(PROMPT, { session_id: session, cwd: ctx.cwd, prompt, harness: "omp" }) : undefined;
+		if (!note && !hint) return;
+		return {
+			...(note ? { systemPrompt: [...event.systemPrompt, note] } : {}),
+			...(hint ? { message: { customType: "okf-context", content: hint, display: false } } : {}),
+		};
 	});
 }
