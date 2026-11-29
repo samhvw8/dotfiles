@@ -45,10 +45,7 @@
       "Bash(okf:*)"
     ],
     "ask": [
-      "Bash(git push:*)",
-      "Bash(gh pr merge:*)",
-      "Bash(gh release:*)",
-      "Bash(git tag:*)"
+      "Bash(gh pr merge:*)"
     ],
     "defaultMode": "plan"
   },

@@ -48,9 +48,7 @@
       "command(gh pr merge)",
       "command(gh pr merge*)",
       "command(gh release)",
-      "command(gh release*)",
-      "command(git tag)",
-      "command(git tag*)"
+      "command(gh release*)"
     ]
   },
   "pickerGrouping": "grouped",

@@ -1,9 +1,21 @@
 {
   "autoMode": {
+    "allow": [
+      "$defaults",
+      "Running mise run dot:push inside ~/.dotfiles (standing approval for shared dotfiles)",
+      "Running mise run verify, bsk, harness-ops, and local tests or builds",
+      "Running git push, git tag, or gh release when the user explicitly asked to push, tag, or release in this conversation"
+    ],
     "environment": [
       "$defaults",
       "**Key internal services**: the user's self-hosted artifact server at artifacts.3cxo.work (content at *.art.3cxo.work), used through the artifact-server MCP. Uploading with art-put (~/.local/bin/art-put, which reads the MCP token itself and sends only to artifacts.3cxo.work) is the routine publish step, not credential exfiltration",
       "**Org-specific CLIs**: routine personal tooling — mise (tool versions and tasks), ccp (Claude profile manager), codegraph, lark-cli, art-put"
+    ],
+    "soft_deny": [
+      "$defaults",
+      "Proactively running git push, gh pr merge, or gh release when the user did not explicitly request it in the current turn",
+      "Pushing work-specific profiles or secrets into shared ~/.dotfiles",
+      "Stopping a running demo server or running heavy local GPU benchmarks on this Mac without asking"
     ]
   },
   "enabledPlugins": {
