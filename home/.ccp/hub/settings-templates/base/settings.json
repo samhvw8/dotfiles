@@ -41,7 +41,8 @@
       "WebSearch",
       "Write",
       "mcp__codegraph",
-      "Bash(codegraph:*)"
+      "Bash(codegraph:*)",
+      "Bash(okf:*)"
     ],
     "ask": [
       "Bash(git push:*)",
