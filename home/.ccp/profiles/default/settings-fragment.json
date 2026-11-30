@@ -21,9 +21,10 @@
   "enabledPlugins": {
     "code-modernization@claude-plugins-official": true,
     "image-view@claude-image-view": true,
-    "prismantis@prismantis": true,
+    "prismantis@prismantis": false,
     "prompt-rail@oikon48": true,
-    "rust-analyzer-lsp@claude-plugins-official": true
+    "rust-analyzer-lsp@claude-plugins-official": true,
+    "prismantis@samhvw8-prismantis": true
   },
   "env": {
     "MEDIASIFT_ON": "me.ubuntu.home"
@@ -45,6 +46,13 @@
       "source": {
         "repo": "NahumLitvin/prismantis",
         "source": "github"
+      }
+    },
+    "samhvw8-prismantis": {
+      "source": {
+        "ref": "local",
+        "source": "git",
+        "url": "https://github.com/samhvw8/prismantis.git"
       }
     }
   },
@@ -115,6 +123,12 @@
     "prompt-rail@oikon48": {
       "options": {
         "mode": "vertical"
+      }
+    },
+    "prismantis@samhvw8-prismantis": {
+      "options": {
+        "highlightOutput": true,
+        "theme": "dracula"
       }
     }
   },
