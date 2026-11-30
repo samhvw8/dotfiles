@@ -135,22 +135,34 @@ repo_root() {
   local d="$1"
   while [ ! -d "$d" ] && [ "$d" != "/" ]; do d="${d%/*}"; [ -n "$d" ] || d="/"; done
   [ "$d" = "/" ] && return
-  cd -P "$d" 2>/dev/null && while [ ! -e .git ]; do up=$PWD; cd -P ..; [ "$PWD" = "$up" ] && exit 1; done && pwd -P
+  cd -P "$d" 2>/dev/null || return
+  # Not "while ...; done && pwd -P": a loop that ran its body ends with status 1.
+  while [ ! -e .git ]; do up=$PWD; cd -P ..; [ "$PWD" = "$up" ] && return; done
+  pwd -P
 }
 
 # Map each named path to its repo root, once per folder ("." is the cwd).
+# One perl process for all folders: a subshell per folder, and a "seen" string
+# that grew with every folder, took over 30 s on long transcripts.
+# Same rules as repo_root: the nearest existing folder, symlinks resolved, then
+# up to the first folder holding .git.
 cwd_root=""
 [ -n "$cwd" ] && cwd_root=$(repo_root "$cwd")
-: > "$state/roots"
-seen=$'\n'
-while IFS= read -r p; do
-  [ -z "$p" ] && continue
-  d="$p"; [ -d "$d" ] || d="${d%/*}"
-  case $seen in *$'\n'"$d"$'\n'*) continue ;; esac
-  seen="$seen$d"$'\n'
-  r=$(repo_root "$d")
-  [ -n "$r" ] && printf '%s\t%s\n' "$d" "$r" >> "$state/roots"
-done < <(cut -d' ' -f3- "$state/calls" | grep -vx '\.' | sort -u)
+cut -d' ' -f3- "$state/calls" | grep -vx '\.' | sort -u | perl -MCwd=abs_path -ne '
+  chomp; next if $_ eq "";
+  next if length($_) > 4096;  # base64 blobs in commands match the path regex; no real path is this long
+  my $d = $_; $d =~ s{/[^/]*$}{} unless -d $d;
+  next if $seen{$d}++;
+  my $e = $d;
+  while (!-d $e && $e ne "/") { $e =~ s{/[^/]*$}{}; $e = "/" if $e eq "" }
+  next if $e eq "/";
+  my $r = abs_path($e); next unless defined $r;
+  while (1) {
+    last if -e "$r/.git";
+    if ($r eq "/") { undef $r; last }
+    $r =~ s{/[^/]*$}{}; $r = "/" if $r eq "";
+  }
+  print "$d\t$r\n" if defined $r;' > "$state/roots"
 
 # Windows per root, "<root>\t<start>\t<end>", from each call that names the root.
 awk -v cwd="$cwd_root" '

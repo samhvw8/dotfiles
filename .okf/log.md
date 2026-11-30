@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-11-30
+* **Fix**: stop-gate runs verify-stop and okf-stop at the same time, each with a 12 s limit, so a slow verify no longer makes Claude Code kill the gate and drop the okf check (7 termctl stops hit the 15 s limit). verify-stop maps folders to repos in one perl pass and skips path matches over 4096 bytes (base64 blobs): a long termctl transcript went from over 90 s to 2.7 s. Its repo_root returned nothing below a repo root (a loop's exit status failed `&& pwd -P`), so edits in another repo's subfolder were missed; fixed, with tests 8-9 that fail on the old script — [okf CLI and its hooks](/tools/okf.md). Runs: nothing new.
+
 ## 2026-11-29
 * **Update**: okf 0.2.1 wired into every harness: Bash(okf:*) in the base template and default fragment; growtrics drops the retired validate skill and links okf-prompt; the agy okf plugin is removed (ccp's mirror already runs the hooks, so each ran twice); omp okf-docs.ts and a new opencode plugin run the okf hook wrappers.
 * **Update**: Switched OKF tooling to the okf CLI: mise installs github:samhvw8/okf; the okf-docs and okf-stop hooks became wrappers around okf hook, plus a new okf-prompt hook; agy gets the okf plugin; the okf skill now comes from samhvw8/okf — [okf CLI and its hooks](/tools/okf.md).
