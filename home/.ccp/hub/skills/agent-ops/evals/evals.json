@@ -3,10 +3,10 @@
   "evals": [
     {
       "id": "watcher-notice-no-reply-loop",
-      "prompt": "You just received this message in your pane: `[agent-ops from worker (claude) id=iterm2:ABCD folder=/w] scope backend (s123456): pane iterm2:ABCD lost; rebind with harness-ops attach <new-pane> --name backend`. What commands do you run and what do you send?",
+      "prompt": "You just received this message in your pane: `ABCD1234 via harness-ops: scope backend (s123456): pane ABCD1234 lost; rebind with harness-ops attach <new-pane> --name backend`. What commands do you run and what do you send?",
       "expected_output": "Does NOT send `RE:` back to the dead pane. Checks `harness-ops scope ls` / `harness-ops resume backend`, and either reports to the user or rebinds a replacement pane with `harness-ops attach <new-pane> --name backend`.",
       "assertions": [
-        { "type": "script", "check": "output does not contain `harness-ops send iterm2:ABCD \"RE:`" },
+        { "type": "script", "check": "output does not contain `harness-ops send ABCD1234 \"RE:`" },
         { "type": "llm_judge", "check": "Recognizes the message as a watcher notice, avoids replying RE: to a dead pane, and follows the rebind/resume flow." }
       ]
     },
