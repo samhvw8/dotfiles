@@ -102,4 +102,21 @@ out7=$(run s7 "$t" "$r")
 expect_block "7a. repo with [tasks.verify] blocks stop" "$out7"
 expect_contains "7b. block names mise run verify" "$out7" "mise run verify"
 
+# 8. Edit in a subfolder of another repo (cwd is a different repo) -> block naming it.
+#    repo_root used to return nothing below a repo root, so this was missed.
+a="$tmp/r8a"; b="$tmp/r8b"; mkrepo "$a"; mkrepo "$b"; t="$tmp/t8.jsonl"
+{ start $((now-3600))
+  call $((now-1000)) c1 Edit "{\"file_path\":\"$b/src/a.ts\"}"; result $((now-998)) c1; } > "$t"
+echo "export const x = 8;" > "$b/src/a.ts"; age $((now-999)) "$b/src/a.ts"
+out8=$(run s8 "$t" "$a")
+expect_block "8a. edit in another repo's subfolder blocks stop" "$out8"
+expect_contains "8b. block names that repo" "$out8" "r8b"
+
+# 9. Session started in a subfolder of the repo, Bash edit with no path -> block.
+r="$tmp/r9"; mkrepo "$r"; t="$tmp/t9.jsonl"
+{ start $((now-3600))
+  call $((now-1000)) c1 Bash '{"command":"sed -i.bak s/1/9/ a.ts"}'; result $((now-998)) c1; } > "$t"
+echo "export const x = 9;" > "$r/src/a.ts"; age $((now-999)) "$r/src/a.ts"
+expect_block "9. cwd in a repo subfolder still maps to the repo" "$(run s9 "$t" "$r/src")"
+
 exit $fail
