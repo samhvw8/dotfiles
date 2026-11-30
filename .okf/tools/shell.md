@@ -45,5 +45,12 @@ measurements: [zsh startup decision](/decisions/zsh-startup.md).
 Shift+Enter work inside tmux (needs tmux ≥ 3.3).[^tmux] Plugins through tpm
 (full installs).
 
+`prefix F` makes the focused pane the main pane (`termctl arrange active
+--layout main-top`). `prefix T` makes the next agent that waits on you the main
+pane and focuses it (`harness-ops arrange --take`). Both call the build in
+`~/.local/bin` (`mise run install` in `~/workspace/tools/termctl`) until a
+termctl release has these commands; on a machine without that build the keys
+show an error and change nothing.
+
 [^zshrc]: .zshrc
 [^tmux]: .tmux.conf
