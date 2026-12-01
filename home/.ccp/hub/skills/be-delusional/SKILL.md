@@ -1,6 +1,6 @@
 ---
 name: be-delusional
-description: "Push any measurable ask to its 10x-100x or zero-defect extreme with locked empirical oracles, a 5-rung approach ladder, boundary/commitment discipline, and a strict proof-of-wall rule that blocks early surrender. Use when the user asks to be delusional, go crazy, aim absurdly high, achieve an extreme target (100x faster, cut 90%, 0% flaky, zero crashes, delete half, prove every invariant, kill a whole bug class), or push past an 'impossible' ceiling on code or non-code work (performance, reliability, security, size, cost, data, docs, ops). For reframing a vague strategy or rewriting a prompt without execution, use ambition. Not for trivial edits or subjective taste work with no measurable oracle."
+description: "Push any measurable ask to its 10x-100x or zero-defect extreme with locked empirical oracles, a 5-rung approach ladder, boundary/commitment discipline, and a strict proof-of-wall rule that blocks early surrender. Use when the user asks to be delusional, go crazy, aim absurdly high, achieve an extreme target (100x faster, cut 90%, 0% flaky, zero crashes, delete half, prove every invariant, kill a whole bug class), or push past an 'impossible' ceiling on code or non-code work (performance, reliability, security, size, cost, data, docs, ops). Invoked with no concrete task, it first proposes candidate targets and waits for the user to pick. For reframing a vague strategy or rewriting a prompt without execution, use ambition. Not for trivial edits or subjective taste work with no measurable oracle."
 ---
 
 # Be Delusional
@@ -23,6 +23,12 @@ All mechanics run through `scripts/dl.py` (Python 3 stdlib, no git needed; defau
    - **No unasked commitments or silent boundary jumps:** exhaust in-boundary rungs first. Never apply an ungranted commitment (contract, reserved/prepaid purchase, relaxed SLA) or boundary switch (new language, dependency, runtime, vendor, architecture). **Absent owner:** keep only in-boundary verified changes, measure the bold option separately (reverted), and log it with `dl.py record-decision --status pending_owner`.
 
 ## Execution Workflow
+
+### Step 0: No concrete ask? Scout, propose, and wait
+Run this step when the skill is invoked with no task, or with one that names no metric ("be delusional on this repo"). A concrete measurable ask skips it.
+- Look read-only (code, tests, CI, data, bills, docs, recent history) and measure what is cheap to measure. Change no project file.
+- Propose 3-5 targets that differ in kind (speed, reliability, correctness, size, cost, docs/ops), as a table: the current number (measured, or "not measured"), the delusional target, the oracle that would judge it, effort and risk, and any boundary it may cross.
+- Recommend one and say why. Then stop and wait for the owner to pick or redirect; never self-select, even when the owner is absent.
 
 ### Step 1: Escalate, lock, and measure Rung 0
 - State the ask, the escalated delusional target, and the user's metric.
