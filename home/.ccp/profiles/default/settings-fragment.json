@@ -117,6 +117,7 @@
   "pluginConfigs": {
     "prismantis@prismantis": {
       "options": {
+        "highlightOutput": true,
         "theme": "dracula"
       }
     },
