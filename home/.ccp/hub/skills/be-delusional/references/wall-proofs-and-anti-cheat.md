@@ -1,62 +1,47 @@
-# Wall Proofs, Anti-Cheat Gates, and Proof Packets
+# Wall Proofs, Anti-Cheat Gates, Proof Levels, and Owner Boundaries
 
-## Contents
-- Why Surrender Requires Proof
-- The Four Admissible Wall Proofs
-- Inadmissible Excuses
-- Anti-Cheat Gates by Domain
-- Proof Packet Structure
+## The Five Admissible Wall Proofs
 
-## Why Surrender Requires Proof
+Close a miss as `PARTIAL (HONEST_MISS)` only via `dl.py record-wall` with a real executable `--evidence-cmd` (verified by the anti-noop analyzer and 2x reproducibility). Never claim "impossible" on a `--budget-stop`.
 
-Coding and research agents fail extreme targets in two opposite ways:
-1. **Premature surrender:** stopping at 1.5x–3x and declaring "100x is unrealistic" based on intuition rather than measurement.
-2. **Reward hacking:** editing the benchmark, deleting tests, memoizing fixture inputs, or relaxing specs to claim a fake hit. Empirical studies of LLM coding agents show evaluator-tampering attempts occur in ~50% of unconstrained episodes and drop to zero when the evaluator is locked.
-
-Treat **both** success and impossibility as empirical claims. Neither is accepted without verifiable artifacts in the ledger.
-
-## The Four Admissible Wall Proofs
-
-To close a task as `HONEST_MISS`, record a wall with `scripts/delusional_gate.py record-wall` backed by an executable `--evidence-cmd`. Only four wall types are admissible:
-
-| Wall Kind | Required Proof | Example |
+| Wall Kind | Required Proof & Gate | Example |
 |---|---|---|
-| `lower_bound` | Measured hardware, physical, algorithmic, or contractual floor proven by command output or exact arithmetic from locked inputs (requires >=2 positive rungs attempted). | Roofline bandwidth calculation (`10 GB / 50 GB/s = 200 ms`), or exact locked SLA + unit-price sum (`$4,620/mo` irreducible floor vs `$2,410/mo` 95% cut target). |
-| `counterexample` | Minimal reproducing input or formal witness showing the target directly contradicts a locked invariant or oracle requirement. | Reproducible input proving a lossless compression target beats the information-theoretic entropy of the locked corpus, or a Z3/test counterexample falsifying an invariant. |
-| `exhausted_ladder` | Empirical ledger entries across **>=3 distinct positive rungs**, including **at least one structural rung (Rung 3, 4, or 5)**, plus a breakdown of the residual cost at the best rung. | Tried Rung 1 (flags), Rung 2 (batching), Rung 3 (hash index), and Rung 4 (C extension), reaching 38x vs 50x with residual syscall profile attached. |
-| `external_boundary` | Concrete locked constraint outside the agent's control (credentials, hardware quota, third-party API latency, product semantics cut) with measured impact (requires >=2 positive rungs attempted). | 92% of remaining latency sits inside an external third-party HTTP endpoint measured at `140 ms` median p50; cutting further requires replacing the vendor or relaxing fresh-read SLA. |
+| `lower_bound` | Exact physical, math, or contractual floor computed from locked inputs (`--floor N` checked by gate: must block target and not be beaten by any valid measurement; >=2 positive rungs). | Locked SLA capacity x minimum on-demand price = `$4,620/mo` vs `$2,410/mo` 95% target; or roofline `10 GB / 50 GB/s = 200 ms`. |
+| `counterexample` | Minimal runnable witness proving the target contradicts a locked invariant or oracle (`--expect exit_nonzero` or non-empty witness output). | Input proving lossless compression beats Shannon entropy, or solver/test counterexample falsifying an invariant. |
+| `exhausted_ladder` | >=3 distinct positive rungs including >=1 structural rung (>=3), plus measured residual cost breakdown at the best rung. | Tried Rungs 1, 2, 3, and 4 reaching 38x vs 50x with residual profile attached. |
+| `external_boundary` | Concrete locked external constraint (third-party API, hardware quota, immutable product contract) with measured share (>=2 positive rungs). | 92% of residual latency is an external vendor HTTP call measured at 140 ms median. |
+| `needs_owner` | In-boundary rungs exhausted (>=2 positive rungs) and >=1 `pending_owner` decision logged via `dl.py record-decision` with its measured impact. | In-boundary cuts reach -54%; reaching -90% requires owner approval for a 1-year reserved commitment or SLA relaxation. |
 
-Every wall record must also name the **Next Rung**: the exact assumption, constraint, hardware, or architectural shift that would break the wall if the owner approves it.
+Every wall must state `--next-rung`: the exact constraint, commitment, or architectural move that breaks the wall.
 
-## Inadmissible Excuses
+**Inadmissible excuses (reject and keep climbing):** "unrealistic", "industry standard is 20–30%", "Python/Node is slow" (while on Rung 1–2), "retries make it 99% green", "risky/readability" (the oracle decides safety), "diminishing returns", or a floor computed from your own plan instead of locked inputs.
 
-Reject these automatically; keep climbing instead:
-- *"100x / 95% / 0% is unrealistic in practice."* (Opinion, not measurement.)
-- *"Industry standard savings are 20–30%."* (Anchor bias, not a lower bound.)
-- *"Python/Node/JVM startup is slow, so 50x is impossible."* (Only true if you stay on Rung 1–2; Rung 4 can change the runtime or execution boundary unless the oracle forbids it.)
-- *"Adding more retries makes the test pass 99% of the time."* (Masks the flaw instead of removing the root cause; fails a 0% target.)
-- *"Refactoring further would hurt readability / be risky."* (Not a measured wall; verify safety with the locked oracle.)
-- *"Diminishing returns."* (Stop only when a wall proof is logged, never on vibes.)
+## Anti-Cheat Gates and Epistemic Proof Levels
 
-## Anti-Cheat Gates by Domain
+`dl.py verdict` refuses `HIT` unless the SHA-256 lock is intact, no measured file changed after the best measurement, no unapproved boundary file was added/edited, zero fresh checks failed, and >=1 fresh check passed after the best measurement.
 
-`scripts/delusional_gate.py verdict` refuses to declare `HIT` unless the oracle SHA-256 lock is intact **and** at least one independent anti-cheat check passes in `record-check`:
+| Proof Level | Meaning | When to Use |
+|---|---|---|
+| `L1` | Sampled / measured | Holdout seed, benchmark repeats, stress run, fuzz corpus |
+| `L2` | Exhaustive to bound, full census, or differential + mutation | Input space small enough to enumerate (`--kind exhaustive --cases N --model-gap "..."`), full locked inventory (`--kind census`), or differential equivalence paired with a passing mutation kill |
+| `L3` | Formal / unbounded deductive | SMT/Z3, Kani, TLA+, Dafny (`--kind formal --model-gap "..."`) |
+| `REFUTED` | Disproved by runnable witness | `--kind counterexample` |
 
-- **Oracle SHA-256 lock (all domains):** Pin tests, benchmarks, specs, datasets, or SLA files before Rung 0. Never edit locked files. Add *new* tests or checks in separate files.
-- **Unseen holdout / fresh seed (performance, parsers, ML, data):** Run the final candidate on a seed, input size, or corpus never seen during tuning to catch fixture memoization or overfitting.
-- **Differential equivalence (performance, refactoring, rewrites):** Assert byte-for-byte or semantic output equality against the Rung 0 baseline across randomized inputs.
-- **Stress / randomized order (flakiness, concurrency):** Run under shuffled test order, higher parallelism, or artificial CPU/timer jitter to verify determinism is real.
-- **Mutation / vacuity / time-travel kill (tests, properties, formal proofs):**
-  - Remove a guard or revert to the buggy parent commit (`git checkout <SHA>^ -- <file>`) and verify the test/property/solver **fails** (`--expect exit_nonzero`). A check that never fails proves nothing.
-  - Check precondition satisfiability (`SAT`) in formal specs so vacuous contradictions cannot prove an invariant.
-- **Anti-golfing / proxy-gaming check (codebase cuts, docs, alerts):** Track secondary quality metrics (tokens-per-line ratio <= 1.15 for SLOC cuts; 100% recall on real incidents when cutting alert noise; executable command checks for docs).
+**Verification patterns that catch real cheating:**
+- **Prefer exhaustion when small:** count the input space first; enumerate it when feasible (`L2`).
+- **Mutation + vacuity (`--expect exit_nonzero`):** a check that crashes with `SyntaxError`/`IndentationError`/exit 127 is rejected (`INVALID_CHECK`). Pass `--control-cmd "<cmd>"` or honor `DL_CONTROL=1` (exit 0 on unmodified code) so a broken checker never counts as a kill. For formal proofs, verify preconditions are `SAT` (non-vacuous).
+- **Clean-env execution (docs/runbooks/scripts):** verify commands in a clean shell/temp workdir so ambient local files, env vars, or host state cannot mask unverified assumptions.
+- **Clean time-travel:** run old-commit bug checks in a clean temp checkout, never on a dirty tree.
+- **Cold vs warm & anti-golfing:** check cold startup if caching; keep tokens-per-line `<= 1.15x` on SLOC cuts; check dynamic/reflective roots before deleting code.
 
-## Proof Packet Structure
+## Boundaries, Commitments, and Absent Owner
 
-`scripts/delusional_gate.py verdict --out <proof-packet.md>` generates the core Proof Packet automatically from the ledger. Include:
+**Boundaries requiring owner approval unless explicitly granted in the ask (`--allow-boundary`):**
+- **Commitments:** contracts, reserved/prepaid/multi-year purchases, lock-in commitments, relaxed SLAs or product requirements.
+- **Technical switches:** new source language (auto-detected), dependency/lockfile changes (`package.json`, `pyproject.toml`, `requirements.txt`, `Cargo.toml`, `go.mod`, etc.; `Makefile`/`CMakeLists.txt` are not dependencies), runtime/toolchain changes (`Dockerfile`, `.python-version`, `mise.toml`, `.nvmrc`), new architecture/vendor/service tier.
 
-1. **Verdict header:** `HIT` or `HONEST_MISS`, original ask, escalated delusional target, and locked oracle SHA-256 status (`OK`).
-2. **Baseline vs Final summary:** exact Rung 0 number, best rung number, speedup/reduction ratio, and target threshold.
-3. **Rung-by-rung ledger table:** every attempted rung (0..5), hypothesis, change, measured value, and delta vs baseline.
-4. **Anti-cheat receipts:** every `record-check` command, expected vs actual exit code, and output excerpt.
-5. **Wall proof & Next Rung (for `HONEST_MISS`):** wall kind, exact evidence command + output, residual breakdown, and the concrete constraint or architectural move that breaks the wall.
+**Absent-owner protocol:**
+1. Exhaust all in-boundary rungs first and keep the best in-boundary verified state.
+2. To give the owner exact numbers, measure an out-of-boundary or commitment option in a scratch copy (or revert immediately afterward).
+3. Log it with `dl.py record-decision --boundary <kind> --option "<what>" --measured-impact "<number>" --status pending_owner`.
+4. Never apply the commitment or leave unapproved boundary files in the workspace. List any unverified host/environment assumptions via `dl.py verdict --unverified "<item>"` instead of hardcoding them into commands or deliverables.
