@@ -74,6 +74,14 @@ path = 'sources/samhvw8--okf'
 ref = 'main'
 installed = ['skills/okf']
 
+[sources.'samhvw8/skills-lab-public']
+registry = 'github'
+provider = 'git'
+url = 'https://github.com/samhvw8/skills-lab-public.git'
+path = 'sources/samhvw8--skills-lab-public'
+ref = 'main'
+installed = ['skills/be-delusional']
+
 [sources.'samhvw8/thinking-skills']
 registry = 'github'
 provider = 'git'

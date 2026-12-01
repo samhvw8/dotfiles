@@ -28,6 +28,9 @@ commit = '187231b5e41779ca9c66916db6bddd262d7d7425'
 [sources.'samhvw8/okf']
 commit = '32929f4f76b59973f96ac384d2a29746cacc2f4c'
 
+[sources.'samhvw8/skills-lab-public']
+commit = '3897b04c8c25bdfdc8b16d4c40986f7a94f023c4'
+
 [sources.'samhvw8/thinking-skills']
 commit = '807e3026fab2b2240d5eb81ed7304c81bad92aac'
 
