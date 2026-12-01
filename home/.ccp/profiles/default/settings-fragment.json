@@ -22,9 +22,9 @@
     "code-modernization@claude-plugins-official": true,
     "image-view@claude-image-view": true,
     "prismantis@prismantis": false,
+    "prismantis@samhvw8-prismantis": true,
     "prompt-rail@oikon48": true,
-    "rust-analyzer-lsp@claude-plugins-official": true,
-    "prismantis@samhvw8-prismantis": true
+    "rust-analyzer-lsp@claude-plugins-official": true
   },
   "env": {
     "MEDIASIFT_ON": "me.ubuntu.home"
@@ -57,7 +57,7 @@
     }
   },
   "inputNeededNotifEnabled": true,
-  "model": "opus",
+  "model": "fable",
   "modelSettings": {
     "claude-fable-5": {
       "effortLevel": "xhigh"
@@ -120,15 +120,15 @@
         "theme": "dracula"
       }
     },
-    "prompt-rail@oikon48": {
-      "options": {
-        "mode": "vertical"
-      }
-    },
     "prismantis@samhvw8-prismantis": {
       "options": {
         "highlightOutput": true,
         "theme": "dracula"
+      }
+    },
+    "prompt-rail@oikon48": {
+      "options": {
+        "mode": "vertical"
       }
     }
   },
