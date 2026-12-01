@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-01
+* 11:03 **Update**: Replaced hub skill be-delusional with the gen-3 fusion X (61-line SKILL.md, dl.py 980 lines) after it tied the seed on sealed tests
 * 09:32 **Update**: Added hand-made hub skill be-delusional (seed variant from the 261130 delusional-skills research, plus an owner-boundary rule) and linked it to the default profile
 
 ## 2026-11-30
