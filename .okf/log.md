@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-01
+* 09:32 **Update**: Added hand-made hub skill be-delusional (seed variant from the 261130 delusional-skills research, plus an owner-boundary rule) and linked it to the default profile
+
 ## 2026-11-30
 * **Addition**: tmux keys for agent panes: `prefix F` lays out the window with the focused pane as main, `prefix T` takes the next agent that waits on you (termctl `arrange active` / `harness-ops arrange --take`) — [shell setup](/tools/shell.md). Runs: nothing new.
 * **Update**: the `prismantis` mod comes from the `samhvw8-prismantis` fork again, now from its `local` branch (`https://github.com/samhvw8/prismantis.git#local`, plugin `prismantis@samhvw8-prismantis`, 0.51.0-local). `local` is upstream `main` plus the patch branches in the fork's `scripts/local-patches`: #643 (flowchart edge labels), word marks on long edited lines, and `git diff` output drawn as diff cards (on top of upstream PR #644). `prismantis@prismantis` stays known but disabled, so going back is one toggle. The fork's options are `theme: dracula` and `highlightOutput: true`. Only these keys went into `home/.ccp/profiles/default/settings-fragment.json`; the live `model: fable` was left uncaptured. Rebuild after an upstream release with `scripts/build-local.sh` in `~/workspace/oss/prismantis`. Runs: one patch stack to rebuild after each upstream release; a patch drops out when its PR merges.
