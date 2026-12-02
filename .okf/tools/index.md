@@ -5,6 +5,7 @@
 * [opencode configuration](opencode.md) - Which parts of ~/.config/opencode live in this repository, which ccp writes, and which stay machine-local.
 * [agy (Antigravity CLI) configuration](agy.md) - Which parts of ~/.gemini live in this repository, which ccp writes, which stay machine-local, and how auto mode behaves in headless runs.
 * [omp configuration](omp.md) - Which parts of ~/.omp/agent live in this repository, which ccp writes, and which stay machine-local.
+* [git-coworktree (copy-on-write worktrees)](git-coworktree.md) - The pinned git-coworktree tool, where agents use it, the Claude Code hook that makes them use it, and how to bump the pin.
 * [it2 (iTerm2 CLI)](it2.md) - The pinned it2 CLI for sending text to and reading from iTerm2 sessions, how mise installs it, and how to bump the pin safely.
 * [ccline (Claude Code status line)](ccline.md) - The pinned ccline status line with quota pace bars: mise install, config under ~/.config/ccline, risk review, and how to bump the pin.
 * [Parallax CLI](parallax.md) - How omp and agy reach Parallax through the parallax binary instead of an MCP server, how mise installs it from dl.3cxo.work, and how to share it with a px_ key.
