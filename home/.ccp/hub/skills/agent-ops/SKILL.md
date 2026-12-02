@@ -1,6 +1,7 @@
 ---
 name: agent-ops
 description: "Find, message and manage other agent sessions (Claude Code, omp, agy, opencode, codex) in iTerm2, tmux or Herdr: read screens, send messages, start or close sessions, hand tracked tasks to workers, attach long-running scopes, pair, run a live team or swarm, or toggle superagent mode for a session. Use when another live agent owns a repo, when delegating to a visible session or another model, when the user says 'ask the X agent', 'tell omp to', 'pair with omp', 'run a swarm', 'enter/exit superagent mode', and whenever a message ending with '— <pane id> via harness-ops' arrives (also the older [agent-ops from ...], [agent-msg from ...] or [task ...] forms, and inside Herdr's hc tag). Not for subagents you spawn yourself or panes over SSH."
+argument-hint: "[superagent on [context] | superagent off | superagent status | pair | live-team | swarm] <request>"
 ---
 
 # agent-ops
