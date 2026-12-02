@@ -1,0 +1,6 @@
+name: coworktree-add
+type: PreToolUse
+matcher: "Bash"
+timeout: 5
+command: coworktree-add.sh
+interpreter: bash

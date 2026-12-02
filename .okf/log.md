@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-03
+* 06:41 **Addition**: hub hook `coworktree-add` (PreToolUse, `Bash`), linked to `default` and `growtrics`: it denies a plain `git worktree add` and names `git coworktree add`, so Claude Code agents use copy-on-write worktrees without being told. It denies and does not rewrite, because auto mode rejects an input a hook changed after the review. `command git worktree add` passes. New concept [git-coworktree](/tools/git-coworktree.md). Tested: 19 unit cases, and a live deny, a coworktree pass and the way out in a running session. Runs: one `jq` call on shell commands that contain `worktree` and `add`.
 * 00:04 **Update**: **Update**: hub skill `agent-ops` follows termctl v0.16.0: `SKILL.md` says how to close and reopen a harness without losing its role (same pane, same session; Claude Code only), that a rebind by name keeps the scope's limits, and that `send` to a pane at a shell exits 6; `memory.md` gets a row for a pane at a shell; `superagent.md` says to restart in the same pane. Runs: nothing new.
 
 ## 2026-12-02
