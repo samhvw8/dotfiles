@@ -47,6 +47,15 @@
       ]
     },
     {
+      "id": "lead-coordinates-its-segment",
+      "prompt": "You are the area lead for `backend` (attached with --sub-depth 1) in superagent mode. The superagent sends: 'Add CSV export to the reports API, with tests, and get CI green.' What do you do in this turn and after each report?",
+      "expected_output": "Splits the request, starts or reuses workers with `harness-ops task new`, updates its note, reports up and ends its turn. Later it unblocks, checks and accepts the workers, and reports the result.",
+      "assertions": [
+        { "type": "script", "check": "contains `task new`" },
+        { "type": "llm_judge", "check": "The lead does not write the code, run the tests or watch CI itself; it delegates, keeps the agents going and checks the results." }
+      ]
+    },
+    {
       "id": "superagent-off-clean-winddown",
       "prompt": "Exit superagent mode for this session. You currently have two attached scopes (`advisor` and `research`) and one ready Tier 2 task `t9a1b2c`.",
       "expected_output": "Writes an active-state handoff note via `harness-ops note handoff`, detaches `advisor` and `research` via `harness-ops detach` (leaving panes open and stopping the 30 s idle watcher), handles `t9a1b2c` (`task accept t9a1b2c --close` or reports to user if unverified), and returns to normal single-agent mode.",

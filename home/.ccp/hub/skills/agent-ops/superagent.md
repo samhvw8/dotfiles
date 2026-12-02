@@ -1,24 +1,40 @@
 # agent-ops: superagent mode
 
 Part of the agent-ops skill (`SKILL.md` next to this file has the commands). Superagent mode turns
-the current session into a receptionist that routes work to long-term area leads, an optional
-advisor, and short-lived workers. It adapts to **workload** (concurrency, quota) and **worktype**
+the current session into the coordinator of the whole run (the receptionist). It routes work to
+long-term area leads, each the coordinator of its segment, plus an optional advisor and short-lived workers. It adapts to **workload** (concurrency, quota) and **worktype**
 (build, research, writing, ops, or mixed). Toggle it on or off per session; nothing loads when off.
 
-## Stay free: delegate long work
+## Coordinators: the superagent and its leads
 
-The receptionist stays free for Sam and the leads, so its own turns stay short. Judge a job by whether it
-holds your turn, not by its kind.
+Two levels coordinate, agents below them do the work. The superagent (the receptionist) coordinates
+the whole run. Each lead is a smaller coordinator for its own segment. Neither does the segment's work.
 
-- **Do it yourself** when it is a short look (read, search, check a state) or coordination (route,
-  message, decide, ask Sam, keep the note).
+| Who | Takes from | Sends to | Keeps track of |
+|---|---|---|---|
+| Superagent | Sam | The segment's lead (started or reused; a one-off job with no segment may go straight to a worker) | Every lead, and what waits on Sam |
+| Lead | The superagent, or Sam directly | Agents it starts for the job: workers, verifiers, subagents | Its segment's plan, its agents, its note |
+| Agent | Its lead | Nobody below it; it reports to its lead | Its own job |
+
+**Both stay free.** Judge a job by whether it holds your turn, not by its kind:
+
+- **Do it yourself** when it is a short look (read, search, check a state) or coordination (plan, split,
+  route, message, decide, check a result, keep the note).
 - **Delegate it** when it would keep you working or waiting, however it starts. A job that starts fast
   but must be followed to its end counts. In doubt, delegate.
 - **Approval covers the job, not who does it.** Sam's yes does not make it yours to run.
-- **Pick the owner your harness and the run allow:** the lead that holds the area, else a worker. Give it
-  the goal, any live handle (a session ID, a URL, a log) and the check. Someone always owns the follow-up.
+- **Hand over** the goal, any live handle (a session ID, a URL, a log) and the check.
 - **Then end your turn;** the report wakes you. Do not block or poll for it.
 - **Already in a long job?** Hand over the rest the same way and stop.
+
+**The lead also keeps its agents going** until the request is done:
+
+- Start an agent for each job it splits off, or reuse one that already holds the context. Independent jobs run side by side.
+- Keep each agent moving: answer its questions and safe dialogs, send the next round, act on a stall.
+  If one fails or dies, follow `SKILL.md` (## Task or subagent); never restart an unexplained kill.
+- Judge the result against the request from its evidence. A check that takes time goes to a verifier, never to
+  you. Send the work back if it falls short, then accept it and close what is finished.
+- Report up at each milestone, and when blocked. The superagent talks to the lead, not to its agents.
 
 ## The superagent note
 
@@ -75,6 +91,9 @@ Updated: <local time>
      `harness-ops attach <pane> --name <area> --about "note: <agent note path>; worktype: <type>" --sub-depth 1`.
      Each area lead and the advisor is a long-term agent with its own agent note (`memory.md`). Reuse an
      area's existing name and note when `scope ls --all` or the notes folder has one.
+     Then tell each lead its part: `harness-ops send <area> "You lead <area> as its coordinator. Read <path of
+     this file>, section Coordinators: start agents for the work and keep them going. Note: <note path>."`
+     A lead started with `task new` gets `--sub-depth 1` and the same line in its brief.
   4. Start or attach one **advisor** (role `advisor`, `--sub-depth 1`) only for 2+ concurrent areas,
      open design or research, or high-risk delivery. An agy advisor follows `roster.md` (## agy members).
 - **Status (`superagent status`):** run `harness-ops scope ls --tree` and `task ls --tree`. Report the
@@ -84,7 +103,7 @@ Updated: <local time>
   `harness-ops log --scope <name> --since <that time>` and update the note.
 - **A lead or the advisor crashed** (`scope <name> (...): pane ... exited/lost`): start a replacement
   from `roster.md`, rebind it with `harness-ops attach <new-pane> --name <name> --about "note: <its note path>" --sub-depth 1`,
-  and send it: read your note, then run `harness-ops resume <name>`.
+  and send it: read your note and the Coordinators section here, then run `harness-ops resume <name>`.
 - **Off (`superagent off`):**
   1. File the superagent note as the handoff: `harness-ops note handoff --file <note path>`.
   2. Run `harness-ops detach <scope>` on each attached scope. It leaves the panes open and stops the
@@ -113,9 +132,9 @@ termctl enforces the depth through `--sub-depth` (exit 6). Models come from `ros
 
 | Tier | Who | `--sub-depth` | How it starts | Safe actions without Sam |
 |---|---|---|---|---|
-| 0 | Receptionist: this session, in any harness | root | Never started | Only short reads and coordination (## Stay free: delegate long work): intake, routing, `ls`/`scope ls`/`read`, attaching area leads, `answer`/`deny` on safe in-brief dialogs, workers for clear briefs, `--accept-trust` on every `spawn`/`task new` (it only trusts folders under the user's trust roots) |
+| 0 | Receptionist: this session, in any harness | root | Never started | Only short reads and coordination (## Coordinators): intake, routing, `ls`/`scope ls`/`read`, attaching area leads, `answer`/`deny` on safe in-brief dialogs, workers for clear briefs, `--accept-trust` on every `spawn`/`task new` (it only trusts folders under the user's trust roots) |
 | 1 | `advisor` (review and drift audits) | `1` | `attach` | Plans, specs, review, `progress.md` drift audits, spawning `deep` when truly blocked. Read-only unless the brief grants edits |
-| 1 | Area lead (one workstream) | `1` | `attach <pane> --name <area> --sub-depth 1` | Owns one area, starts tier 2 workers and verifiers by its worktype, reports milestones with `harness-ops report` |
+| 1 | Area lead (one workstream) | `1` | `attach <pane> --name <area> --sub-depth 1` | Coordinates one area (## Coordinators): splits the request, starts tier 2 workers and verifiers by its worktype, keeps them going and checks them, reports milestones with `harness-ops report` |
 | 2 | Worker (`builder` or `fast`) | `0` | `task new` | Works inside the brief's scope fence, keeps `progress.md` when required, reports with `task done` |
 | 2 | Verifier (`fast` or `builder`) | `0` | `task new` / `--reuse` | Runs the external check on its slice; reports pass or fail with the raw output |
 | 2 | `deep` (advisor only) | `0` | `task new` | Settles one narrowed deadlock, high-stakes trade-off, or second-family audit; closed after the verdict |
