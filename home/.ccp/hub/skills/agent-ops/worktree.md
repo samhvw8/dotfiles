@@ -22,16 +22,23 @@ For its own worktree and branch:
 
 ```bash
 grep -qx '.claude/worktrees/' <repo>/.git/info/exclude || echo '.claude/worktrees/' >> <repo>/.git/info/exclude
-git -C <repo> worktree add <repo>/.claude/worktrees/<task> -b agent/<task>
+git -C <repo> coworktree add <repo>/.claude/worktrees/<task> -b agent/<task>
 harness-ops task new omp --title "<task>" --cwd <repo>/.claude/worktrees/<task> --brief "..."
 ```
 
+- `git coworktree add` (mise global, `github:dwisiswant0/git-coworktree`) is `git worktree add` with
+  copy-on-write clones: same options, same output. If it is missing on a machine, use
+  `git worktree add`. Every other subcommand (`list`, `remove`) is git's own.
 - The worktree starts at `HEAD`, without your uncommitted changes: commit what the worker needs
   first, or name the base (`... -b agent/<task> <base>`).
 - If `agent/<task>` already exists, pick a new name; reuse an old branch only when you mean to continue
-  its work (`git -C <repo> worktree add <path> agent/<task>`).
-- A new worktree has no untracked files: say in the brief what to set up there (`mise trust`, the
-  project's install task, a copied `.env`).
+  its work (`git -C <repo> coworktree add <path> agent/<task>`).
+- A new worktree has no untracked files, except the ignored files that the repo's `.worktreeinclude`
+  lists: `git coworktree add` clones them from the source worktree (for a worktree made another way,
+  run `git -C <repo> coworktree include <path>`). Good entries are `.env` and `node_modules/`. Never
+  list `.venv`: it holds absolute paths, so the copy runs the source worktree's code. Say in the brief
+  what is still to set up there (`mise trust`, `uv sync`, the install task when the branch's lockfile
+  differs from the source's).
 - Say in the brief that it works on branch `agent/<task>` and commits there.
 - **After you accept the task,** merge the branch (commit your own changes to the same files first), then
   `git -C <repo> worktree remove <repo>/.claude/worktrees/<task>` and `git -C <repo> branch -d agent/<task>`.
