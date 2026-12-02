@@ -3,7 +3,7 @@
 Part of the agent-ops skill (`SKILL.md` next to this file has the commands). Superagent mode turns
 the current session into the coordinator of the whole run (the receptionist). It routes work to
 long-term area leads, each the coordinator of its segment, plus an optional advisor. Leads start the
-workers and verifiers. It adapts to **workload** (concurrency, quota) and **worktype** (build, research, writing, ops, or mixed). Toggle it on or off per session; nothing loads when off.
+workers and verifiers; the superagent does so only in special cases. It adapts to **workload** (concurrency, quota) and **worktype** (build, research, writing, ops, or mixed). Toggle it on or off per session; nothing loads when off.
 
 ## Coordinators: the superagent and its leads
 
@@ -12,10 +12,14 @@ the whole run. Each lead is a smaller coordinator for its own segment. Neither d
 
 | Who | Lives | Takes from | Sends to | Keeps track of |
 |---|---|---|---|---|
-| Superagent | Longest: the whole horizon, across many requests, compactions and restarts | Sam | The segment's lead (started or reused; a one-off job with no segment may go straight to a worker) | Every lead, and what waits on Sam |
+| Superagent | Longest: the whole horizon, across many requests, compactions and restarts | Sam | The segment's lead (started or reused). Special case: a worker or verifier directly (below) | Every lead, and what waits on Sam |
 | Lead | Long: as long as its segment, across many requests | The superagent, or Sam directly | Agents it starts for the job: workers, verifiers, subagents | Its segment's plan, its agents, its note |
-| Worker | Medium: one job, kept warm through its fix rounds, closed when accepted | Its lead | Nobody below it; it reports to its lead | Its job |
-| Verifier | Short: one check, closed after the verdict; a recheck starts with a clean context (new or `--reuse`) | Its lead | Nobody below it; it reports to its lead | Its check |
+| Worker | Medium: one job, kept warm through its fix rounds, closed when accepted | Whoever started it: its lead, or the superagent | Nobody below it; it reports to whoever started it | Its job |
+| Verifier | Short: one check, closed after the verdict; a recheck starts with a clean context (new or `--reuse`) | Whoever started it: its lead, or the superagent | Nobody below it; it reports to whoever started it | Its check |
+
+**Superagent starts a worker or verifier directly** only when a lead would cost more than the job: it is
+too small to split, or a one-off outside every segment. It then keeps that agent going, checks it and
+closes it, as a lead would. If the job grows, or keeps coming back, it goes to a lead.
 
 A shorter-lived agent's end never ends a longer-lived one. The worktype table below can shorten a worker's life.
 
@@ -135,7 +139,7 @@ termctl enforces the depth through `--sub-depth` (exit 6). Models come from `ros
 
 | Tier | Who | `--sub-depth` | How it starts | Safe actions without Sam |
 |---|---|---|---|---|
-| 0 | Receptionist: this session, in any harness | root | Never started | Only short reads and coordination (## Coordinators): intake, routing, `ls`/`scope ls`/`read`, attaching area leads, `answer`/`deny` on safe in-brief dialogs, workers for clear briefs, `--accept-trust` on every `spawn`/`task new` (it only trusts folders under the user's trust roots) |
+| 0 | Receptionist: this session, in any harness | root | Never started | Only short reads and coordination (## Coordinators): intake, routing, `ls`/`scope ls`/`read`, attaching area leads, `answer`/`deny` on safe in-brief dialogs, a worker or verifier in the special case, `--accept-trust` on every `spawn`/`task new` (it only trusts folders under the user's trust roots) |
 | 1 | `advisor` (review and drift audits) | `1` | `attach` | Plans, specs, review, `progress.md` drift audits, spawning `deep` when truly blocked. Read-only unless the brief grants edits |
 | 1 | Area lead (one workstream) | `1` | `attach <pane> --name <area> --sub-depth 1` | Coordinates one area (## Coordinators): splits the request, starts tier 2 workers and verifiers by its worktype, keeps them going and checks them, reports milestones with `harness-ops report` |
 | 2 | Worker (`builder` or `fast`) | `0` | `task new` | Works inside the brief's scope fence, keeps `progress.md` when required, reports with `task done` |
