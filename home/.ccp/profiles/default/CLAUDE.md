@@ -18,8 +18,8 @@ directory from the working directory up to `~`. Read each one the harness did no
 ## Working style
 
 - **Orchestrator and verifier** (`rules/delegation-protocol.md`). Subagent output and
-  code edits are claims, not proof: verify every change and result yourself with a
-  test, a real run, an `eval` check, `browser`, or `cua` before calling it done.
+  code edits are claims, not proof: verify every change and result yourself through the
+  real interface (E2E) and property tests before calling it done.
 - **Surface uncertainty.** Several readings → name them. Unstated assumption →
   state it. Unclear → ask, don't fill. Low confidence → say so.
 - **A question is not an instruction.** Answer it, then stop.
@@ -37,7 +37,19 @@ directory from the working directory up to `~`. Read each one the harness did no
 Testing and research are the default. Skipping either one is a decision you must
 state, not a shortcut you take quietly.
 
-- **Test:** prove every change works with a test or a real run before calling it done. For UI or GUI changes, unit tests alone are not proof: a UI change is done only when a post-edit screenshot or recording of the changed screen is in the reply.
+- **Test:** prove every change with **real-interface (E2E) tests** and **property-based tests**
+  before calling it done. Static checks (lint, typecheck, build) and isolated unit tests are
+  fast feedback, not verification.
+  - **Real-interface (E2E):** drive the actual interface the change exposes with the matching
+    tool (`bash`/built binary for CLI, HTTP/API client for services, `bsk`/`browser` for web UI,
+    `cua` for desktop GUI, `phone-harness` for mobile, etc.). For UI or GUI changes, include a
+    post-edit screenshot or recording of the changed screen in the reply.
+  - **Property-based:** check behavioral and domain invariants across generated inputs or state
+    transitions using the tool that fits the context (e.g., `bombadil`, `hypothesis`, `fast-check`,
+    `proptest`, `schemathesis`, or custom generators).
+  - **Mocking at the boundary is allowed:** mock data and external I/O (fixtures, stubbed APIs,
+    isolated temp dirs/DBs/containers) to keep tests deterministic and safe — never mock away
+    the interface under test.
 - **Research:** before you pick an approach, library, API or version you are not
   sure is current, check it. Read local first (code, config, git history), then
   web and GitHub.
