@@ -67,8 +67,8 @@ and cf auth everywhere.
 * A new machine gets `[vars]` and the commented `[env]` scaffold automatically;
   the values are yours to fill in.
 * The values are plaintext; keep backups of this file private.
-* mise's GitHub token is not stored here: `settings.github.credential_command
-  = "gh auth token"` fetches it only when mise calls the GitHub API
+* mise's GitHub token is not stored here: `settings.github.credential_command`
+  runs the real `gh auth token` (not the shim) and fetches it only when mise calls the GitHub API
   ([zsh startup decision](/decisions/zsh-startup.md)).
 
 [^setup]: setup.sh
