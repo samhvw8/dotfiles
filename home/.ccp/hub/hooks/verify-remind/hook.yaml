@@ -1,0 +1,6 @@
+name: verify-remind
+type: PreToolUse
+matcher: "Bash"
+timeout: 5
+command: verify-remind.sh
+interpreter: bash
