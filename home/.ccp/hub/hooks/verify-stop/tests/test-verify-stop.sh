@@ -53,23 +53,23 @@ echo "export const x = 2;" > "$r/src/a.ts"; age $((now-999)) "$r/src/a.ts"
 expect_block "2a. code changed without test blocks first stop" "$(run s2 "$t" "$r")"
 expect_pass  "2b. second stop with same state allows stop" "$(run s2 "$t" "$r")"
 
-# 3. Code changed, test ran after edit -> allow.
+# 3. Code changed, real-interface E2E/verify ran after edit -> allow.
 r="$tmp/r3"; mkrepo "$r"; t="$tmp/t3.jsonl"
 { start $((now-3600))
   call $((now-1000)) c1 Edit "{\"file_path\":\"$r/src/a.ts\"}"; result $((now-998)) c1
-  call $((now-900)) c2 Bash '{"command":"vitest run"}'; result $((now-895)) c2; } > "$t"
+  call $((now-900)) c2 Bash '{"command":"mise run verify"}'; result $((now-895)) c2; } > "$t"
 echo "export const x = 3;" > "$r/src/a.ts"; age $((now-999)) "$r/src/a.ts"
-expect_pass "3. code changed with test run after edit allows stop" "$(run s3 "$t" "$r")"
+expect_pass "3. code changed with E2E verify run after edit allows stop" "$(run s3 "$t" "$r")"
 
-# 4. UI file (.tsx) changed, unit test ran but no bsk/cua/screenshot -> block.
+# 4. UI file (.tsx) changed, E2E non-UI run only (no real UI driver) -> block.
 r="$tmp/r4"; mkrepo "$r"; t="$tmp/t4.jsonl"
 { start $((now-3600))
   call $((now-1000)) c1 Edit "{\"file_path\":\"$r/src/App.tsx\"}"; result $((now-998)) c1
-  call $((now-900)) c2 Bash '{"command":"vitest run"}'; result $((now-895)) c2; } > "$t"
+  call $((now-900)) c2 Bash '{"command":"vitest run e2e"}'; result $((now-895)) c2; } > "$t"
 echo "export function App() { return <h1>hi</h1>; }" > "$r/src/App.tsx"; age $((now-999)) "$r/src/App.tsx"
 out4=$(run s4 "$t" "$r")
-expect_block "4a. UI file with unit test only blocks stop" "$out4"
-expect_contains "4b. block mentions UI visual check" "$out4" "UI changed without a visual check"
+expect_block "4a. UI file without real UI driver blocks stop" "$out4"
+expect_contains "4b. block mentions real UI check" "$out4" "UI changed without a real UI check"
 
 # 5. UI file (.tsx) changed, bsk screenshot ran after edit -> allow.
 r="$tmp/r5"; mkrepo "$r"; t="$tmp/t5.jsonl"
@@ -118,5 +118,50 @@ r="$tmp/r9"; mkrepo "$r"; t="$tmp/t9.jsonl"
   call $((now-1000)) c1 Bash '{"command":"sed -i.bak s/1/9/ a.ts"}'; result $((now-998)) c1; } > "$t"
 echo "export const x = 9;" > "$r/src/a.ts"; age $((now-999)) "$r/src/a.ts"
 expect_block "9. cwd in a repo subfolder still maps to the repo" "$(run s9 "$t" "$r/src")"
+
+# 10. Property: static checks and unit-test-only commands never satisfy verification.
+idx=0
+for cmd in \
+  "tsc --noEmit" \
+  "eslint ." \
+  "ruff check src" \
+  "mypy src" \
+  "cargo clippy" \
+  "cargo build" \
+  "vitest run" \
+  "pytest tests/unit/test_a.py" \
+  "cargo test" \
+  "go test ./..."
+do
+  idx=$((idx + 1))
+  r="$tmp/r10_$idx"; mkrepo "$r"; t="$tmp/t10_$idx.jsonl"
+  { start $((now-3600))
+    call $((now-1000)) c1 Edit "{\"file_path\":\"$r/src/a.ts\"}"; result $((now-998)) c1
+    call $((now-900)) c2 Bash "$(jq -cn --arg c "$cmd" '{command:$c}')"; result $((now-895)) c2; } > "$t"
+  echo "export const x = $((100 + idx));" > "$r/src/a.ts"; age $((now-999)) "$r/src/a.ts"
+  expect_block "10.$idx. static/unit-only ($cmd) blocks stop" "$(run "s10_$idx" "$t" "$r")"
+done
+
+# 11. Property: real-interface E2E and property-test commands satisfy code verification.
+idx=0
+for cmd in \
+  "mise run verify" \
+  "pytest tests/e2e/test_cli.py" \
+  "vitest run tests/property.spec.ts" \
+  "pytest tests/test_properties.py" \
+  "bombadil terminal test ./bin/app" \
+  "schemathesis run http://127.0.0.1:8000/openapi.json" \
+  "curl -sf http://127.0.0.1:8000/health" \
+  "cua click --app Finder" \
+  "phone-harness tap 100 200"
+do
+  idx=$((idx + 1))
+  r="$tmp/r11_$idx"; mkrepo "$r"; t="$tmp/t11_$idx.jsonl"
+  { start $((now-3600))
+    call $((now-1000)) c1 Edit "{\"file_path\":\"$r/src/a.ts\"}"; result $((now-998)) c1
+    call $((now-900)) c2 Bash "$(jq -cn --arg c "$cmd" '{command:$c}')"; result $((now-895)) c2; } > "$t"
+  echo "export const x = $((200 + idx));" > "$r/src/a.ts"; age $((now-999)) "$r/src/a.ts"
+  expect_pass "11.$idx. E2E/property ($cmd) allows stop" "$(run "s11_$idx" "$t" "$r")"
+done
 
 exit $fail

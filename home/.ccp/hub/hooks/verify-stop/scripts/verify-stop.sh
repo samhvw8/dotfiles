@@ -80,12 +80,12 @@ if [ -f "$transcript" ]; then
     jq -rn '
       def ep: if type == "string" then (try (sub("\\.[0-9]+"; "") | fromdateiso8601) catch null) else null end;
       def is_ui($n; $c):
-        ($n | test("bsk|cua|browser|playwright|playwriter|screenshot"; "i")) or
-        ($c | test("(^|[^a-zA-Z0-9])(bsk|cua|browser|playwright|playwriter|screenshot)([^a-zA-Z0-9]|$)"; "i"));
+        ($n | test("bsk|cua|browser|playwright|playwriter|screenshot|phone[-_]?harness"; "i")) or
+        ($c | test("(^|[^a-zA-Z0-9])(bsk|cua|browser|playwright|playwriter|screenshot|phone[-_]?harness|xcrun[[:space:]]+simctl|adb|maestro|appium)([^a-zA-Z0-9]|$)"; "i"));
       def is_verify($n; $c):
         is_ui($n; $c) or
         ($n | test("bombadil"; "i")) or
-        ($c | test("(^|[^a-zA-Z0-9_])(test|pytest|vitest|jest|verify|check|build|bombadil|tsc|mypy|pyright|eslint|ruff|clippy)([^a-zA-Z0-9_]|$)|cargo[[:space:]]+test|go[[:space:]]+test|mise[[:space:]]+run"; "i"));
+        ($c | test("(^|[^a-zA-Z0-9])(verify|e2e|end[-_]?to[-_]?end|integration|smoke|acceptance|propert(y|ies)|prop[-_]?test|test[-_]?prop|fuzz|bombadil|hypothesis|fast[-_]?check|proptest|quickcheck|schemathesis|curl|httpie|xh|grpcurl|websocat)([^a-zA-Z0-9]|$)|mise[[:space:]]+run[[:space:]]+verify"; "i"));
       reduce inputs as $e ({u: [], r: {}};
         if $e.type == "assistant" then
           .u += [$e.message.content[]? | select(.type == "tool_use")
@@ -229,12 +229,12 @@ while IFS= read -r r; do
 
   if [ -n "$untested" ]; then
     files=$(format_files "$(printf '%s\n' "$untested" | sed 's/^[0-9]* //' | sort -u)")
-    report="$report"$'\n'"$r — code changed after last test/verify run:"$'\n'"$files"
+    report="$report"$'\n'"$r — code changed after last E2E/property verification run:"$'\n'"$files"
     [ -n "$mise_hint" ] && report="$report"$'\n'"$mise_hint"
   fi
   if [ -n "$unverified_ui" ]; then
     ufiles=$(format_files "$(printf '%s\n' "$unverified_ui" | sed 's/^[0-9]* //' | sort -u)")
-    report="$report"$'\n'"$r — UI changed without a visual check (bsk/cua/browser/playwright/screenshot):"$'\n'"$ufiles"
+    report="$report"$'\n'"$r — UI changed without a real UI check (bsk/cua/browser/playwright/phone-harness/screenshot):"$'\n'"$ufiles"
   fi
 done <<< "$roots"
 
@@ -242,6 +242,6 @@ done <<< "$roots"
 
 reason="Verification check before stopping:$report
 
-Run the relevant test/verify check (and a visual check for UI changes) before stopping, or state why in your reply with \`Not tested: <why> — risk: <what could break>\`."
+Run real-interface (E2E) and property tests for the changed interface (mocked data/I/O allowed; static checks and unit tests alone do not pass). Or state why in your reply with \`Not tested: <why> — risk: <what could break>\`."
 
 jq -n --arg r "$reason" '{decision: "block", reason: $r}'

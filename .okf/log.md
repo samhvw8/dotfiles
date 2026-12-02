@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-02
+* 18:01 **Update**: Verification across all harnesses (`CLAUDE.md`, `verify-stop.sh`, `code-quality`, `council-review`, `create-verify`) now requires real-interface (E2E) tests and context-appropriate property-based tests (boundary data/I/O mocking allowed). Static checks and isolated unit tests alone no longer satisfy `verify-stop.sh`. Synced to Claude Code, omp, opencode, and agy. Runs: nothing new.
+
 ## 2026-12-01
 * 22:43 **Update**: Add: global mise tools fnox and age (mise/config.toml), for shared encrypted secrets in project repos (first use: ~/workspace/tools/darkroom/fnox.toml). Each machine keeps its own private key in ~/.config/fnox/age.txt, which is not in this repository.
 * 16:26 **Update**: the `prismantis` fork's `local` build is rebuilt on upstream v0.52.1 (0.52.1-local). #643 merged upstream, so it left `scripts/local-patches`. The two patches still carried are open upstream as #661 (word marks on long edited lines) and #662 (`git diff` output as diff cards), and `build-local.sh` drops each one when its PR merges. `build-local.sh` now rebases with `-X theirs`, so a release pin in upstream's `marketplace.json` no longer stops the build. `prismantis@prismantis` (still disabled) also gets `highlightOutput: true`, so switching back to upstream once #661 and #662 merge is one toggle with the same options. Runs: nothing new.

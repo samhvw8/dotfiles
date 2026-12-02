@@ -15,18 +15,23 @@ Build one standard entry command (`mise run verify`) so agents and humans verify
 2. **`mise run verify -- --doctor` (Read-only preflight):**
    - Checks required runtimes, binaries, ports, daemon health (e.g., `bsk status`, `podman ps`, `ssh me.ubuntu.home` if needed), and auth state before driving.
    - Fails loudly with exact fix commands; never mutates state.
-3. **`mise run verify` (Default end-to-end run):**
-   - Runs `--doctor` → static checks (lint/typecheck/syntax) → full unit/contract tests → real-environment journeys:
+3. **`mise run verify` (Default end-to-end + property run):**
+   - Runs `--doctor` → static pre-checks (lint/typecheck/syntax) → **real-interface (E2E) journeys** + **property-based tests** (static checks and unit tests alone are not verification; mocking data and external I/O at the boundary is allowed for determinism and safety):
      - **Web UI:** start local dev server (record **only** `SERVER_PID=$!`), drive key screens with `bsk` (light/dark, key flows), save PNGs/videos to an ignored output dir (e.g., `dev/out/verify/`).
-     - **CLI / Infra:** run built binary against an isolated temp fixture or Podman container (never mutate live host config); check exit codes, stdout/stderr, and latency budget.
+     - **CLI / Infra:** run built binary via `bash` against an isolated temp fixture or Podman container (never mutate live host config); check exit codes, stdout/stderr, and latency budget.
+     - **API / Service:** start service against mocked/isolated data & I/O and drive real HTTP/RPC endpoints.
      - **Native macOS GUI:** launch built app and drive via `cua-driver`, capturing screenshots.
+     - **Mobile:** drive via `phone-harness` (or platform UI driver), capturing screenshots.
    - **Safe teardown:** `trap cleanup EXIT` kills **only** recorded child PIDs (never `pkill` by process name).
    - **Post-teardown artifact assertion:** after cleanup finishes, assert every expected proof artifact still exists on disk and is non-empty (teardown must never eat evidence).
    - **No weakened journeys:** if seed data or state is missing, fail loudly and document the prerequisite; never silently skip a journey.
-4. **`mise run verify -- --fuzz` (Opt-in Bombadil property-based testing):**
-   - **Web:** `bombadil browser test <url> [spec.ts] --time-limit=30s --exit-on-violation` (zero-spec defaults catch uncaught exceptions, console errors, and HTTP 4xx/5xx).
-   - **TUI / CLI:** `bombadil terminal test --specification=spec.ts <cmd> --time-limit=30s --exit-on-violation`.
-   - If `bombadil` is not installed, exit 1 with: `Install with: mise use -g npm:@antithesishq/bombadil`.
+4. **`mise run verify -- --fuzz` (Property-based testing — context-dependent):**
+   - Pick the property-testing tool that fits the stack and interface (run fast properties in default `verify` and longer fuzzing in `--fuzz`):
+     - **Web:** `bombadil browser test <url> [spec.ts] --time-limit=30s --exit-on-violation` (zero-spec defaults catch uncaught exceptions, console errors, and HTTP 4xx/5xx).
+     - **TUI / CLI:** `bombadil terminal test --specification=spec.ts <cmd> --time-limit=30s --exit-on-violation`.
+     - **APIs:** `schemathesis` (or contract-driven fuzzing) against mocked/isolated state.
+     - **Domain / parsers / state machines:** `hypothesis` (Python), `fast-check` (TS/JS), `proptest` (Rust), `rapid`/`testing/quick` (Go), or custom invariant generators.
+   - If a required property-test tool (e.g. `bombadil`) is not installed, exit 1 with the exact install command (e.g. `mise use -g npm:@antithesishq/bombadil`).
 
 ## Prove Before Handoff
 Before calling the harness done, execute all four and report real output:

@@ -21,11 +21,12 @@ If the user hands over an existing review (another agent's reply, `REVIEW.md`, o
    - Fix hygiene failures before spending review tokens.
 
 ## Stage 1: Real-Environment Verification Pyramid
-Run executable proof **before** asking LLMs to read code:
-1. **L1 (Unit / Contract):** run the repo's full test suite.
-2. **L2 (Real Environment):**
+Run executable proof **before** asking LLMs to read code. Static checks and isolated unit tests are fast pre-checks, not verification:
+1. **Pre-checks (Static / Unit):** run lint, typecheck, and fast unit tests to catch obvious breaks early.
+2. **Real-Interface (E2E) + Property Verification (required proof):**
    - If `mise.toml` defines `verify`, run `mise run verify`.
-   - Otherwise run the real surface that matches the repo: **CLI/infra** → real binary + Podman / `me.ubuntu.home`; **Web UI** → `bsk` before/after screenshots + fresh subagent binary check (*"Does the evidence visibly show the discriminating state?"*; uncertain = fail); **macOS GUI** → `cua-driver` launch + screenshot.
+   - Drive the real interface matching the repo (mocked data and external I/O at the boundary are allowed): **CLI/infra** → real binary via `bash` + isolated fixture / Podman / `me.ubuntu.home`; **API/service** → real HTTP/RPC client calls; **Web UI** → `bsk` before/after screenshots + fresh subagent binary check (*"Does the evidence visibly show the discriminating state?"*; uncertain = fail); **macOS GUI** → `cua-driver` launch + screenshot; **Mobile** → `phone-harness`.
+   - Run **property-based tests** suited to the context/interface (e.g., `bombadil` for web/TUI state-machine invariants, `hypothesis`/`fast-check`/`proptest`/`schemathesis` or custom invariant generators for domain/API behavior).
 3. Auto-fix failures up to **3 retries** before proceeding. If blocked by missing auth/env, record `Not tested: <why> — risk: <what could break>` and continue.
 
 ## Stage 2: Right-Sized Run-Proven Review
