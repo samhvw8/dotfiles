@@ -62,10 +62,10 @@ Systematic code improvement through review, refactoring, and debugging with veri
 
 ### Verification Gates
 
-Claim a result only after running **real-interface (E2E) tests** and **property-based tests** in this session and reading their output — static checks (lint, typecheck, build) and isolated unit tests are fast feedback, not verification.
+Claim a result only after verifying through the **real interface** in this session and reading its output — static checks (lint, typecheck, build) and isolated unit tests are fast feedback, not verification. Pick the driver and test style that fit the change:
 
-- **Real-interface (E2E):** exercise the actual interface the change exposes with the matching tool (`bash`/built binary for CLI, HTTP/API client for services, `bsk`/`browser` for web UI, `cua` for desktop GUI, `phone-harness` for mobile, etc.).
-- **Property-based:** check behavioral and domain invariants across generated inputs or state transitions using the tool that fits the context (e.g., `bombadil`, `hypothesis`, `fast-check`, `proptest`, `schemathesis`, or custom generators).
+- **Real-interface (E2E):** exercise the actual interface the change exposes with the matching tool (`bash`/built binary for CLI, HTTP/API client for services, `bsk`/`browser` for web UI, `cua` for desktop GUI, `phone-harness` for mobile, `eval`, etc.).
+- **Property-based (when invariants apply):** when behavior has invariants or a wide input/state space, check them across generated inputs or transitions using the tool that fits the context (`bombadil`, `hypothesis`, `fast-check`, `proptest`, `schemathesis`, or custom generators).
 - **Boundary mocking allowed:** mock data and external I/O (fixtures, stubbed APIs, isolated temp dirs/DBs/containers) for determinism and safety, while still driving the real interface.
 
 **Gate:** IDENTIFY → RUN → READ → VERIFY → THEN claim

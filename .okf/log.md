@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-02
+* 21:37 **Update**: Removed `verify-stop` from `stop-gate.sh` so Stop runs only `okf-stop` across Claude Code, omp, and agy — [okf CLI and its hooks](/tools/okf.md). Verification stays in `CLAUDE.md` and skills (`code-quality`, `council-review`, `create-verify`) as a dynamic outcome-based rule (real-interface E2E + property tests when invariants apply; boundary mocking allowed) so each harness picks the right driver without regex false-blocks. Runs: nothing new.
 * 18:01 **Update**: Verification across all harnesses (`CLAUDE.md`, `verify-stop.sh`, `code-quality`, `council-review`, `create-verify`) now requires real-interface (E2E) tests and context-appropriate property-based tests (boundary data/I/O mocking allowed). Static checks and isolated unit tests alone no longer satisfy `verify-stop.sh`. Synced to Claude Code, omp, opencode, and agy. Runs: nothing new.
 
 ## 2026-12-01

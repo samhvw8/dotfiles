@@ -32,31 +32,29 @@ echo '{"decision":"block","reason":"Update .okf/ docs."}'
 EOF
 chmod +x "$TMP/allow.sh" "$TMP/block-v.sh" "$TMP/block-o.sh"
 
-# 1. Both allow -> empty output
-out=$(STOP_GATE_VERIFY_SCRIPT="$TMP/allow.sh" STOP_GATE_OKF_SCRIPT="$TMP/allow.sh" bash "$SCRIPT" <<< '{}')
-assert_eq "1. both allow -> silent" "$out" ""
+# 1. okf allows -> empty output
+out=$(STOP_GATE_OKF_SCRIPT="$TMP/allow.sh" bash "$SCRIPT" <<< '{}')
+assert_eq "1. okf allows -> silent" "$out" ""
 
-# 2. Only verify blocks -> single block
+# 2. okf blocks -> single block
+out=$(STOP_GATE_OKF_SCRIPT="$TMP/block-o.sh" bash "$SCRIPT" <<< '{}')
+assert_eq "2a. okf-only decision" "$(printf '%s' "$out" | jq -r .decision)" "block"
+assert_eq "2b. okf-only reason" "$(printf '%s' "$out" | jq -r .reason)" "[okf] Update .okf/ docs."
+
+# 3. verify-stop is not run even if STOP_GATE_VERIFY_SCRIPT is set
 out=$(STOP_GATE_VERIFY_SCRIPT="$TMP/block-v.sh" STOP_GATE_OKF_SCRIPT="$TMP/allow.sh" bash "$SCRIPT" <<< '{}')
-assert_eq "2a. verify-only decision" "$(printf '%s' "$out" | jq -r .decision)" "block"
-assert_eq "2b. verify-only reason" "$(printf '%s' "$out" | jq -r .reason)" "[verify] Run tests before stopping."
+assert_eq "3. verify-stop ignored -> silent" "$out" ""
 
-# 3. Both block -> combined single block containing both reasons
-out=$(STOP_GATE_VERIFY_SCRIPT="$TMP/block-v.sh" STOP_GATE_OKF_SCRIPT="$TMP/block-o.sh" bash "$SCRIPT" <<< '{}')
-assert_eq "3a. combined decision" "$(printf '%s' "$out" | jq -r .decision)" "block"
-has_both=$(printf '%s' "$out" | jq -r '.reason | (contains("[verify] Run tests") and contains("[okf] Update .okf/"))')
-assert_eq "3b. combined contains both reasons" "$has_both" "true"
-
-# 4. Verify hangs, okf blocks -> okf block still arrives, within the limit
+# 4. okf hangs -> killed within the limit and silent
 cat > "$TMP/hang.sh" <<'EOF'
 #!/usr/bin/env bash
 sleep 30
 EOF
 chmod +x "$TMP/hang.sh"
 t0=$(date +%s)
-out=$(STOP_GATE_TIMEOUT=2 STOP_GATE_VERIFY_SCRIPT="$TMP/hang.sh" STOP_GATE_OKF_SCRIPT="$TMP/block-o.sh" bash "$SCRIPT" <<< '{}' 2>/dev/null)
+out=$(STOP_GATE_TIMEOUT=2 STOP_GATE_OKF_SCRIPT="$TMP/hang.sh" bash "$SCRIPT" <<< '{}' 2>/dev/null)
 t1=$(date +%s)
-assert_eq "4a. hung verify keeps okf reason" "$(printf '%s' "$out" | jq -r .reason)" "[okf] Update .okf/ docs."
+assert_eq "4a. hung okf returns empty" "$out" ""
 assert_eq "4b. gate ends within the limit" "$([ $((t1 - t0)) -le 4 ] && echo yes || echo no)" "yes"
 sleep 0.2
 assert_eq "4c. hung check is killed" "$(pgrep -f "$TMP/hang.sh" >/dev/null && echo alive || echo gone)" "gone"
