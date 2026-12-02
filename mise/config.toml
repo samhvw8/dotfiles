@@ -13,7 +13,9 @@ uvx = true
 binstall = true
 
 [settings.github]
-credential_command = "gh auth token"
+# Run the real gh binary, not the mise shim: the shim starts mise again,
+# and mise asks for a token again, which can loop without end.
+credential_command = '"$HOME"/.local/share/mise/installs/gh/latest/*/bin/gh auth token'
 
 [tools]
 go = "1.27.4"
