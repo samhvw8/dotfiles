@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-02
+* 22:56 **Update**: hub skill `agent-ops`: `superagent.md` section "Coordinators" replaces "Stay free": the superagent coordinates the whole run, each lead coordinates its own segment, starts agents for the work and keeps them going. Leads are told so when they start. Added eval `lead-coordinates-its-segment`. Runs: nothing new.
 * 22:16 **Update**: hub skill `agent-ops` gets an `argument-hint` listing its modes (superagent on/off/status, pair, live-team, swarm). Runs: nothing new.
 * 22:12 **Update**: hub skill `agent-ops`: `superagent.md` gets "Stay free: delegate long work": the superagent receptionist does only short looks and coordination. It delegates any job that would hold its turn, whatever its kind, to a lead or worker, then ends its turn. Added eval `receptionist-delegates-long-run`. Runs: nothing new.
 * 21:50 **Addition**: Added non-blocking `verify-remind` PreToolUse hook (`home/.ccp/hub/hooks/verify-remind/` + omp extension `home/.omp/agent/extensions/verify-remind.ts`), linked to `default` and `growtrics` and mirrored to `agy` via `ccp agy sync`. Injects an E2E/property verification reminder (and `mise run verify` hint when present) only on `git commit` / `git push`. Runs: nothing new.
