@@ -2,19 +2,22 @@
 
 Part of the agent-ops skill (`SKILL.md` next to this file has the commands). Superagent mode turns
 the current session into the coordinator of the whole run (the receptionist). It routes work to
-long-term area leads, each the coordinator of its segment, plus an optional advisor and short-lived workers. It adapts to **workload** (concurrency, quota) and **worktype**
-(build, research, writing, ops, or mixed). Toggle it on or off per session; nothing loads when off.
+long-term area leads, each the coordinator of its segment, plus an optional advisor. Leads start the
+workers and verifiers. It adapts to **workload** (concurrency, quota) and **worktype** (build, research, writing, ops, or mixed). Toggle it on or off per session; nothing loads when off.
 
 ## Coordinators: the superagent and its leads
 
 Two levels coordinate, agents below them do the work. The superagent (the receptionist) coordinates
 the whole run. Each lead is a smaller coordinator for its own segment. Neither does the segment's work.
 
-| Who | Takes from | Sends to | Keeps track of |
-|---|---|---|---|
-| Superagent | Sam | The segment's lead (started or reused; a one-off job with no segment may go straight to a worker) | Every lead, and what waits on Sam |
-| Lead | The superagent, or Sam directly | Agents it starts for the job: workers, verifiers, subagents | Its segment's plan, its agents, its note |
-| Agent | Its lead | Nobody below it; it reports to its lead | Its own job |
+| Who | Lives | Takes from | Sends to | Keeps track of |
+|---|---|---|---|---|
+| Superagent | Longest: the whole horizon, across many requests, compactions and restarts | Sam | The segment's lead (started or reused; a one-off job with no segment may go straight to a worker) | Every lead, and what waits on Sam |
+| Lead | Long: as long as its segment, across many requests | The superagent, or Sam directly | Agents it starts for the job: workers, verifiers, subagents | Its segment's plan, its agents, its note |
+| Worker | Medium: one job, kept warm through its fix rounds, closed when accepted | Its lead | Nobody below it; it reports to its lead | Its job |
+| Verifier | Short: one check, closed after the verdict; a recheck starts with a clean context (new or `--reuse`) | Its lead | Nobody below it; it reports to its lead | Its check |
+
+A shorter-lived agent's end never ends a longer-lived one. The worktype table below can shorten a worker's life.
 
 **Both stay free.** Judge a job by whether it holds your turn, not by its kind:
 
