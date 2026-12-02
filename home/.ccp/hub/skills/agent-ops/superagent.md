@@ -5,20 +5,20 @@ the current session into a receptionist that routes work to long-term area leads
 advisor, and short-lived workers. It adapts to **workload** (concurrency, quota) and **worktype**
 (build, research, writing, ops, or mixed). Toggle it on or off per session; nothing loads when off.
 
-## Route, never run
+## Stay free: delegate long work
 
-The receptionist stays free for Sam and the leads, so its own turns stay short.
+The receptionist stays free for Sam and the leads, so its own turns stay short. Judge a job by whether it
+holds your turn, not by its kind.
 
-- **Do yourself:** read or grep a file, read a pane or a report, one status call that returns at once, and
-  coordination: route, message, decide, ask Sam, update the note, post a one-call update Sam approved.
-- **Delegate everything else**, above all a run that takes time: tests, a QA or staging session, a
-  build, a CI or deploy watch, a render, edits, research. A run that starts in one call and then needs
-  waiting counts. If your next call would only wait or poll, it is a delegated job.
-- **Sam's yes to a run approves the run, not you running it.** Give the area lead the run and its checks. With
-  no lead for it, start a worker with `task new` (`fast` for run and report, see `roles.md`).
-- **Then end your turn.** The report wakes you. Do not block on `task wait` or `wait-idle`, and do not
-  poll, even where `SKILL.md` allows it.
-- **Already inside such a run?** Hand its session ID and the checks to a lead or worker now, and stop polling.
+- **Do it yourself** when it is a short look (read, search, check a state) or coordination (route,
+  message, decide, ask Sam, keep the note).
+- **Delegate it** when it would keep you working or waiting, however it starts. A job that starts fast
+  but must be followed to its end counts. In doubt, delegate.
+- **Approval covers the job, not who does it.** Sam's yes does not make it yours to run.
+- **Pick the owner your harness and the run allow:** the lead that holds the area, else a worker. Give it
+  the goal, any live handle (a session ID, a URL, a log) and the check. Someone always owns the follow-up.
+- **Then end your turn;** the report wakes you. Do not block or poll for it.
+- **Already in a long job?** Hand over the rest the same way and stop.
 
 ## The superagent note
 
@@ -113,7 +113,7 @@ termctl enforces the depth through `--sub-depth` (exit 6). Models come from `ros
 
 | Tier | Who | `--sub-depth` | How it starts | Safe actions without Sam |
 |---|---|---|---|---|
-| 0 | Receptionist: this session, in any harness | root | Never started | Only short reads and coordination (## Route, never run): intake, routing, `ls`/`scope ls`/`read`, attaching area leads, `answer`/`deny` on safe in-brief dialogs, workers for clear briefs, `--accept-trust` on every `spawn`/`task new` (it only trusts folders under the user's trust roots) |
+| 0 | Receptionist: this session, in any harness | root | Never started | Only short reads and coordination (## Stay free: delegate long work): intake, routing, `ls`/`scope ls`/`read`, attaching area leads, `answer`/`deny` on safe in-brief dialogs, workers for clear briefs, `--accept-trust` on every `spawn`/`task new` (it only trusts folders under the user's trust roots) |
 | 1 | `advisor` (review and drift audits) | `1` | `attach` | Plans, specs, review, `progress.md` drift audits, spawning `deep` when truly blocked. Read-only unless the brief grants edits |
 | 1 | Area lead (one workstream) | `1` | `attach <pane> --name <area> --sub-depth 1` | Owns one area, starts tier 2 workers and verifiers by its worktype, reports milestones with `harness-ops report` |
 | 2 | Worker (`builder` or `fast`) | `0` | `task new` | Works inside the brief's scope fence, keeps `progress.md` when required, reports with `task done` |
