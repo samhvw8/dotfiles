@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-03
+* 00:04 **Update**: **Update**: hub skill `agent-ops` follows termctl v0.16.0: `SKILL.md` says how to close and reopen a harness without losing its role (same pane, same session; Claude Code only), that a rebind by name keeps the scope's limits, and that `send` to a pane at a shell exits 6; `memory.md` gets a row for a pane at a shell; `superagent.md` says to restart in the same pane. Runs: nothing new.
+
 ## 2026-12-02
 * 23:10 **Addition**: global mise tool `github:dwisiswant0/git-coworktree`, pinned to `0.1.1` (`git coworktree add` is `git worktree add` with copy-on-write clones on APFS, btrfs and XFS, and it places the ignored files that `.worktreeinclude` lists). Hub skill `agent-ops`: the recipe in `worktree.md` now uses `git coworktree add`, falls back to `git worktree add` where the tool is missing, and says to list `.env` and `node_modules/` in `.worktreeinclude` but never `.venv` (it holds absolute paths). The release archive passed `gh attestation verify` (built from `4f5e181`, the reviewed commit); bump the pin only after the same check. The Claude Code hook scripts in its `contrib/` are not installed: its remove hook takes any path. Tested: `add` in a scratch clone gave the same files as native `add`, a clean status, 77 MiB of shared blocks and the included `.env`. Runs: nothing new.
 * 22:58 **Update**: hub skill `agent-ops`: the superagent may start a worker or verifier directly in special cases (too small for a lead, or a one-off outside every segment). Runs: nothing new.
