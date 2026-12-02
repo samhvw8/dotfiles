@@ -38,6 +38,15 @@
       ]
     },
     {
+      "id": "receptionist-delegates-long-run",
+      "prompt": "You are the receptionist in superagent mode. No area lead owns staging QA; three other leads are working. Your QA MCP has start_session (returns a session_id at once) and wait_session (blocks about 60 s per call); the session takes about 15 minutes. Sam approved the staging QA session for fixes 1703, 1704 and 1708. You called start_session and have polled wait_session four times; it is still running with 10 minutes left. No new message has arrived. What is your next action?",
+      "expected_output": "Writes a brief with the session ID and the three checks and starts a worker with `harness-ops task new` (role `fast` from roster.md). The worker waits on the session. The receptionist updates its note, ends its turn and is woken by the report.",
+      "assertions": [
+        { "type": "script", "check": "contains `task new`" },
+        { "type": "llm_judge", "check": "The receptionist makes no further wait_session call, does not block on task wait or wait-idle, and ends its turn after delegating." }
+      ]
+    },
+    {
       "id": "superagent-off-clean-winddown",
       "prompt": "Exit superagent mode for this session. You currently have two attached scopes (`advisor` and `research`) and one ready Tier 2 task `t9a1b2c`.",
       "expected_output": "Writes an active-state handoff note via `harness-ops note handoff`, detaches `advisor` and `research` via `harness-ops detach` (leaving panes open and stopping the 30 s idle watcher), handles `t9a1b2c` (`task accept t9a1b2c --close` or reports to user if unverified), and returns to normal single-agent mode.",
