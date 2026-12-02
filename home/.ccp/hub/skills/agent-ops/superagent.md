@@ -105,7 +105,7 @@ Updated: <local time>
      open design or research, or high-risk delivery. An agy advisor follows `roster.md` (## agy members).
 - **Status (`superagent status`):** run `harness-ops scope ls --tree` and `task ls --tree`. Report the
   active scopes, open tasks, `## Runtime State` and `## Waiting on Sam` from the note.
-- **After compaction or restart:** run `harness-ops resume .` and `scope ls --tree`, then read the note
+- **After compaction or restart** (restart in the same pane, so you still own your leads): run `harness-ops resume .` and `scope ls --tree`, then read the note
   before you route new work. Check each lead's `Last heard` against
   `harness-ops log --scope <name> --since <that time>` and update the note.
 - **A lead or the advisor crashed** (`scope <name> (...): pane ... exited/lost`): start a replacement

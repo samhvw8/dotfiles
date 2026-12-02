@@ -36,6 +36,7 @@ agent that already holds it. Pick the first row that fits:
 | Its pane is open and idle | `send <name> "..."` (a scope) or `task send <id> "..."` (a task). The context is warm. |
 | Its pane is open and working | `send` anyway: it queues. Never start a second agent for the same area. |
 | Its pane is open, idle, and its context is stale or off-track | `send --clear-first <name> "Read your note <path>, then run harness-ops resume <name>. Then: ..."` |
+| Its pane is open at a shell (the harness exited or is being updated) | `harness-ops resume <name>` prints the command that continues its session; start that there, then have it run `harness-ops resume .` (`SKILL.md`, "Update a harness"). |
 | Its pane is gone, but its note or scope exists | Start a new pane (`roster.md` role), then `attach <new-pane> --name <name> --about "note: <path>; ..."`, then send "Read your note <path> and `harness-ops resume <name>`, then: ...". |
 | Nothing matches | Start a new agent. If it will live past one job, attach it as a scope and create its note (below). |
 

@@ -51,7 +51,7 @@ harness-ops task review <id> --blind --harness claude --model <m> [--brief-file 
 harness-ops task close [--force] <id>  # refused until the task is accepted
 harness-ops note <what> ["<text>" | --file F]   # text, --file F (before or after <what>) or stdin: file a brief or plan in your project's journal folder; prints its path
 harness-ops log [--project .] [--task <id>] [--scope <name|id>] [--pane <target>] [--since 2h] [-n 50]   # the journal: every message, spawn, answer, scope and task event
-harness-ops resume <id|scope> | resume . [--tree]   # after a restart or compaction: a task's or scope's state, reports and timeline, or your project's open scopes/tasks, notes and last entries
+harness-ops resume <id|scope> | resume . [--tree]   # after a restart (a restarted Claude Code takes its role up again here) or compaction: a task's or scope's state, reports and timeline, or your project's open scopes/tasks, notes and last entries
 ```
 
 `<harness>` is `claude`, `omp`, `agy`, `opencode`, `codex`, `gemini`, `aider`, `pi` or `generic`. To pick a
@@ -172,7 +172,16 @@ template: `memory.md`.
   (`answer <name>`, `key <name> ...`). It reports with `report "..."`; tasks it starts sit under it,
   inside the caps you gave (`--sub-depth`, `--tree-max`). You get a notice when its pane exits, and with
   `--stall 30m` when it idles that long (no stall alert by default: it idles on purpose). `detach` frees
-  it. If the pane crashes, `attach <new-pane> --name <name>` rebinds the same scope and its history.
+  it. If the pane crashes, `attach <new-pane> --name <name>` rebinds the same scope, its history and its
+  limits (give `--sub-depth` or `--tree-max` only to change them).
+- **Update a harness (close and reopen it).** Reopen it in the same pane and folder with its own session:
+  `harness-ops resume <id|scope>` prints the command (`claude --resume <id>`). Its first call, such as
+  `harness-ops resume .`, takes its task or scope up again, with the same lead, limits and sub-tasks. It must
+  have run one such call (`whoami`, `resume`, `report`, `task ...`) before it closed. Claude Code only: for
+  omp, agy or a new session, use `task adopt <pane>` or `attach <pane> --name <name>`. A returned task is
+  `running` again, so its worker reports again.
+- **A pane at a shell takes no text.** `send` there exits 6, with `--force` too: the shell would run it.
+  Notices wait up to 1 hour for the lead's harness.
   Only `close --force` closes an attached pane.
 - **Deferred task (fire and forget).** `task new --defer`: the worker runs `harness-ops ack <id>` once
   (recorded, nothing typed to you), does the job, and runs `task done`; you get no notice of the result.
