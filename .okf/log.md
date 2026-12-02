@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-02
+* 22:58 **Update**: hub skill `agent-ops`: the superagent may start a worker or verifier directly in special cases (too small for a lead, or a one-off outside every segment). Runs: nothing new.
 * 22:57 **Update**: hub skill `agent-ops`: the Coordinators table in `superagent.md` gives each tier a lifetime (verifier short, worker medium, lead long, superagent longest). Runs: nothing new.
 * 22:56 **Update**: hub skill `agent-ops`: `superagent.md` section "Coordinators" replaces "Stay free": the superagent coordinates the whole run, each lead coordinates its own segment, starts agents for the work and keeps them going. Leads are told so when they start. Added eval `lead-coordinates-its-segment`. Runs: nothing new.
 * 22:16 **Update**: hub skill `agent-ops` gets an `argument-hint` listing its modes (superagent on/off/status, pair, live-team, swarm). Runs: nothing new.
