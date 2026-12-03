@@ -43,8 +43,11 @@ state, not a shortcut you take quietly.
   and isolated unit tests are fast feedback, not verification.
   - **Real-interface (E2E):** drive the actual interface with the matching tool (`bash`/built
     binary for CLI, HTTP/API client for services, `bsk`/`browser` for web UI, `cua` for desktop
-    GUI, `phone-harness` for mobile, `eval`, etc.). For UI or GUI changes, include a post-edit
-    screenshot or recording of the changed screen in the reply.
+    GUI, `phone-harness` for mobile, `eval`, etc.).
+  - **Before and after demo:** show the old and the new behavior on the same input. Capture
+    "before" on the base branch before you fix. Use what fits: screenshots or a recording for
+    UI, requests and responses or output for APIs and CLIs, numbers for data and performance.
+    Put the pair in the reply, and in the PR description when there is a PR.
   - **Property-based (when invariants apply):** when behavior has invariants or a wide input/state
     space (parsers, search/ranking, state machines, APIs, UI flows), check them across generated
     inputs or transitions using whatever tool fits the stack (`bombadil`, `hypothesis`,
