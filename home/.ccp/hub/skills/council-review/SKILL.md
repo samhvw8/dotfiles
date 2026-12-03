@@ -33,6 +33,7 @@ Run executable proof **before** asking LLMs to read code. Static checks and isol
 - **Panel size:** use the count and model the user named; otherwise **1–2** fresh reviewers for standard changes and **3** for high-risk, architectural, or multi-repo changes. State count and model up front.
 - **Isolation:** give each reviewer only the goal, scope, diff command, and test command. Never pass this session's reasoning. Tell each reviewer it is a subagent and must never run `harness-ops`.
 - **Distinct lenses:** assign non-overlapping lenses (e.g., correctness & edge cases; security, scope & FR drift; UX, design-system tokens & runtime perf).
+- **Blast radius:** on risky, cross-boundary, or shared-format/wire/DB diffs, run the `blast-radius` skill to check what static symbol graphs miss and prove safety by running real code.
 - **Run-proven bar:** every bug finding must include `file:line`, severity, confidence, and either a **runnable repro command (actual vs. expected)** or a concrete failing-input trace. Speculative claims without proof downgrade to `UNPROVEN-NOTE` and never enter the fix queue.
 
 ## Stage 3: Autonomous Verdict → Fix → Loopback + Ratchet (max 2 rounds)
