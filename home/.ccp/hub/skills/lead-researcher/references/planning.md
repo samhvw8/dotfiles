@@ -35,11 +35,11 @@ Before planning research, assess whether the request is **researchable as stated
 | Scope spans domains that need decomposition before search is meaningful | **NOT researchable** | → `heavy-think` |
 | Bounded question with implied criteria — "compare Postgres vs MySQL for OLTP" | **Researchable** | → Phase 1 |
 | User supplied mode + topic + sub-structure explicitly | **Researchable** | → Phase 1 |
-| Known options, user just needs to pick parameters | **Researchable** | → Phase 1 (AskUserQuestion) |
+| Known options, user just needs to pick parameters | **Researchable** | → Phase 1 (ask the user using your harness's question tool or plain text) |
 
 **When routing to heavy-think:**
 
-1. Invoke `Skill("heavy-think")` — it will classify the thinking mode (brainstorm/decompose/unstick/analyze)
+1. Load and follow the `heavy-think` skill — it will classify the thinking mode (brainstorm/decompose/unstick/analyze)
 2. After heavy-think produces a clear, bounded research question with success criteria → return here at Phase 1
 3. State: "The research question wasn't clear enough to scope. After thinking through it, the researchable question is: [X]"
 
@@ -59,7 +59,7 @@ Before advancing to Phase 1, do 2-3 quick inline web searches to verify that nam
 
 **Rule:** NEVER proceed to Phase 1 with unverified proper nouns. If you can't confirm the target exists as named within 3 searches, present what you found and ask the user.
 
-**Phase 0 is distinct from Phase 1's AskUserQuestion.** Phase 0 catches "the problem isn't researchable yet" AND "the search target isn't what you think." Phase 1 catches "confirm my research plan parameters." Don't blur them.
+**Phase 0 is distinct from Phase 1's plan confirmation (asking the user via your harness's question tool or plain text).** Phase 0 catches "the problem isn't researchable yet" AND "the search target isn't what you think." Phase 1 catches "confirm my research plan parameters." Don't blur them.
 
 **Open-ended / iterative-expansion queries** (signals: "explore", "investigate", "what should we know about", "deep dive", no clear success criteria) are handled **natively** by the loop's CONTROL brain ([forager](forager/overview.md)), which runs full reflect + steer + topic expansion for them.
 

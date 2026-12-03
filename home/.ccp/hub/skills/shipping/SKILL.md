@@ -53,7 +53,7 @@ invent one.
    two fix rounds don't clear it, stop and report with the real output.
 9. **Infra note.** If the deploy changed a server, service, domain or Cloudflare
    resource, update the matching concept in `~/workspace/infra/.okf` (the workspace
-   `CLAUDE.md` maps each one).
+   `AGENTS.md`/`CLAUDE.md` maps each one).
 
 ## Hazards: stop and ask
 

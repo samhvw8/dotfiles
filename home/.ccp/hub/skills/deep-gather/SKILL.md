@@ -98,9 +98,9 @@ Each iteration is a **complete cycle** — search, fetch, and use other tools to
 ```
 ┌─→ ITERATION (each one contains ALL of these):
 │   │
-│   ├─ Web search (up to 3 queries — Parallax `web_search` / `social_search`, `omp` `web_search`, or `WebSearch`)
+│   ├─ Web search (up to 3 queries — Parallax `web_search` / `social_search` via `mcp__claude_ai_Parallax__*` in Claude Code or `parallax call` via `run_command` in `agy`/`omp`, `omp` `web_search`, `agy` `search_web`, or `WebSearch`)
 │   │       ↓
-│   ├─ Fetch relevant results (up to 3 — Parallax `fetch_page`/`batch_fetch`, `omp` `read`, or `WebFetch`)
+│   ├─ Fetch relevant results (up to 3 — Parallax `fetch_page`/`batch_fetch` via `mcp__claude_ai_Parallax__*` in Claude Code or `parallax call` via `run_command` in `agy`/`omp`, `omp` `read`, or `WebFetch`)
 │   ├─ Other tools as needed (gh search, paperhunt search/snowball/get, docs lookup, etc.)
 │   │       ↓
 │   ├─ Extract: ideas, data, claims, new leads
@@ -115,14 +115,14 @@ Each iteration is a **complete cycle** — search, fetch, and use other tools to
 | Rule | Detail |
 |------|--------|
 | **Complete cycles** | Each iteration MUST include both search AND fetch — not one or the other |
-| **Max 3 per tool per iteration** | Up to 3 searches + up to 3 page fetches + other tools as needed per iteration (in `omp`, batch/chain them in one `eval` cell with `await sh("parallax call …")` (`parallax-cli` skill), `await tool.web_search`, or `read`) |
+| **Max 3 per tool per iteration** | Up to 3 searches + up to 3 page fetches + other tools as needed per iteration (in `omp`, batch/chain them in one `eval` cell with `await sh("parallax call …")` (`parallax-cli` skill), `await tool.web_search`, or `read`; in `agy`, run `parallax call …` via `run_command`) |
 | **Fetch selectively** | Only fetch URLs relevant to the research question — skip generic/tangential results |
 | **Snippets can suffice** | If a snippet gives you what you need (a version, a yes/no), no fetch needed |
 | **Follow leads** | Fetched pages reveal new sources — fetch those in the same or next iteration |
 | **Refine queries** | Each iteration's searches should be sharper than the last, informed by fetched content |
 | **Fetch before citing deeply** | Substantive claims require fetching the actual page — don't argue from snippets |
 | **Parallel calls** | Batch independent search and fetch calls in parallel within each iteration (or in one `omp` `eval` cell) |
-| **Escalate on failure** | If direct fetch (`read` / `WebFetch`) fails (JS-rendered, anti-bot), escalate to Parallax `fetch_page` (`mcp__claude_ai_Parallax__fetch_page` in Claude Code, `parallax call fetch_page` in `omp` and agy) or Phase 4 retrieval tools |
+| **Escalate on failure** | If direct fetch (`read` / `WebFetch`) fails (JS-rendered, anti-bot), escalate to Parallax `fetch_page` (`mcp__claude_ai_Parallax__fetch_page` in Claude Code, `parallax call fetch_page` in `omp` and via `run_command` in `agy`) or Phase 4 retrieval tools |
 
 ## Phase 3: GitHub Research
 
@@ -284,8 +284,8 @@ Use **all available tools and MCP servers** to gather information. Do NOT limit 
 
 Before fetching content, scan what's available in this session:
 - Check `<system-reminder>` / `xd://` for listed MCP tools and built-in tools
-- In Claude Code, use `ToolSearch` with queries like "web", "search", "fetch", "scrape", "crawl", "browse"; in `omp`, inspect `Object.keys(tool)` in `eval` or `xd://mcp__*` devices
-- Note all built-in tools (`web_search`, `read`, `browser` in `omp`; `WebSearch`, `WebFetch` in Claude Code) that can retrieve external content
+- In Claude Code, use `ToolSearch` with queries like "web", "search", "fetch", "scrape", "crawl", "browse"; in `omp`, inspect `Object.keys(tool)` in `eval` or `xd://mcp__*` devices; in `agy`, run `parallax call` via `run_command` (`parallax-cli` skill) and check `<mcp_servers>` for `call_mcp_tool`
+- Note all built-in tools (`web_search`, `read`, `browser` in `omp`; `WebSearch`, `WebFetch` in Claude Code; `search_web` and `parallax call` via `run_command` in `agy`) that can retrieve external content
 
 ### Step 2: Classify by Capability
 
@@ -318,9 +318,9 @@ Group every discovered tool by what it can do:
 ### Reddit Retrieval (MANDATORY escalation)
 
 If `site:reddit.com` search returns empty (common due to API restrictions):
-1. Check if Parallax MCP is available (`ToolSearch("select:mcp__claude_ai_Parallax__search_reddit,mcp__claude_ai_Parallax__get_comments")` in Claude Code, or `parallax tools` in `omp` and agy, through the `parallax-cli` skill)
+1. Check if Parallax is available (`ToolSearch("select:mcp__claude_ai_Parallax__search_reddit,mcp__claude_ai_Parallax__get_comments")` in Claude Code, or `parallax tools` / `parallax call` via `run_command` in `agy` and `omp`, through the `parallax-cli` skill)
 2. If yes: use `search_reddit` or `browse_subreddit` for subreddit-specific search — with `focus` set to the research question (see [retrieval-tools.md](references/retrieval-tools.md#parallax-mcp-pass-focus))
-3. If no Parallax: try fetching specific Reddit URLs (`read` in `omp` or `WebFetch` in Claude Code, e.g., `reddit.com/r/[subreddit]/search?q=[topic]`)
+3. If no Parallax: try fetching specific Reddit URLs (`read` in `omp`, `WebFetch` in Claude Code, or `curl` via `run_command` in `agy`, e.g., `reddit.com/r/[subreddit]/search?q=[topic]`)
 4. Document "Reddit inaccessible" in findings if all methods fail — do NOT silently skip
 
 ### Free Open Platforms (always check)
@@ -339,7 +339,7 @@ If `site:reddit.com` search returns empty (common due to API restrictions):
 | **Competitive Prog** | LeetCode, HackerRank | LeetCode CN, Luogu (洛谷), AcWing | Codeforces, e-olymp |
 | **Cloud/Infra Docs** | AWS, GCP, Azure docs | Alibaba Cloud (阿里云), Tencent Cloud (腾讯云) docs | Yandex Cloud docs |
 
-These are freely accessible without any tools — just fetch the URL (`read` in `omp` or `WebFetch` in Claude Code). Always check relevant platforms before escalating to paid/bypass tools.
+These are freely accessible without any tools — just fetch the URL (`read` in `omp`, `WebFetch` in Claude Code, or `parallax call fetch_page` via `run_command` in `agy`). Always check relevant platforms before escalating to paid/bypass tools.
 
 ## Phase 5: Synthesis & Cross-Reference
 

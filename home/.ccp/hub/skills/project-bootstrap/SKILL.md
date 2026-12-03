@@ -10,7 +10,7 @@ bundle and the agent files already in place.
 
 ## 1. Place it
 
-- Follow `~/workspace/CLAUDE.md` for the category: `apps/` (things people use),
+- Follow `~/workspace/AGENTS.md` / `~/workspace/CLAUDE.md` for the category: `apps/` (things people use),
   `tools/` (things an agent or the user calls), `libs/`, `clients/`, `notes/`,
   `oss/` (third-party repos and forks), `research/YYMMDD-<topic>/`. Never the
   workspace root. Name the folder in kebab-case.
