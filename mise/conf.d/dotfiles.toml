@@ -134,6 +134,8 @@ run = [
   "mise install",
   # A pull only brings ccp.toml; skills installed from ccp sources are fetched here.
   "if command -v ccp >/dev/null; then ccp bootstrap; else echo 'ccp not installed; skipped ccp bootstrap'; fi",
+  # okf owns its opencode, omp and pi adapters: written from the binary, so they match its version.
+  "if command -v okf >/dev/null; then okf install --harness opencode,omp,pi --yes --force; else echo 'okf not installed; skipped the okf adapters'; fi",
   "python3 $HOME/.dotfiles/mise/scripts/dot-check.py",
 ]
 
@@ -146,6 +148,8 @@ run = [
   # Sources first, so hub items read the newest source checkouts. Both are needed:
   # sources and GitHub-installed hub items update separately.
   "if command -v ccp >/dev/null; then ccp source update && ccp hub update --all; else echo 'ccp not installed; skipped ccp updates'; fi",
+  # okf owns its opencode, omp and pi adapters: written from the binary, so they match its version.
+  "if command -v okf >/dev/null; then okf install --harness opencode,omp,pi --yes --force; else echo 'okf not installed; skipped the okf adapters'; fi",
   "python3 $HOME/.dotfiles/mise/scripts/dot-check.py",
 ]
 
