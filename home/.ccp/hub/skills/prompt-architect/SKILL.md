@@ -21,6 +21,10 @@ practitioners in the domain actually work, and test it before calling it done.
 - **Steer the model's lean, which differs by model.** Opus 5+ can widen a task, so state the scope. GPT-6 Astra stops early and asks often, so define "done" and say which actions need no approval. Old "always ask first" text written for over-eager models makes newer models stall. Write the behavior for the model that will read it (`references/building-blocks.md`, Agent harness blocks).
 - **Method, not vocabulary.** A role or expert name changes the words, not the work: "models often switch vocabulary without actually switching methods" (Rieseberg). Name the expert's instruments and raw material (a profiler, the raw logs, the regulator's form), and say how to use them.
 - **Order for the cache.** Static content first (role, rules, tools, examples), then session context, then the per-call request, date and IDs. A timestamp or ID near the top makes everything after it miss the prompt cache, and that cost is paid on every call.
+- **Cut decision-neutral prose.** Tell the model to do the thing and skip filler rationale or anecdotes; keep a reason only when the rule would be confusing or mis-generalized without it.
+- **Compose skills by reference, never copy flags.** Point to sibling skills by name (never duplicate their CLI flags, paths, or boilerplate) and keep a 1-line trigger index with lazy leaf loading for rare rules.
+- **Gate heavy skills structurally.** Set `disable-model-invocation: true` on expensive or destructive skills instead of spending prose warning the model not to auto-trigger.
+- **Enforce soundness in code and account for dropouts.** Put non-negotiable invariants in scripts/validators (fail closed with non-zero exit) rather than prose, and require multi-agent/review skills to report dropouts and dropped-finding counts with reasons so silent omissions never pass as clean.
 
 ## Workflow
 

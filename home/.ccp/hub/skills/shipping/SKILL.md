@@ -39,7 +39,7 @@ invent one.
    `main` (fast-forward when possible). If the repo uses pull requests (a protected
    `main`, a PR template, or the project says so), open a PR instead of merging, and
    say so.
-5. **Push.** A plain `git push`. Pull with rebase first if the remote moved.
+5. **Push.** A plain `git push`. Pull with rebase first if the remote moved; after a rebase, compare `git patch-id` against the pre-rebase diff before trusting earlier test results (rerun checks if the patch-id changed).
 6. **Deploy or release** with the project's task. Run it in the background when it is
    long, and report its milestones.
 7. **Verify live.** Check what users would hit, with a real request: the URL's status

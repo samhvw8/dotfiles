@@ -17,6 +17,9 @@ low-effort to the person receiving it.
 | `leverage, utilize, harness, unlock, streamline, seamless, robust, delve, ensure` | Nobody says these out loud | `use`, `make sure` |
 | `Here's the thing…`, `At the end of the day…`, `Don't get me wrong…` | Fake-conversational bridges | Delete, don't replace |
 | `game-changer`, `in today's fast-paced world`, `dive deep` | Dead on arrival | Say the actual thing |
+| Abstract metaphor nouns (`substrate, wedge, flywheel, ratchet, primitive, surface, scaffolding, paradigm`) | Generic AI tech-blog filler | Name the concrete thing (`table`, `script`, `API`) |
+| Trailing `-ing` participles (`…highlighting the need`, `…ensuring stability`) | Manufactured summary cadence | End the sentence or state the concrete effect |
+| Bold labels that restate the line (`**Performance:** Performance improved…`) | Slide-deck padding | Delete the label or let the sentence carry the point |
 | `It's not just X, it's Y` | Template sentence | Pick one |
 | Every paragraph opening the same way | Uniform rhythm reads machine-made | Vary the first word |
 

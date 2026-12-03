@@ -55,7 +55,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 SELF = os.path.abspath(__file__)
 STRATEGIES_PATH = os.path.join(HERE, "strategies.json")
-SKILL_PATH = os.path.join(HERE, "SKILL.md")
+PROMPTS_PATH = os.path.join(HERE, "references", "prompts.md")
 RUBRIC_PATH = os.path.join(HERE, "rubric.md")
 
 DEFAULT_AGENTS = 16
@@ -66,7 +66,7 @@ DEFAULT_LEARN_FROM = 6     # competitors the champion studies in the learn step
 ROOT = ".arena"
 LATEST = "LATEST"
 STATE_FILE = "arena.json"
-TEMPLATES_FILE = "templates.md"   # the run's frozen copy of SKILL.md's prompt templates
+TEMPLATES_FILE = "templates.md"   # the run's frozen copy of references/prompts.md's prompt templates
 NO_OUTPUT = "NO OUTPUT"           # what the orchestrator writes for a job that failed twice
 PHASES = ("spawn", "attack", "defend", "judge", "learn", "probe", "refine", "recheck", "final")
 LEARN_PHASES = ("learn", "probe", "refine", "recheck")
@@ -1098,18 +1098,18 @@ _PLACEHOLDER_RE = re.compile(r"\{\{(\w+)\}\}")
 
 
 def run_templates(state):
-    """The run's frozen templates. Runs made before templates were frozen read SKILL.md."""
+    """The run's frozen templates. Runs made before templates were frozen read references/prompts.md."""
     path = os.path.join(state["dir"], TEMPLATES_FILE)
-    return path if os.path.isfile(path) else SKILL_PATH
+    return path if os.path.isfile(path) else PROMPTS_PATH
 
 
-def load_templates(path=SKILL_PATH):
+def load_templates(path=PROMPTS_PATH):
     with open(path, encoding="utf-8") as fh:
         text = fh.read()
     found = {m.group(1): m.group(2) for m in _TEMPLATE_RE.finditer(text)}
     missing = [t for t in TEMPLATES if t not in found]
     if missing:
-        raise ArenaError("SKILL.md is missing prompt templates: %s" % ", ".join(missing))
+        raise ArenaError("references/prompts.md is missing prompt templates: %s" % ", ".join(missing))
     return found
 
 
@@ -1398,7 +1398,7 @@ def cmd_init(args):
         raise ArenaError("--wave must be at least 1")
     if args.learn_from < 1:
         raise ArenaError("--learn-from must be at least 1")
-    load_templates()   # fail before writing anything if SKILL.md is broken
+    load_templates()   # fail before writing anything if references/prompts.md is broken
     data = load_strategies()
     if n < 1 or n > combo_count(data):
         raise ArenaError("--agents must be between 1 and %d (the number of distinct cards)" % combo_count(data))
@@ -1439,8 +1439,8 @@ def cmd_init(args):
     with open(RUBRIC_PATH, encoding="utf-8") as src, \
             open(os.path.join(d, "rubric.md"), "w", encoding="utf-8") as dst:
         dst.write(src.read())
-    # Same for the prompt templates: editing SKILL.md mid-run must not change later briefs.
-    with open(SKILL_PATH, encoding="utf-8") as src, \
+    # Same for the prompt templates: editing references/prompts.md mid-run must not change later briefs.
+    with open(PROMPTS_PATH, encoding="utf-8") as src, \
             open(os.path.join(d, TEMPLATES_FILE), "w", encoding="utf-8") as dst:
         dst.write(src.read())
     if relevance:
