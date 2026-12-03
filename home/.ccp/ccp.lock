@@ -29,7 +29,7 @@ commit = '2b86d9c07b97d4bed7de23583e1bd1e58dd2baae'
 commit = '187231b5e41779ca9c66916db6bddd262d7d7425'
 
 [sources.'samhvw8/okf']
-commit = 'fa658556aee47052b5e66bdcbcd833b7f78f97f8'
+commit = '6ed235ff0b44be030ec976e0be562a7722a3e47e'
 
 [sources.'samhvw8/skills-lab-public']
 commit = '065239b406b4bba25e39884a95fcd66fcb18e40a'
