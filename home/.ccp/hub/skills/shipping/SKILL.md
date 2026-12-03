@@ -1,9 +1,9 @@
 ---
-name: ship
+name: shipping
 description: "Finishes a piece of work in one pass, in the order the user names: run the project's checks, update the OKF bundle, commit, merge to main, push, deploy or release, then verify it is live and fix what the change broke. Use when the user chains finishing steps (\"update okf then commit and push\", \"deploy then test, fix if needed\", \"merge to main then deploy\", \"ship it\", \"push to prod, I'm going to sleep\") or asks whether the latest work reached production. For commit messages and splitting alone, use git-workflow."
 ---
 
-# Ship
+# Shipping
 
 Take finished work from the working tree to verified production in one pass, so the
 user doesn't have to name each step or ask afterwards whether it happened.

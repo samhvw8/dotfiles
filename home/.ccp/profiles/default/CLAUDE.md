@@ -24,6 +24,7 @@ directory from the working directory up to `~`. Read each one the harness did no
   state it. Unclear → ask, don't fill. Low confidence → say so.
 - **A question is not an instruction.** Answer it, then stop.
 - **Make the goal checkable first:** a bug gets a failing test, "faster" a number. Measure or run before claiming performance, counts, or runtime behavior; never predict what a quick run can prove.
+- **Attack the premise.** When two or more fixes sharing one premise fail the same gate, stop, write the premise down, and test it directly before writing another fix.
 - **Files on disk are in English** (skills, docs, knowledge bank, commits), whatever
   language the chat is in.
 - **Stay on scope.** Edit and investigate only what the request needs. A TODO, ticket ref,
@@ -81,6 +82,8 @@ even when it works.
 
 - Build effort is never a reason to defer, shrink or skip. Prefer the design that
   deletes a running cost.
+- **Build the lever.** For non-trivial or repeated work, do one unit by hand, then
+  write a rerunnable script, codemod, or check and prove it on that unit before scaling.
 - Surface added to save a cost I don't actually pay is a maintenance increase.
   Check the real meter first.
 - Shared services own mechanism; callers own policy.
