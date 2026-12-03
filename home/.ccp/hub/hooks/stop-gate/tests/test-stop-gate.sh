@@ -60,6 +60,22 @@ sleep 0.2
 assert_eq "4c. hung check is killed" "$(pgrep -f "$TMP/hang.sh" >/dev/null && echo alive || echo gone)" "gone"
 assert_eq "4d. its children are killed" "$(pgrep -f "sleep 30" >/dev/null && echo alive || echo gone)" "gone"
 
+# 5. no STOP_GATE_OKF_SCRIPT -> runs `okf hook stop` from PATH
+mkdir -p "$TMP/bin" "$TMP/home"
+cat > "$TMP/bin/okf" <<'EOF'
+#!/usr/bin/env bash
+[ "$1 $2" = "hook stop" ] || exit 9
+cat >/dev/null
+echo '{"decision":"block","reason":"from okf hook stop"}'
+EOF
+chmod +x "$TMP/bin/okf"
+out=$(PATH="$TMP/bin:$PATH" bash "$SCRIPT" <<< '{}')
+assert_eq "5. default runs okf hook stop" "$(printf '%s' "$out" | jq -r .reason)" "[okf] from okf hook stop"
+
+# 6. no okf anywhere -> silent, exit 0
+out=$(HOME="$TMP/home" PATH="/usr/bin:/bin" bash "$SCRIPT" <<< '{}'; echo "rc=$?")
+assert_eq "6. no okf -> silent" "$out" "rc=0"
+
 echo "---"
 echo "Passed: $PASS, Failed: $FAIL"
 [ "$FAIL" -eq 0 ]
