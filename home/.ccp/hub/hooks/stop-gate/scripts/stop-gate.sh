@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# stop-gate — Stop runner for okf-stop (verification is a rule/skill reminder,
-# not a blocking Stop hook). Gives okf-stop its own time limit
+# stop-gate — Stop runner for `okf hook stop` (verification is a rule/skill
+# reminder, not a blocking Stop hook). Gives the check its own time limit
 # (STOP_GATE_TIMEOUT, default 12 s, under the hook's 15 s) so a hung check is
 # killed cleanly without hanging the harness.
 set -euo pipefail
 
-OKF_SCRIPT="${STOP_GATE_OKF_SCRIPT:-$HOME/.dotfiles/home/.ccp/hub/hooks/okf-stop/scripts/okf-stop.sh}"
+# The check is `okf hook stop`. STOP_GATE_OKF_SCRIPT names a script to run in its place (the tests use it).
+OKF_SCRIPT="${STOP_GATE_OKF_SCRIPT:-}"
 LIMIT="${STOP_GATE_TIMEOUT:-12}"
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/stop-gate.XXXXXX")
@@ -13,13 +14,23 @@ trap 'rm -rf "$work"' EXIT
 cat > "$work/in"
 reasons=()
 
-start_check() { # label script
-  [ -x "$2" ] || return 0
+start_check() { # label [script]
+  if [ -n "${2:-}" ]; then
+    [ -x "$2" ] || return 0
+    set -- "$1" bash "$2"
+  else
+    # No okf: nothing to check, and never a block.
+    local okf
+    okf=$(command -v okf || echo "$HOME/.local/share/mise/shims/okf")
+    [ -x "$okf" ] || return 0
+    set -- "$1" "$okf" hook stop
+  fi
+  local label=$1; shift
   # set -m gives the check its own process group, so a timeout kills its children too.
   set -m
   # No pipeline: $! must be the group leader for the kill below.
-  bash "$2" < "$work/in" > "$work/$1.out" 2>/dev/null &
-  echo $! > "$work/$1.pid"
+  "$@" < "$work/in" > "$work/$label.out" 2>/dev/null &
+  echo $! > "$work/$label.pid"
   set +m
 }
 
