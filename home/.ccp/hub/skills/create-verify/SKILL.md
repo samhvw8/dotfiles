@@ -42,6 +42,8 @@ Before calling the harness done, execute all four and report real output:
 3. `bash <verify.sh>` (full run exits 0, ports clean after teardown, proof artifacts verified on disk; open at least 1 screenshot if UI)
 4. `bash -n <verify.sh>` (plus `shellcheck` if installed)
 
+**Optional formal verification (propose, do not require):** if the repo has concurrency, retries, state machines, or unbounded invariants that tests cannot exhaust, ask the user whether formal verification (`create-formal-verification-skill` + `statechart`) is needed before generating one.
+
 ## Maintenance Triage
 When `mise run verify` fails later, classify before editing:
 - **Doc/map drift:** feature intentionally changed → update the case registry.

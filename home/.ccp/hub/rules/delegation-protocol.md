@@ -37,6 +37,12 @@ yourself.
   read messages only between long tool calls.
 - **An unexplained kill means stop.** An agent whose job is killed without an
   explanation stops and asks; it never restarts the job on its own.
+- **Kickoff bar is the whole bar.** Tell workers to add no extra gates, checks,
+  or refactors above the brief.
+- **Block only on regressions at this head.** Workers report pre-existing base
+  issues in one line instead of halting on them.
+- **Judge background agents by side effects.** Check commits, files, or trail
+  rows rather than trusting status summaries.
 
 ## Same session or new session
 
