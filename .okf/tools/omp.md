@@ -33,7 +33,7 @@ sources:
 | `extensions/cost-remind.ts` | This repository — omp port of the Claude Code `cost-remind` hook[^omp-dir] |
 | `extensions/dge-guard.ts` | This repository — omp port of the Claude Code `session-start` `<dge_loop>` rule[^omp-dir] |
 | `extensions/mediasift-hint.ts` | This repository — omp port of the Claude Code `mediasift-hint` hook and `MEDIASIFT_ON` env sync from `~/.claude/settings.json`[^omp-dir] |
-| `extensions/okf-docs.ts` | This repository — omp port of the Claude Code `okf-docs` hook[^omp-dir] |
+| `extensions/okf-docs.ts` | okf — written by `okf install` (see [okf](okf.md)); a real file, not a link into this repository |
 | `extensions/okf-stop.ts` | This repository — omp port of the Claude Code `okf-stop` hook[^omp-dir] |
 | `extensions/output-style.ts` | This repository — loads the active `outputStyle` from `~/.claude/settings.json` and `~/.claude/output-styles/`[^omp-dir] |
 | `AGENTS.md`, `RULES.md`, `APPEND_SYSTEM.md`, `skills/`, `agents/` | `ccp` (`ccp omp sync`) — mirrored from the active profile (`default`) |
