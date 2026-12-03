@@ -39,7 +39,7 @@ registry = 'manual'
 provider = 'git'
 url = 'https://github.com/cursor/plugins'
 path = 'sources/cursor--plugins'
-installed = ['skills/reframe', 'skills/statechart', 'skills/principle-redesign-from-first-principles', 'skills/principle-subtract-before-you-add']
+installed = ['skills/reframe', 'skills/statechart', 'skills/principle-redesign-from-first-principles', 'skills/principle-subtract-before-you-add', 'skills/create-formal-verification-skill', 'skills/maintain-formal-verification-skill', 'skills/blast-radius', 'skills/benchmark-checklist', 'skills/ketchup', 'skills/why', 'skills/typescript-best-practices']
 
 [sources.'elayadesign/ai-design-skills']
 registry = 'github'
