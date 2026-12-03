@@ -92,9 +92,9 @@ Every refactoring: small and safe, tested immediately, measurably better.
 ### Protocol
 
 1. **Assessment** - Baseline metrics, identify smells, classify debt
-2. **Safety Net** - Verify test coverage, add characterization tests
+2. **Safety Net** - Verify test coverage, add characterization tests (use the 2-imagined-edits rubric: break behavior → test must fail; change internals → test must pass; assert error types, not messages; prefer no test over a mock-heavy test)
 3. **Red-Green-Refactor** - Write failing test, minimal pass, improve design
-4. **Pattern Application** - SOLID, design patterns, functional transforms
+4. **Pattern Application** - SOLID, design patterns, functional transforms; migrate internal callers and delete legacy APIs + compat tests in the same wave; hunt constraint/workaround comments (`do not remove`, `must match X`), encode them as types/tests/lints, then delete the comment
 5. **Validation** - Measure improvements, verify behavior preserved
 
 ### Code Smells (5 Categories)
@@ -118,7 +118,7 @@ Every refactoring: small and safe, tested immediately, measurably better.
 
 **NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST**
 
-Random fixes waste time and create new bugs.
+Random fixes waste time and create new bugs. A guard is a fix only when the state it handles is legitimate — otherwise it hides the bug. After a deep dig, propose the cheap always-on signal (assertion, metric, log, or check) that would have surfaced it at first look.
 
 ### The Four Techniques
 

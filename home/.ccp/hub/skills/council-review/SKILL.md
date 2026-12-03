@@ -34,12 +34,13 @@ Run executable proof **before** asking LLMs to read code. Static checks and isol
 - **Isolation:** give each reviewer only the goal, scope, diff command, and test command. Never pass this session's reasoning. Tell each reviewer it is a subagent and must never run `harness-ops`.
 - **Distinct lenses:** assign non-overlapping lenses (e.g., correctness & edge cases; security, scope & FR drift; UX, design-system tokens & runtime perf).
 - **Blast radius:** on risky, cross-boundary, or shared-format/wire/DB diffs, run the `blast-radius` skill to check what static symbol graphs miss and prove safety by running real code.
-- **Run-proven bar:** every bug finding must include `file:line`, severity, confidence, and either a **runnable repro command (actual vs. expected)** or a concrete failing-input trace. Speculative claims without proof downgrade to `UNPROVEN-NOTE` and never enter the fix queue.
+- **Run-proven bar:** every bug finding must include `file:line`, severity, confidence, and either a **runnable repro command (actual vs. expected)** or a concrete failing-input trace. Exclude style, naming, and speculative future-risk comments outright; downgrade unproven claims to `UNPROVEN-NOTE` (never enter the fix queue) and track **dropped findings per reviewer** (count + reason).
 
 ## Stage 3: Autonomous Verdict → Fix → Loopback + Ratchet (max 2 rounds)
 1. **Verdict:** merge duplicates, then verify every finding against real code/tests (yourself or with one fresh strong verifier for large sets). Use `git show` / `git log -S` for regression claims. Mark each:
    - `CONFIRMED`: reproduced by a run, or the code path plainly proves it.
    - `REJECTED`: evidence shows it cannot happen (state why).
+   - `INCONCLUSIVE`: could not reproduce or rule out (`INCONCLUSIVE` never counts as a pass; list what blocks proof).
    - `NEEDS-HUMAN`: product intent, design taste, or access you lack (number it for the Proof Packet).
 2. **Fix:** fix all `CONFIRMED` findings worst-first (start from a failing test when possible), then re-run **Stage 1** (tests + `mise run verify` / UI proof).
 3. **Different-lens loopback:** send the fix diff to **one fresh reviewer** with a different lens: *"Does each fix remove the root cause, and did it break anything?"*
@@ -50,7 +51,7 @@ Run executable proof **before** asking LLMs to read code. Static checks and isol
 1. Update `.okf/` (`okf validate --strict`), `README`, or skills if behavior changed; check rebase/merge conflicts against base branch.
 2. Present one **Proof Packet** (artifacts first):
    - **Verification Proof:** test pass counts, `mise run verify` output, before/after screenshot or recording paths.
-   - **Findings Ledger:** table with `source | claim | verdict | evidence | fix + test`.
+   - **Findings Ledger:** table with `source | claim | verdict | evidence | fix + test`, plus a **Dropped Findings** summary (`reviewer | dropped count | reasons`).
    - **Ratchet Proposal:** any lint/verify check to permanently eliminate a caught bug class.
    - **Needs Your Decision:** numbered `NEEDS-HUMAN` items (or `none`).
 

@@ -25,6 +25,8 @@ Build one standard entry command (`mise run verify`) so agents and humans verify
    - **Safe teardown:** `trap cleanup EXIT` kills **only** recorded child PIDs (never `pkill` by process name).
    - **Post-teardown artifact assertion:** after cleanup finishes, assert every expected proof artifact still exists on disk and is non-empty (teardown must never eat evidence).
    - **No weakened journeys:** if seed data or state is missing, fail loudly and document the prerequisite; never silently skip a journey.
+   - **Isolation check:** verify whether two instances can run side-by-side without clobbering ports/state; if not, refuse to double-drive a shared instance.
+   - **Stand-in delta disclosure:** when verified in a container or local stand-in, list every setup step or env assumption the real target does not have.
 4. **`mise run verify -- --fuzz` (Property-based testing — context-dependent):**
    - Pick the property-testing tool that fits the stack and interface (run fast properties in default `verify` and longer fuzzing in `--fuzz`):
      - **Web:** `bombadil browser test <url> [spec.ts] --time-limit=30s --exit-on-violation` (zero-spec defaults catch uncaught exceptions, console errors, and HTTP 4xx/5xx).
@@ -44,4 +46,5 @@ Before calling the harness done, execute all four and report real output:
 When `mise run verify` fails later, classify before editing:
 - **Doc/map drift:** feature intentionally changed → update the case registry.
 - **Harness gap:** driver/selector/tool changed → fix `verify.sh` and re-drive.
+- **Verified-unreachable:** mark a journey unreachable only with the concrete missing prerequisite and the route attempted; a missing prerequisite not listed in the map counts as drift.
 - **Product regression:** real bug → report and fix product code, never loosen the check.
