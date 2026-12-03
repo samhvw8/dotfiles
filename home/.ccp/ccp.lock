@@ -32,10 +32,10 @@ commit = '187231b5e41779ca9c66916db6bddd262d7d7425'
 commit = 'fa658556aee47052b5e66bdcbcd833b7f78f97f8'
 
 [sources.'samhvw8/skills-lab-public']
-commit = '3897b04c8c25bdfdc8b16d4c40986f7a94f023c4'
+commit = '065239b406b4bba25e39884a95fcd66fcb18e40a'
 
 [sources.'samhvw8/thinking-skills']
-commit = '807e3026fab2b2240d5eb81ed7304c81bad92aac'
+commit = '7674e9f0dd36a8f90430aafd21fd38d4cee16495'
 
 [sources.'scaccogatto/okf-skills']
 commit = 'c6591ece20f35299b0d483168b376d550787c735'
