@@ -38,14 +38,14 @@ Format: `[topic]` — everything else (agents, languages, depth) is decided by t
 | **Agent count** | Brain sizes it to the decision ([Size the plan](references/sizing.md#size-the-plan-to-the-decision)) | No fixed limit: big, contested, multi-source questions get big plans; a small pick gets a small one |
 | **Iterations** | Brain decides — stop when saturated | No preset count |
 | **Depth** | Brain decides — shallow for simple, deep for complex | Saturation curve, not a mode setting |
-| **Venue** | Inline (brain = main agent) or workflow (brain = opus sub-agent) | Brain picks based on expected complexity |
+| **Venue** | Inline (brain = main agent) or workflow (brain = strong/deep sub-agent, e.g. opus / pro) | Brain picks based on expected complexity |
 | **Objective** | Decision: find the best option, confirm or refute claims | **Ideas**: when the caller is `idea-scout`, or the user asks for ideas, gems or what can be reused rather than which option is best ([Ideas objective](references/ideas-objective.md)) |
 
 **The brain (forager) decides everything.** No modes, no preset agent counts, no fixed iterations. The only default is the language set: EN + ZH + ZH-TW when nothing is specified. It is a set to choose from per sub-question, not a multiplier applied to every sub-question.
 
 ## Venues
 
-Same brain, three venues; the brain picks by expected complexity. Inline: main agent is the brain (simple, focused). Workflow: opus sub-agent per iteration in a background script (complex, multi-domain). Team (opt-in): the lead steers visible gatherer sessions round by round. Details: [iterate-loop](references/iterate-loop.md), [workflow-venue](references/workflow-venue.md), [team-research](references/team-research.md).
+Same brain, three venues; the brain picks by expected complexity. Inline: main agent is the brain (simple, focused). Workflow: strong/deep sub-agent (e.g. opus / pro) per iteration in a background script (complex, multi-domain). Team (opt-in): the lead steers visible gatherer sessions round by round. Details: [iterate-loop](references/iterate-loop.md), [workflow-venue](references/workflow-venue.md), [team-research](references/team-research.md).
 
 ## Phase flow
 
@@ -54,7 +54,7 @@ Every phase runs on every research task; the brain scales depth, not the sequenc
 0. **Triage** — is it researchable as stated (else route to `heavy-think`)? Verify every named entity with 2-3 inline searches; never go on with unverified proper nouns. Offer the Team venue when live steering would help.
 1. **Confirm the plan** — one message: target, sub-topics, languages with reasons, source stack (GitHub in or out), size with a smaller option.
 2. **Plan** (you, not delegated) — decompose with the stakeholder / temporal / failure-mode / alternative-framing lenses; every sub-question traces to the request; 1 language + 1 sub-topic per assignment; size the plan and set the ceiling; output path `./research/YYMMDD-<topic>/`.
-3. **Gather** — each assignment runs as a squad (sonnet lead + 3 haiku slices + haiku opener) with elite-forum `site:` targets; ≤6 agents in flight as a rolling pool.
+3. **Gather** — each assignment runs as a squad (balanced lead, e.g. sonnet / inherit + 3 fast slices + fast opener, e.g. haiku / flash) with elite-forum `site:` targets; ≤6 agents in flight as a rolling pool.
 4. **Control** — the forager brain: coverage, structured checks, gem extraction, gap-targeted deepening. Never skipped; even a quick run does 1 REFLECT pass.
 5. **Synthesize** — recommendation first, cross-language tensions, contradictions, unresolved questions, inline citations on every claim.
 

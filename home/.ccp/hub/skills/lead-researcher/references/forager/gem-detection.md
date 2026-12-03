@@ -59,7 +59,7 @@ NOISE: no idea content (listicles, vendor praise), or against consensus because 
 
 "Verifiable" is not required here. Mark a claim for verification only when it is about
 to become load-bearing for the user's work. The full gem taxonomy and the "why unpopular"
-table live in `~/.claude/skills/idea-bank/references/schema.md`.
+table live in `<idea-bank-skill-dir>/references/schema.md`.
 
 ## Gatherer Instructions (inject into agent prompts)
 

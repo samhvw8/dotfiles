@@ -31,7 +31,7 @@ HEAD_SHA=$(git rev-parse HEAD)
 
 **2. Dispatch code-reviewer subagent:**
 
-Spawn the `code-reviewer` subagent (`Agent` with `subagent_type: code-reviewer` in Claude Code, or `task` with `agent: "code-reviewer"` in `omp`, or `/code-review`), and put these in the prompt:
+Spawn the `code-reviewer` subagent (`Agent` with `subagent_type: code-reviewer` in Claude Code, `task` with `agent: "code-reviewer"` in `omp`, `invoke_subagent` with `TypeName: "code-reviewer"` in `agy`, or `/code-review`), and put these in the prompt:
 
 **Placeholders:**
 - `{WHAT_WAS_IMPLEMENTED}` - What you just built

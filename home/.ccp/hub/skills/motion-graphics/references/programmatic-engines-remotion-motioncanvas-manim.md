@@ -198,7 +198,7 @@ class TangentTraceScene(MovingCameraScene):
 
 Use the Concat MCP server to join rendered scenes, add shapes and titles, key properties, lay captions, mix sound and export. The server changes between versions, so **read the live tool schemas and call `concat_version` first**; the notes below are the points that are easy to get wrong, checked against the schema.
 
-- **Tool names** depend on the harness: `mcp__concat__<tool>` in Claude Code, `mcp__concat_<tool>` in `omp`.
+- **Tool names** depend on the harness: `mcp__concat__<tool>` in Claude Code, `mcp__concat_<tool>` in `omp`, `call_mcp_tool` with `ServerName: "concat"` and `ToolName: "<tool>"` in `agy`.
 - **`path` is the project folder** (`location/name` from `project_create`), not a file.
 - **Units:** timeline times are seconds; a keyframe's `at` is a fraction of the clip from `0` to `1`; sizes and offsets are fractions of the frame.
 - **`keyframe_set`:** the easing parameter is `ease`, and it takes only a 4-number array `[x1, y1, x2, y2]` like a CSS cubic-bezier (linear when absent). There are no named easings. Properties: `scale`, `offsetX`, `offsetY`, `rotation`, `opacity`, `volume`, and the mask properties.

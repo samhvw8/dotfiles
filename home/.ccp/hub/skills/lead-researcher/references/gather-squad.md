@@ -85,8 +85,8 @@ Social and docs slices:
 YOUR SLICE: [platforms]. Other agents cover the rest.
 HARD BUDGET: at most 15 tool calls in total, then stop and report.
 [social only] Never send more than one Reddit call at a time; parallel Reddit calls get HTTP 429. Expand threads with get_post max_comments.
-[social only] If Reddit returns HTTP 429, 403 or HTML instead of JSON, read Reddit through the owner's logged-in browser with one Bash call per batch:
-  ~/.claude/skills/lead-researcher/scripts/reddit-read.sh "<thread or search URL>" ["<URL>" ...]
+[social only] If Reddit returns HTTP 429, 403 or HTML instead of JSON, read Reddit through the owner's logged-in browser with one shell call per batch (resolved from the `lead-researcher` skill directory):
+  <lead-researcher-skill-dir>/scripts/reddit-read.sh "<thread or search URL>" ["<URL>" ...]
   Search inside a subreddit (an unrestricted search returns unrelated posts): https://old.reddit.com/r/<sub>/search.json?q=<q>&restrict_sr=1&sort=top&t=all
   Pass 3–5 thread URLs per call. It prints the post body and comments (3 levels) for threads, and title/score/comments/link for searches.
 Read only. Never post, vote or open account pages.
