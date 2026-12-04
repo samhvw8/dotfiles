@@ -20,7 +20,7 @@ commit = 'aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb'
 commit = '456d9e0d3e2d84c748bb143c6ca3d90c45e16213'
 
 [sources.'morluto/rea']
-commit = '9071a418b75934b0290ddfab146061997771441c'
+commit = '776ddcaf00d3d6ba626705bf764e9f09a4403198'
 
 [sources.'pbakaus/impeccable']
 commit = '63469aab280ac4e0829ef97f85f7a224c85569ca'
@@ -32,7 +32,7 @@ commit = '4caebb928f17f462a35c6f00564b9fb4c321ae96'
 commit = '6ed235ff0b44be030ec976e0be562a7722a3e47e'
 
 [sources.'samhvw8/skills-lab-public']
-commit = 'c3184df7760dea2d336f0d85ea1cb2737c636838'
+commit = 'd69a918edb1e5c6715541ed48a05f59077a3c2e8'
 
 [sources.'samhvw8/thinking-skills']
 commit = 'f857a6edb3a5634188baaf5ccac05e1ddb0caece'
