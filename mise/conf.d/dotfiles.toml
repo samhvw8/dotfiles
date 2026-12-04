@@ -135,7 +135,8 @@ run = [
   # A pull only brings ccp.toml; skills installed from ccp sources are fetched here.
   "if command -v ccp >/dev/null; then ccp bootstrap; else echo 'ccp not installed; skipped ccp bootstrap'; fi",
   # okf owns its opencode, omp and pi adapters: written from the binary, so they match its version.
-  "if command -v okf >/dev/null; then okf install --harness opencode,omp,pi --yes --force; else echo 'okf not installed; skipped the okf adapters'; fi",
+  # okf is pinned to latest, so mise install keeps an old binary; upgrade it only when it lacks okf install.
+  "if command -v okf >/dev/null; then okf install --help >/dev/null 2>&1 || { echo 'okf has no install command; upgrading okf'; mise up github:samhvw8/okf; }; okf install --harness opencode,omp,pi --yes --force; else echo 'okf not installed; skipped the okf adapters'; fi",
   "python3 $HOME/.dotfiles/mise/scripts/dot-check.py",
 ]
 
