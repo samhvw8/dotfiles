@@ -13,6 +13,7 @@ Otherwise leave `--where` out. Its default, `auto`, puts the agent where the use
 - A split in your tab, whatever folder the agent works in, up to 12 panes. The largest pane is cut
   along its long side and the panes are resized evenly, so the tab fills as a grid.
 - Your tab full: a split in a tab of an agent you started, then a new tab right after yours.
+- On Herdr (`hc`), `auto` joins your tab or an owned tab via `herdr.tab` labels (Herdr arranges the panes), `--where tab` opens a new tab in that space, and `--where window` opens a new space.
 
 Set `--cwd` to the folder the agent will work in; it no longer changes where the agent opens. Pass
 `--where tab|split|window` (on `spawn`, `task new` and `task review`) only when the user asks for a layout, or
