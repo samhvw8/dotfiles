@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-05
+* 22:07 **Update**: Updated agent-ops skill and Herdr docs for hc herdr.tab placement -- see [herdr](tools/herdr.md).
+
 ## 2026-12-04
 * 14:40 **Fix**: `dot:update` failed on a machine with an old `okf` (0.2.1 on the Ubuntu box): `okf` is pinned to `latest`, `mise install` keeps the installed binary, and 0.2.1 has no `install` subcommand. The okf step now runs `mise up github:samhvw8/okf` only when `okf install --help` fails; every other tool still only installs, never upgrades. [Dotfile tasks](/tools/dot-tasks.md) updated. Runs: one `okf install --help` call per `dot:update`.
 * 10:32 **Addition**: hub rule `reports-and-prs.md`, linked to `default` and `growtrics`: reports and PR descriptions give the why over the what, use a plain style without naming it, show before and after (screenshot, GIF or video for UI), make diagrams with `diagram-design`, and keep PR text under 100 words. Synced to omp (`RULES.md`) and agy; opencode mirrors no rules. Runs: about 1.3 KB more rule text in every session.
