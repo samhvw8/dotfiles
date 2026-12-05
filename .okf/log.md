@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-05
+* 23:36 **Update**: Updated agent-ops skill and Herdr docs for mark/--mark and hc pane decoration -- see [herdr](tools/herdr.md).
 * 22:07 **Update**: Updated agent-ops skill and Herdr docs for hc herdr.tab placement -- see [herdr](tools/herdr.md).
 
 ## 2026-12-04
