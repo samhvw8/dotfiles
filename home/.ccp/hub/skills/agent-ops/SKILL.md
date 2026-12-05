@@ -20,12 +20,12 @@ harness-ops send --clear-first <target> "<message>"   # /clear alone, wait for i
 harness-ops slash [--wait] <target> /command          # a slash command, alone on its line
 harness-ops clear <target>             # /clear, then wait until the harness is idle
 harness-ops wait-idle <target> [--timeout 120]
-harness-ops spawn <harness> --cwd <dir> [--prompt "..." | --prompt-file F] [--label L] [--badge B] [--command CMD] [--timeout S]
+harness-ops spawn <harness> --cwd <dir> [--prompt "..." | --prompt-file F] [--label L] [--mark M] [--command CMD] [--timeout S]
 harness-ops interrupt <target> [--key ctrl-c]         # stop its current turn (Esc on claude, omp and agy)
 harness-ops key [--force] <target> <key>...           # press keys on a pane you started or attached (by id, scope, or pane): shift-tab, alt-m, f5, ...
 harness-ops close [--force] <target>   # panes you made with spawn or task new; never your own
 harness-ops name <label>               # give your own pane a stable label
-harness-ops badge <self|id|scope|pane> <text> | --clear   # name a pane's job on its title (QA, UAT); you, its owner or a lead above it; no role words (LEAD, WORKER...), 24 chars max
+harness-ops mark <self|id|scope|pane> <text> | --clear   # mark a pane's job (QA, UAT; alias: badge); rendered per backend (title/corner badge on iTerm2, termctl_* labels on Herdr); you, its owner or a lead above it; no role words (LEAD, WORKER...), 24 chars max
 harness-ops move <target> --to new|self|tab-of:<pane>|<tab id>   # regroup a running pane; same PID, label and task
 harness-ops pull <target>              # into your tab (move --to self)
 harness-ops swap <a> <b>               # trade the places of two panes
@@ -33,11 +33,11 @@ harness-ops arrange [<tab>] --layout even|rows|columns|tiled|main-left|main-top 
 harness-ops whoami
 harness-ops config [get|set|unset KEY [VALUE]]   # settings and where each comes from (spawn-backend)
 harness-ops task new <harness> --title T (--brief "..." | --brief-file F) --cwd D [--reuse <target>] [--command CMD] [--max N] [--timeout S]
-                 [--sub-depth K] [--tree-max M] [--defer [--wait-ack S]] [--badge B]   # K levels it may start below it (default 0: a leaf)
+                 [--sub-depth K] [--tree-max M] [--defer [--wait-ack S]] [--mark M]   # K levels it may start below it (default 0: a leaf)
 harness-ops task ls [--all] [--tree] | task show <id> | task send <id> "<text>"
 harness-ops task progress <id> --summary "<one line>" [--notify]   # a report that does not end the round
 harness-ops task adopt <task-id|pane> [--force]   # take over a running task or a session someone started
-harness-ops attach <pane> [--name N] [--about "..."] [--stall 30m] [--sub-depth K] [--badge B] [--notify] [--force]   # lead a session by scope, no task
+harness-ops attach <pane> [--name N] [--about "..."] [--stall 30m] [--sub-depth K] [--mark M] [--notify] [--force]   # lead a session by scope, no task
 harness-ops detach <scope|pane> [--keep] [--notify]  # let a session go without closing it (drops from default scope ls unless --keep; history stays)
 harness-ops report "<one line>" [--notify]         # run by an attached session: report up without a task
 harness-ops scope ls [--all] [--tree] | scope show <name>   # your attached sessions
