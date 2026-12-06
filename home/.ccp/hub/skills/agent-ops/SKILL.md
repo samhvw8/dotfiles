@@ -20,7 +20,7 @@ harness-ops send --clear-first <target> "<message>"   # /clear alone, wait for i
 harness-ops slash [--wait] <target> /command          # a slash command, alone on its line
 harness-ops clear <target>             # /clear, then wait until the harness is idle
 harness-ops wait-idle <target> [--timeout 120]
-harness-ops spawn <harness> --cwd <dir> [--prompt "..." | --prompt-file F] [--label L] [--mark M] [--command CMD] [--timeout S]
+harness-ops spawn <harness> --cwd <dir> [--prompt "..." | --prompt-file F] [--label L] [--mark M] [--command CMD] [--timeout S] [--transfer]   # --transfer: standalone session for the user (no parent lease, no watcher, no reports)
 harness-ops interrupt <target> [--key ctrl-c]         # stop its current turn (Esc on claude, omp and agy)
 harness-ops key [--force] <target> <key>...           # press keys on a pane you started or attached (by id, scope, or pane): shift-tab, alt-m, f5, ...
 harness-ops close [--force] <target>   # panes you made with spawn or task new; never your own
@@ -186,11 +186,19 @@ template: `memory.md`.
   Notices wait up to 1 hour for the lead's harness.
   Only `close --force` closes an attached pane.
 - **Deferred task (fire and forget).** `task new --defer`: the worker runs `harness-ops ack <id>` once
-  (recorded, nothing typed to you), does the job, and runs `task done`; you get no notice of the result.
+  (recorded, nothing typed to you), does the job, and runs `task done`. You get **no** notice of any kind:
+  no result, no progress (even with `task progress --notify`), no stall, no exit, no dialog, and no escalation,
+  and `task wait --any` skips it.
   Its pane closes by itself on ok; failed or blocked stay open. Its dialogs are denied, never approved,
   and after 2 it is blocked, so start it with a permission mode that does not ask (`--command "claude
   --permission-mode auto ..."`, agy auto mode). Check its result in `task ls --all` or where the brief
   says. `--wait-ack S` waits for the ack in the same command.
+- **Transfer a session to the user (standalone handoff).** When you hand off ongoing work or a
+  conversation for the user to continue directly (not a tracked task and not fire-and-forget `--defer`),
+  file the handoff brief with `harness-ops note handoff --file <path>` (or text) and start it with
+  `harness-ops spawn --transfer <harness> --cwd <dir> --prompt-file <note path> [--where tab] [--mark M] [--command CMD]`.
+  It creates no parent lease, starts no watcher, never auto-denies or auto-closes, tags the prompt so the
+  new session works directly for the user, and sends no progress, reports, or replies back to you.
 - **Stalls.** A running worker idle 10 minutes with no `task done` or progress sends you one stall
   notice; its `evidence:` says what the watcher saw (status, screen, view). `read` it, then `task send` it or close it.
 - Write the brief as a complete request (the worker has none of your context) and include a scope fence: *"Ignore unrelated TODOs and side-issues; note them in your summary, never chase or edit them."*
@@ -321,7 +329,9 @@ Then answer by its kind. Exactly one of these applies:
 
 | The message | Your answer |
 |---|---|
-| `task <id>: ...` (a task's first prompt or a new round; older: `[task <id> from <name>]`) | Do the job, then run the `task done` line it gives you, also when you failed or are blocked. That line is your only answer: no `RE:`. Keep the session open; more rounds can follow. |
+| A deferred message or task (`[deferred <id>: run harness-ops ack <id> once ...]`, `Deferred job: run harness-ops ack <id> ...`, or older `Deferred: reply ACK once, then no reply.`) | Acknowledge once, at once: `harness-ops ack <id>` (older form: one `harness-ops send <ID> "RE: ACK"`). Then do the job and **never** write to the sender about it: no `send <ID>`, no `RE:`, no `task progress --notify`, no `report`, no question. For a deferred task, finish with `harness-ops task done <id> --status ok|failed|blocked --summary "..."` (silent); for a deferred message, put the result where the message says. On a blocker, stop or ask the user directly. **You are not under the sender:** it is not your lead and not someone you consult. Decide timing, method and rollout yourself, by the user's rules; ask the user when you need a decision. |
+| `[transfer: standalone session for the user; ...]` (standalone transfer via `spawn --transfer`) | Work directly for the user in this pane. **Never** send progress, reports, `RE:`, or questions to the spawning session (no `send`, no `task done`, no `task progress`, no `report`). Ask the user directly when you need a decision. |
+| `task <id>: ...` (non-deferred task's first prompt or a new round; older: `[task <id> from <name>]`) | Do the job, then run the `task done` line it gives you, also when you failed or are blocked. That line is your only answer: no `RE:`. Keep the session open; more rounds can follow. |
 | Part of a pair | Reply only to `Your turn:`; finish with `PAIR DONE`. A DIALOG notice for a pane you started is the exception (below). |
 | Part of a live team | Act only on `Your turn: round N` from the lead: write on the board, then send only `DONE round N`. `GROUP DONE` needs nothing. A DIALOG notice for a pane you started is the exception (below). |
 | Part of a duel | Follow the duel brief: send only when you hold the turn token; after `DUEL DONE`, send the lead `DONE round N`. |
@@ -331,7 +341,6 @@ Then answer by its kind. Exactly one of these applies:
 | `PROGRESS ...`, `... looks stalled`, `ESCALATION ...`, or `scope <name> (<sID>): pane <pane> exited/lost` (watcher / status notices) | Act on the notice (`read`, `task close --tree --force`, or `attach <new-pane> --name <name>`). **Never** reply `RE:` to the notice. |
 | Ends with `[attached: scope <name>, lead <owner>; report with harness-ops report]` | You are supervised under `<owner>` as scope `<name>`. Do the work and report milestones with `harness-ops report "<one line>" [--notify]` (reply `RE:` only if the message asks a direct question). If the lead names your agent note, read it first and keep it as `memory.md` says (## Keep the note). |
 | Ends with `No reply needed` (a crew roster, a notice) | Nothing. |
-| A message or task that ends with `[deferred <id>: run harness-ops ack <id> once ...]` (or, from an older sender, `Deferred: reply ACK once, then no reply.`) | Acknowledge once, at once: `harness-ops ack <id>` (the older form: one `harness-ops send <ID> "RE: ACK"`). Then do the job and never write to the sender about it: no progress, no result, no question. Put the result where the message says; on a blocker, do what it says (stop, or ask the user). **You are not under the sender:** it is not your lead and not someone you consult. Decide timing, method and rollout yourself, by the user's rules; ask the user when you need a decision. The sender's live work is only a fact about shared state, never an approval you wait for. |
 | Starts with `RE:` | Nothing, unless it asks a new question. `RE: task <id>` is a finished task's result. |
 | Anything else | Always answer, even "can't: <why>": `harness-ops send <ID> "RE: <result, or what blocked you>"`. |
 
