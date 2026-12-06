@@ -52,6 +52,7 @@ the validator; it must pass.
 - **codegraph:** ask whether to run `codegraph init` (the user's rule: it is their
   call). Run it only on a yes.
 - Don't commit unless the user asked; list the new files instead.
-- Give the full path, and the command to continue there: `cd <path> && claude`
-  (or `omp`).
+- Give the full path, and the command to continue there in the active harness:
+  `cd <path> && <harness>` (match whichever harness is running, such as `agy`,
+  `claude`, `omp`, or `opencode`).
 - Report in one table: each file or step and its state, plus the validator result.
