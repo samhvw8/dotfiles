@@ -127,6 +127,8 @@ description = "Pull the latest main, link new dotfiles, install new tools, fetch
 tools = { python = "3.11" }
 run = [
   "bash $HOME/.dotfiles/mise/scripts/dot-pull.sh",
+  # Pull optional private overlay repository when cloned on this machine.
+  "if [ -d \"$HOME/.dotfiles-private/.git\" ]; then if [ \"$(git -C \"$HOME/.dotfiles-private\" symbolic-ref --short -q HEAD || true)\" = \"main\" ]; then git -C \"$HOME/.dotfiles-private\" pull --rebase --autostash origin main; else git -C \"$HOME/.dotfiles-private\" fetch origin main:main; fi; fi",
   "mise dot apply --yes",
   # A pull may bring new keys to the template; add them, commented, to the local file.
   "bash $HOME/.dotfiles/mise/scripts/local-config.sh",
