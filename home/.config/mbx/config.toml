@@ -1,0 +1,4 @@
+[gc]
+# Default 10% of disk (up to 50 GiB) triggers constant evictions on boxes
+# with ~30 GiB free (such as me.ubuntu.home's 452 GiB root). Keep a 10 GiB floor.
+min_free_size = "10GiB"

@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-06
+* 09:07 **Update**: **Addition**: Add `home/.config/mbx/config.toml` (`[gc] min_free_size = "10GiB"`), linked via the existing `~/.config` `symlink-each` entry, so `mbx 2.0.0` avoids constant background evictions on hosts with ~30 GiB free (such as `me.ubuntu.home`). Runs: nothing new.
+
 ## 2026-12-05
 * 23:36 **Update**: Updated agent-ops skill and Herdr docs for mark/--mark and hc pane decoration -- see [herdr](tools/herdr.md).
 * 22:07 **Update**: Updated agent-ops skill and Herdr docs for hc herdr.tab placement -- see [herdr](tools/herdr.md).
