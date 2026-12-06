@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-06
+* 10:33 **Update**: **Addition**: Add optional `~/.dotfiles-private` pull step to `dot:update` in `mise/conf.d/dotfiles.toml`, supporting the private `samhvw8/dotfiles-private` overlay via `~/.config/mise/conf.d/dotfiles-private.toml` (`mode = "copy"` for Herdr themes, `symlink-each` for Rex import files). [Dotfile tasks](/tools/dot-tasks.md) and [linking model](/architecture/linking-model.md) updated. Runs: nothing new.
 * 09:07 **Update**: **Addition**: Add `home/.config/mbx/config.toml` (`[gc] min_free_size = "10GiB"`), linked via the existing `~/.config` `symlink-each` entry, so `mbx 2.0.0` avoids constant background evictions on hosts with ~30 GiB free (such as `me.ubuntu.home`). Runs: nothing new.
 
 ## 2026-12-05

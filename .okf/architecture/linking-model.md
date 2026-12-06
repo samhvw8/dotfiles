@@ -26,6 +26,7 @@ sources:
 | `~/.config/mise/config.toml`, `conf.d/dotfiles.toml` | Self-links into the repository |
 | `~/.gitconfig` | Not linked (git and `gh` write to it); mise keeps two marked blocks inside it: identity from `[vars]` and an include of `~/.base.gitconfig` |
 | `~/.claude` | Owned by ccp, not mise ([decision](/decisions/ccp-owns-claude-link.md)) |
+| Private overlay (`~/.dotfiles-private`) | Optional private repository (`samhvw8/dotfiles-private`) linked via `~/.config/mise/conf.d/dotfiles-private.toml` and pulled by `dot:update` when present; uses `mode = "copy"` for Herdr.app themes (`cap-std` rejects external symlinks) and `symlink-each` for Rex.app import files |
 
 Only committed files are linked: `manifest = "git"` reads `git ls-files`, so a
 new file must be `git add`ed before `mise dot apply` sees it.[^mise-dotfiles]
