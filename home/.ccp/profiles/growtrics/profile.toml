@@ -11,4 +11,4 @@ agents = ['cto-advisor.md', 'gatherer.md', 'heavy-thinker.md', 'code-reviewer.md
 hooks = ['codegraph-remind', 'stop-gate', 'mediasift-hint', 'auto-mode-rules', 'impeccable', 'herdr-agent-state', 'verify-remind', 'coworktree-add', 'okf']
 rules = ['codegraph.md', 'delegation-protocol.md', 'eval-and-tools.md', 'eval-in-omp.md', 'agy-tools.md', 'documentation.md', 'direction-work.md', 'context-discipline.md', 'reports-and-prs.md']
 commands = ['export-diagram.md', 'import-drawio.md', 'import-excalidraw.md', 'import-mermaid.md', 'import-plantuml.md', 'profile.md']
-output-styles = ['ste-lite.md']
+output-styles = ['ste-lite.md', 'ste-shaped.md']

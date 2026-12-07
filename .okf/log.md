@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-07
+* 23:07 **Update**: Add STE Shaped output style and activate across profiles
 * 20:02 **Update**: Addition: hub skill shortform-vlog-edit and ccp profile vlog (short-form vertical Resolve/voiceover/CapCut workflow); linked to default and synced across agy, omp, and pi. Runs: nothing new.
 * 16:32 **Update**: reports-and-prs rule: report files now use any visual that demonstrates the result (graphs, charts, timelines, heatmaps, tables, diffs, terminal recordings), and numbers get before/after charts on the same axes.
 * 16:28 **Update**: reports-and-prs rule: added a Report files section. A report is a local self-contained HTML file in reports/YYMMDD-<topic>/ (not published), with before and after, a state chart when state changes, one more diagram, screenshots or GIFs for UI, and charts for numbers. Synced to omp, opencode, agy and pi; growtrics refreshed with ccp profile sync.
