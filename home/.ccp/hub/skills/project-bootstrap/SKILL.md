@@ -46,6 +46,9 @@ architecture or layout, and the decisions made so far in this session. When adop
 a project with docs (README, `docs/`, notes), build the concepts from them instead of
 duplicating them. For a long git history, the `backfill` skill reconstructs it. Run
 the validator; it must pass.
+If the project is a monorepo or workspace (multiple packages or services, or child
+`.okf/` folders), run `okf config init` to preview `okf.config.toml`, confirm with the
+user, write it with `okf config init --yes`, and check the result with `okf config`.
 
 ## 4. Finish
 
