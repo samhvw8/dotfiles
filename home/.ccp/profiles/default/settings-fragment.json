@@ -78,7 +78,7 @@
       "effortLevel": "high"
     }
   },
-  "outputStyle": "STE Lite",
+  "outputStyle": "STE Shaped",
   "permissions": {
     "allow": [
       "Bash(cat:*)",

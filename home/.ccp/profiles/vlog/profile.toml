@@ -9,4 +9,4 @@ skills = ['shortform-vlog-edit', 'mediasift', 'attention-architecture', 'motion-
 agents = ['copywriter.md']
 hooks = ['mediasift-hint']
 rules = ['direction-work.md', 'context-discipline.md', 'delegation-protocol.md', 'agy-tools.md']
-output-styles = ['ste-lite.md']
+output-styles = ['ste-lite.md', 'ste-shaped.md']
