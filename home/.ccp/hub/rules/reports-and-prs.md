@@ -31,13 +31,18 @@ file:
 - **State chart.** When the work touches state (a lifecycle, a state machine,
   modes, retries, a UI flow), draw the state chart before and after. Mark the
   states and transitions that were added, removed or changed.
-- **At least one more diagram.** Pick the kind that fits: architecture,
-  flowchart, sequence, data flow or data model.
+- **Show, don't only tell.** Use every visual that helps the reader see the
+  result. Pick what fits the work: an architecture, flowchart, sequence, data
+  flow or data model diagram; a dependency or call graph; a timeline or Gantt
+  chart; a line, bar, scatter or pie chart; a heatmap; a table of results; a
+  diff view; a terminal recording. Add at least one diagram besides the state
+  chart.
 - **Screenshots and GIFs.** For UI or GUI work, add screenshots of the before
   and after. For an interaction, record a video and convert it to a GIF
   (`ffmpeg`), so the page plays it inline.
-- **Charts for numbers.** Show measurements (performance, size, counts) as a
-  chart, with the raw numbers in a table under it.
+- **Charts for numbers.** Show measurements (performance, size, counts, cost)
+  as a chart, before and after on the same axes, with the raw numbers in a
+  table under it.
 - **Give a reason.** Skip a visual only when it does not apply (no state, no
   UI). Say which one you skipped and why in the report.
 - **Images in a PR.** Host each image or video with `artifact-server` and link
