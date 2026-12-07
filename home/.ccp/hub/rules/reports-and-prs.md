@@ -14,6 +14,32 @@ descriptions. PR text also follows [writing-tone.md](writing-tone.md).
 - **Diagrams.** Make a diagram for a report file or PR with the
   `diagram-design` skill. Export it to PNG or SVG. In a terminal reply, a small
   inline diagram is enough.
+
+## Report files
+
+A report file is a written report, not the chat reply. Write it as one HTML
+file:
+
+- **Local file, not published.** Save it as
+  `reports/YYMMDD-<topic>/index.html` in the project, with its images and GIFs
+  in the same folder. Use relative paths, so the folder opens offline in a
+  browser. Do not publish it with `artifact-server` unless the user asks.
+- **Self-contained page.** Give it `<!doctype html>`, `<meta charset="utf-8">`
+  and a viewport meta. Inline the CSS and SVG. Load nothing from the network.
+- **Before and after section.** Put it near the top. Show each pair side by
+  side on the same input, with a caption that says what changed.
+- **State chart.** When the work touches state (a lifecycle, a state machine,
+  modes, retries, a UI flow), draw the state chart before and after. Mark the
+  states and transitions that were added, removed or changed.
+- **At least one more diagram.** Pick the kind that fits: architecture,
+  flowchart, sequence, data flow or data model.
+- **Screenshots and GIFs.** For UI or GUI work, add screenshots of the before
+  and after. For an interaction, record a video and convert it to a GIF
+  (`ffmpeg`), so the page plays it inline.
+- **Charts for numbers.** Show measurements (performance, size, counts) as a
+  chart, with the raw numbers in a table under it.
+- **Give a reason.** Skip a visual only when it does not apply (no state, no
+  UI). Say which one you skipped and why in the report.
 - **Images in a PR.** Host each image or video with `artifact-server` and link
   it, or commit it to the PR branch. Never leave a local path in the PR.
 - **PR length.** The PR description is under 100 words, not counting images,
