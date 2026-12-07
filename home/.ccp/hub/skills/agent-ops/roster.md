@@ -29,9 +29,7 @@ launched (`superagent.md`).
   for the role and tell the user. The user adds the rule (agy's "always allow ... persist" option);
   never add it yourself. With it, each harness-ops call runs twice (it fails in the sandbox, then the
   retry runs outside it): slower, but no prompt.
-- **Trusted folders.** agy trusts exact folders only (`trustedWorkspaces` in the same file): your
-  home folder, not its subfolders. Start agy members with `--cwd ~` and give them absolute paths
-  (board, brief, inputs, outputs).
+- **Trusted folders.** `termctl v0.22.0+` recognizes `agy`'s folder-trust prompt via `--accept-trust` when `--cwd` is under `~/.config/termctl/trust-roots`. Outside `trust-roots` (or without `--accept-trust`), `agy` trusts exact folders only (`trustedWorkspaces` in `settings.json`): start with `--cwd ~` and pass absolute paths (board, brief, inputs, outputs).
 
 ## Roster check
 
