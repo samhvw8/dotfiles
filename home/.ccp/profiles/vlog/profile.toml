@@ -1,0 +1,12 @@
+version = 3
+name = 'vlog'
+description = 'Short-form & vlog video editing (DaVinci Resolve, captions, voiceover, media sensing)'
+settings-template = 'base'
+created = 2026-12-07T19:25:21.356152+07:00
+
+[hub]
+skills = ['shortform-vlog-edit', 'mediasift', 'attention-architecture', 'motion-graphics', 'creative', 'browser-skill', 'ccp', 'quick-search']
+agents = ['copywriter.md']
+hooks = ['mediasift-hint']
+rules = ['direction-work.md', 'context-discipline.md', 'delegation-protocol.md', 'agy-tools.md']
+output-styles = ['ste-lite.md']
