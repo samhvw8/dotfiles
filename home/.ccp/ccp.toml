@@ -79,7 +79,7 @@ provider = 'git'
 url = 'https://github.com/samhvw8/okf.git'
 path = 'sources/samhvw8--okf'
 ref = 'main'
-installed = ['skills/okf', 'hooks/okf']
+installed = ['skills/okf', 'hooks/okf', 'hooks/okf-stop']
 
 [sources.'samhvw8/skills-lab-public']
 registry = 'github'
