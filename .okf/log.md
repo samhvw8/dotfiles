@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-07
+* 16:28 **Update**: reports-and-prs rule: added a Report files section. A report is a local self-contained HTML file in reports/YYMMDD-<topic>/ (not published), with before and after, a state chart when state changes, one more diagram, screenshots or GIFs for UI, and charts for numbers. Synced to omp, opencode, agy and pi; growtrics refreshed with ccp profile sync.
+
 ## 2026-12-06
 * 10:33 **Update**: **Addition**: Add optional `~/.dotfiles-private` pull step to `dot:update` in `mise/conf.d/dotfiles.toml`, supporting the private `samhvw8/dotfiles-private` overlay via `~/.config/mise/conf.d/dotfiles-private.toml` (`mode = "copy"` for Herdr themes, `symlink-each` for Rex import files). [Dotfile tasks](/tools/dot-tasks.md) and [linking model](/architecture/linking-model.md) updated. Runs: nothing new.
 * 09:07 **Update**: **Addition**: Add `home/.config/mbx/config.toml` (`[gc] min_free_size = "10GiB"`), linked via the existing `~/.config` `symlink-each` entry, so `mbx 2.0.0` avoids constant background evictions on hosts with ~30 GiB free (such as `me.ubuntu.home`). Runs: nothing new.
