@@ -12,6 +12,7 @@ every command: a shell variable does not survive between tool calls.
 
 ```bash
 harness-ops ls [--mine]                # panes: id, harness, label, folder, status; --mine: panes you started or attached (shows dialog/stalled/scope)
+harness-ops status [target] [--all] [--json]   # OSC 7501 program status (or screen fallback)
 harness-ops which <target>             # check which pane a target picks; never sends
 harness-ops read <target> [-n 40]      # look at a pane's screen without interrupting it
 harness-ops read <target> --image [--gray] [-n 40]   # the same screen as a PNG; prints its path (read it as an image)
@@ -32,6 +33,7 @@ harness-ops swap <a> <b>               # trade the places of two panes
 harness-ops arrange [<tab>] --layout even|rows|columns|tiled|main-left|main-top [--main <pane>]
 harness-ops whoami
 harness-ops config [get|set|unset KEY [VALUE]]   # settings and where each comes from (spawn-backend)
+harness-ops profile (ls | show <name> | test <name> (--pane P | --file F)) [--json]   # built-in & external TOML profiles
 harness-ops task new <harness> --title T (--brief "..." | --brief-file F) --cwd D [--reuse <target>] [--command CMD] [--max N] [--timeout S]
                  [--sub-depth K] [--tree-max M] [--defer [--wait-ack S]] [--mark M]   # K levels it may start below it (default 0: a leaf)
 harness-ops task ls [--all] [--tree] | task show <id> | task send <id> "<text>"
@@ -55,7 +57,7 @@ harness-ops log [--project .] [--task <id>] [--scope <name|id>] [--pane <target>
 harness-ops resume <id|scope> | resume . [--tree]   # after a restart (a restarted Claude Code takes its role up again here) or compaction: a task's or scope's state, reports and timeline, or your project's open scopes/tasks, notes and last entries
 ```
 
-`<harness>` is `claude`, `omp`, `agy`, `opencode`, `codex`, `gemini`, `aider`, `pi` or `generic`. To pick a
+`<harness>` is any built-in or external TOML profile (`harness-ops profile ls`: calibrated `claude`, `omp`, `agy`, plus `opencode`, `codex`, `gemini`, `aider`, `pi`, `cursor-agent`, `copilot`, `kiro-cli`, `droid`, `amp`, `goose`, `crush`, `kilo`, `cline`, `qwen`, `kimi`, `vibe`, `generic`, or custom `<name>.toml` under `~/.config/termctl/harnesses`). To pick a
 model on `spawn` or `task new`, pass the whole command as `--command`; take it from `roster.md` by role
 (## Roles, `roles.md`). A task worker is `builder` when a test or build can check its result, and
 `brain` for review, design, an unknown cause or managing workers.
@@ -85,8 +87,8 @@ the prompt may not have gone. `read` it before anything else: the
 harness may have refused the line (omp with no API key for its model), or Claude Code may be at its
 folder-trust dialog in a folder it has never opened. Never answer that dialog with `key` or `answer`
 (trusting a folder is a permission change). When the folder is under a root in the user's
-`~/.config/termctl/trust-roots`, pass `--accept-trust` to `spawn` or `task new`: harness-ops then answers it,
-and exits 6 with no key pressed outside the roots. Never write or edit that file: it is the user's grant.
+`~/.config/termctl/trust-roots`, pass `--accept-trust` to `spawn` or `task new`: harness-ops then answers it
+(for Claude Code, `agy`, or any profile with `[trust]`), and exits 6 with no key pressed outside the roots. Never write or edit that file: it is the user's grant.
 Otherwise ask the user, or start the agent in a repo or worktree Claude Code trusts.
 A startup prompt ends the wait after about 2 s (exit 5, "waits on a prompt at
 startup (trust this folder)"). Ask the user to answer it in that pane, then hand the task over with
