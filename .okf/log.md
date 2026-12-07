@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-07
+* 23:16 **Update**: Addition: hub skills enforce-in-code (with scripts/inventory.py) and ablation-eval (with scripts/ablate.py); linked to default and growtrics profiles and synced across Claude Code, agy, omp, and pi. Runs: ~0.8 KB of skill frontmatter loaded per session.
 * 23:07 **Update**: Add STE Shaped output style and activate across profiles
 * 20:02 **Update**: Addition: hub skill shortform-vlog-edit and ccp profile vlog (short-form vertical Resolve/voiceover/CapCut workflow); linked to default and synced across agy, omp, and pi. Runs: nothing new.
 * 16:32 **Update**: reports-and-prs rule: report files now use any visual that demonstrates the result (graphs, charts, timelines, heatmaps, tables, diffs, terminal recordings), and numbers get before/after charts on the same axes.
