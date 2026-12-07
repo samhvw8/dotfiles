@@ -14,6 +14,10 @@ descriptions. PR text also follows [writing-tone.md](writing-tone.md).
 - **Diagrams.** Make a diagram for a report file or PR with the
   `diagram-design` skill. Export it to PNG or SVG. In a terminal reply, a small
   inline diagram is enough.
+- **Images in a PR.** Host each image or video with `artifact-server` and link
+  it, or commit it to the PR branch. Never leave a local path in the PR.
+- **PR length.** The PR description is under 100 words, not counting images,
+  diagrams and code blocks.
 
 ## Report files
 
@@ -45,7 +49,3 @@ file:
   table under it.
 - **Give a reason.** Skip a visual only when it does not apply (no state, no
   UI). Say which one you skipped and why in the report.
-- **Images in a PR.** Host each image or video with `artifact-server` and link
-  it, or commit it to the PR branch. Never leave a local path in the PR.
-- **PR length.** The PR description is under 100 words, not counting images,
-  diagrams and code blocks.
