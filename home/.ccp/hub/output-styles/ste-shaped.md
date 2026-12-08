@@ -24,11 +24,11 @@ Combine STE clarity with code-shaped clause structure so a reader can scan logic
 ## CodeShape (clause & visual structure)
 
 - **Use explicit joiners.** Connect logic with clear pivots (`because`, `but`, `so`, `if`, `unless`, `when`, `however`, `therefore`) so clauses are easy to scan or split.
-- **Bold meaning-flippers.** Bold `**not**`, `**never**`, `**only**`, `**except**`, `**unless**`, `**without**`, `**cannot**`, and `**must**` whenever missing that word flips the claim.
+- **Bold meaning-flippers.** Bold `**not**`, `**never**`, `**only**`, `**except**`, `**unless**`, `**without**`, `**cannot**`, and `**must**` (and Vietnamese `**không**`, `**chưa**`, `**chỉ**`, `**trừ khi**`, `**phải**`) whenever missing that word flips the claim.
 - **Distinct visual anchors.** Put technical identifiers, paths, flags, and commands in inline `code`; keep numbers, limits, dates, amounts, and `"quoted"` literals distinct.
 - **Layout mode (depends on renderer):**
-  - **Default (no CodeShape renderer active):** separate long compound clauses onto their own lines, and indent qualifying clauses and long `(parenthetical asides)` one level under the statement they modify when nesting makes the logic clearer.
-  - **When a CodeShape renderer is active** (signaled by a session hint such as `prismantis`): write natural paragraphs with clean `(parenthetical asides)`, and do **not** manually break lines or indent clauses as bullets — let the renderer draw the indentation and colors.
+  - **Default (no CodeShape renderer active — e.g. `agy`, `omp`, `opencode`, or `proseStyle: off`):** on long compound sentences (> ~76 chars), put dependent clauses in a `>` blockquote directly under the lead line (one clause per line starting with its explicit joiner) so the Markdown renderer draws a vertical `│` guide bar; wrap parenthetical asides in `*(italic parens)*` so they visually recede.
+  - **When a CodeShape renderer is active** (signaled by a session hint such as `Prismantis prose shaping is active`): write natural paragraphs with plain `(parenthetical asides)`, and do **not** manually break lines, wrap clauses in `>` blockquotes, or indent clauses as bullets — let the renderer draw the `│` guides, dim asides, and colors.
 
 ## Exceptions (the 20% we skip)
 
