@@ -39,7 +39,7 @@ registry = 'manual'
 provider = 'git'
 url = 'https://github.com/cursor/plugins'
 path = 'sources/cursor--plugins'
-installed = ['skills/reframe', 'skills/statechart', 'skills/principle-redesign-from-first-principles', 'skills/principle-subtract-before-you-add', 'skills/create-formal-verification-skill', 'skills/maintain-formal-verification-skill', 'skills/blast-radius', 'skills/benchmark-checklist', 'skills/ketchup', 'skills/why', 'skills/typescript-best-practices', 'skills/principle-boundary-discipline', 'skills/principle-explain-the-number', 'skills/principle-make-operations-idempotent', 'skills/principle-minimize-reader-load', 'skills/principle-model-the-domain', 'skills/principle-separate-before-serializing-shared-state', 'skills/architect', 'skills/correct', 'skills/teach', 'skills/no-comments', 'agents/comment-sicko.md']
+installed = ['skills/reframe', 'skills/principle-redesign-from-first-principles', 'skills/principle-subtract-before-you-add', 'skills/maintain-formal-verification-skill', 'skills/blast-radius', 'skills/benchmark-checklist', 'skills/ketchup', 'skills/why', 'skills/typescript-best-practices', 'skills/principle-boundary-discipline', 'skills/principle-explain-the-number', 'skills/principle-make-operations-idempotent', 'skills/principle-minimize-reader-load', 'skills/principle-model-the-domain', 'skills/principle-separate-before-serializing-shared-state', 'skills/architect', 'skills/correct', 'skills/teach', 'skills/no-comments', 'agents/comment-sicko.md']
 
 [sources.'elayadesign/ai-design-skills']
 registry = 'github'
