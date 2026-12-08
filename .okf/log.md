@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-08
+* 10:43 **Update**: Upgraded STE Shaped output style to domain-agnostic structured-scan rules (verdict first, left-edge keys, sparse key-idea marks, N>1 stable labels, zero filler), removed duplicate output-style.ts extensions in omp and pi (ccp APPEND_SYSTEM.md is sole carrier), updated stale STE Lite fallback in profiles/default/settings.json and OKF docs, and synced across all 5 harnesses. Runs: removes duplicate ~700-token style injection per omp/pi session; no new runtime process.
+
 ## 2026-12-07
 * 23:16 **Update**: Addition: hub skills enforce-in-code (with scripts/inventory.py) and ablation-eval (with scripts/ablate.py); linked to default and growtrics profiles and synced across Claude Code, agy, omp, and pi. Runs: ~0.8 KB of skill frontmatter loaded per session.
 * 23:07 **Update**: Add STE Shaped output style and activate across profiles
