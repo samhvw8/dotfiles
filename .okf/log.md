@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-08
+* 11:48 **Update**: Refined STE Shaped output style to keep strictly STE + CodeShape rules with adaptive layout mode: prompt-level clause indentation by default, switching to natural paragraphs when a CodeShape renderer session hint (such as prismantis) is active; synced across all 5 harnesses. Runs: nothing new.
 * 10:43 **Update**: Upgraded STE Shaped output style to domain-agnostic structured-scan rules (verdict first, left-edge keys, sparse key-idea marks, N>1 stable labels, zero filler), removed duplicate output-style.ts extensions in omp and pi (ccp APPEND_SYSTEM.md is sole carrier), updated stale STE Lite fallback in profiles/default/settings.json and OKF docs, and synced across all 5 harnesses. Runs: removes duplicate ~700-token style injection per omp/pi session; no new runtime process.
 
 ## 2026-12-07
