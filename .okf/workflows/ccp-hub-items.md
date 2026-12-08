@@ -92,16 +92,9 @@ These are not in the repository and need a manual copy for each profile:
 
 # Output styles
 
-ccp has no output-style item type. Styles live in `hub/output-styles/`, and
-`~/.claude/output-styles` is a symlink to that folder, made by hand:
-
-```bash
-ln -s ~/.ccp/hub/output-styles ~/.claude/output-styles
-```
-
-Bootstrap does not make this link. Make it again on a new machine. The default
-style is the `outputStyle` key in the profile's `settings-fragment.json`. Put it
-in `settings.json` too, so it works before ccp rebuilds that file. The default
-profile uses `STE Lite` (`hub/output-styles/ste-lite.md`).
+ccp manages `output-styles` as a hub item type linked in `profile.toml`.
+Styles live in `hub/output-styles/`.
+`ccp profile style --profile <name>` selects the active style in `settings-fragment.json` and `settings.json`, and propagates it to Claude Code, `agy` (`GEMINI.md`), `omp` (`APPEND_SYSTEM.md`), `opencode` (`output-style.md`), and `pi` (`APPEND_SYSTEM.md`).
+The active default style is `STE Shaped` (`hub/output-styles/ste-shaped.md`).
 
 [^check]: dot-check.py
