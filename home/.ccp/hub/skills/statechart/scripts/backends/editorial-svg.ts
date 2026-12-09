@@ -43,7 +43,7 @@ export type EditorialEdge = {
 export type EditorialLegendItem = {
   label: string;
   tone: EditorialTone;
-  kind?: "swatch" | "start" | "edge";
+  kind?: "swatch" | "start" | "end" | "edge";
   phaseColor?: EditorialPhaseColor;
   dashed?: boolean;
   dotted?: boolean;
@@ -146,6 +146,8 @@ type ClassEdge = {
   busSide?: Side;
   busTrack?: number;
   busAxisCoord?: number;
+  busDirectFrom?: boolean;
+  busDirectTo?: boolean;
   minR: number;
   maxR: number;
   gutterIdx?: number;
@@ -1300,6 +1302,38 @@ function buildSectionSvg(
   const busMaxTracks: Record<Side, number> = { top: 0, bottom: 0, left: 0, right: 0 };
   const spansOverlap = (a: ClassEdge, b: ClassEdge) => a.minR <= b.maxR && b.minR <= a.maxR;
 
+  const selfLoopNodes = new Set(classEdges.filter((c) => c.kind === "self").map((c) => c.u.id));
+  const selfLoopBothSidesTop = new Set<string>();
+  if (dir === "LR") {
+    for (const nodeId of selfLoopNodes) {
+      let hasLeft = false;
+      let hasRight = false;
+      for (const ce of busEdges) {
+        if ((ce.busSide ?? "top") !== "top") continue;
+        if (ce.u.id === nodeId) {
+          if (ce.v.rank < ce.u.rank) hasLeft = true;
+          else if (ce.v.rank > ce.u.rank) hasRight = true;
+        } else if (ce.v.id === nodeId) {
+          if (ce.u.rank < ce.v.rank) hasLeft = true;
+          else if (ce.u.rank > ce.v.rank) hasRight = true;
+        }
+      }
+      if (hasLeft && hasRight) selfLoopBothSidesTop.add(nodeId);
+    }
+  }
+
+  const canDirectBus = (node: LayoutNode, side: Side): boolean => {
+    if (node.zone) return false;
+    if (dir === "LR") {
+      if (side === "top") return node.order === 0 && !selfLoopBothSidesTop.has(node.id);
+      if (side === "bottom") return node.order === byRank[node.rank].length - 1;
+      return false;
+    }
+    if (side === "left") return node.order === 0;
+    if (side === "right") return node.order === byRank[node.rank].length - 1;
+    return false;
+  };
+
   for (const ce of busEdges) {
     const side = ce.busSide ?? (dir === "LR" ? "top" : "right");
     let maxOverlapTrack = -1;
@@ -1309,14 +1343,16 @@ function buildSectionSvg(
       }
     }
     ce.busTrack = maxOverlapTrack + 1;
+    ce.busDirectFrom = canDirectBus(ce.u, side);
+    ce.busDirectTo = canDirectBus(ce.v, side);
     assignedBySide[side].push(ce);
     busMaxTracks[side] = Math.max(busMaxTracks[side], ce.busTrack + 1);
 
-    // Register gutter lanes for bus exit and entry
+    // Register gutter lanes only for bus ends that route via a side gutter
     const gOut = ce.v.rank > ce.u.rank ? ce.u.rank : ce.u.rank - 1;
     const gIn = ce.v.rank > ce.u.rank ? ce.v.rank - 1 : ce.v.rank;
-    bumpGutter(gOut, 0);
-    bumpGutter(gIn, 0);
+    if (!ce.busDirectFrom) bumpGutter(gOut, 0);
+    if (!ce.busDirectTo) bumpGutter(gIn, 0);
   }
 
   // Partition each gutter's vertical/horizontal lanes cleanly with zero shared coordinates:
@@ -1327,23 +1363,27 @@ function buildSectionSvg(
     const gOut = ce.v.rank > ce.u.rank ? ce.u.rank : ce.u.rank - 1;
     const gIn = ce.v.rank > ce.u.rank ? ce.v.rank - 1 : ce.v.rank;
     if (ce.v.rank > ce.u.rank) {
-      // Exits right side of rank u -> left side of gutter gOut
-      const l = gutterLeftSlots.get(gOut) ?? [];
-      l.push(ce);
-      gutterLeftSlots.set(gOut, l);
-      // Enters left side of rank v -> right side of gutter gIn
-      const r = gutterRightSlots.get(gIn) ?? [];
-      r.push(ce);
-      gutterRightSlots.set(gIn, r);
+      if (!ce.busDirectFrom) {
+        const l = gutterLeftSlots.get(gOut) ?? [];
+        l.push(ce);
+        gutterLeftSlots.set(gOut, l);
+      }
+      if (!ce.busDirectTo) {
+        const r = gutterRightSlots.get(gIn) ?? [];
+        r.push(ce);
+        gutterRightSlots.set(gIn, r);
+      }
     } else {
-      // Exits left side of rank u -> right side of gutter gOut
-      const r = gutterRightSlots.get(gOut) ?? [];
-      r.push(ce);
-      gutterRightSlots.set(gOut, r);
-      // Enters right side of rank v -> left side of gutter gIn
-      const l = gutterLeftSlots.get(gIn) ?? [];
-      l.push(ce);
-      gutterLeftSlots.set(gIn, l);
+      if (!ce.busDirectFrom) {
+        const r = gutterRightSlots.get(gOut) ?? [];
+        r.push(ce);
+        gutterRightSlots.set(gOut, r);
+      }
+      if (!ce.busDirectTo) {
+        const l = gutterLeftSlots.get(gIn) ?? [];
+        l.push(ce);
+        gutterLeftSlots.set(gIn, l);
+      }
     }
   }
 
@@ -1371,7 +1411,7 @@ function buildSectionSvg(
   const selfLoopCount = classEdges.filter((ce) => ce.kind === "self").length;
   const busSpacing = 26;
   const topBusBand =
-    dir === "LR" ? Math.max(selfLoopCount ? 52 : 0, busMaxTracks.top * busSpacing + (busMaxTracks.top ? 14 : 0)) : selfLoopCount ? 52 : 0;
+    dir === "LR" ? Math.max(selfLoopCount ? 64 : 0, busMaxTracks.top * busSpacing + (busMaxTracks.top ? 14 : 0)) : selfLoopCount ? 64 : 0;
   const bottomBusBand = dir === "LR" ? busMaxTracks.bottom * busSpacing + (busMaxTracks.bottom ? 14 : 0) : 0;
   const leftBusBand = dir === "TD" ? busMaxTracks.left * busSpacing + (busMaxTracks.left ? 16 : 0) : 0;
   const rightBusBand = dir === "TD" ? busMaxTracks.right * busSpacing + (busMaxTracks.right ? 16 : 0) : 0;
@@ -1391,6 +1431,20 @@ function buildSectionSvg(
     marginTop + topBusBand + (dir === "TD" && startCount ? 28 : 0) + (hasZones ? 28 : 0);
 
   if (dir === "LR") {
+    // Ensure nodes carrying a self-loop have enough horizontal clearance for their pill + any direct top-bus ports
+    for (const ce of classEdges) {
+      if (ce.kind !== "self") continue;
+      const n = ce.u;
+      const directTopCount = busEdges.filter(
+        (b) =>
+          (b.busSide ?? "top") === "top" &&
+          ((b.u.id === n.id && b.busDirectFrom) || (b.v.id === n.id && b.busDirectTo)),
+      ).length;
+      const topBusSpan = directTopCount > 0 ? Math.max(44, 24 + (directTopCount - 1) * 18) : 0;
+      const minW = directTopCount > 0 ? ceil4(topBusSpan + ce.pillW - 8) : ceil4(ce.pillW - 24);
+      if (n.w < minW) n.w = minW;
+    }
+
     let x = contentLeft;
     const rankMaxW: number[] = byRank.map((list) => Math.max(148, ...list.map((n) => n.w)));
     const rankHeights: number[] = byRank.map((list) => {
@@ -1593,31 +1647,50 @@ function buildSectionSvg(
       continue;
     }
 
+    if (ce.kind === "bus") {
+      const side = ce.busSide ?? (dir === "LR" ? "top" : "right");
+      if (ce.busDirectFrom) {
+        const peerBefore = ce.v.rank < ce.u.rank;
+        const peerPos = peerBefore ? -100000 + (ce.busTrack ?? 0) * 1000 : 100000 - (ce.busTrack ?? 0) * 1000;
+        addPortReq(ce.u.id, { kind: "edge", ce, role: "from", side, peerPos });
+      } else if (dir === "LR") {
+        const fwd = ce.v.rank > ce.u.rank;
+        const busBias = side === "top" ? -100000 - (ce.busTrack ?? 0) * 1000 : 100000 + (ce.busTrack ?? 0) * 1000;
+        addPortReq(ce.u.id, { kind: "edge", ce, role: "from", side: fwd ? "right" : "left", peerPos: ce.v.cy + busBias });
+      } else {
+        const fwd = ce.v.rank > ce.u.rank;
+        const busBias = side === "left" ? -100000 - (ce.busTrack ?? 0) * 1000 : 100000 + (ce.busTrack ?? 0) * 1000;
+        addPortReq(ce.u.id, { kind: "edge", ce, role: "from", side: fwd ? "bottom" : "top", peerPos: ce.v.cx + busBias });
+      }
+
+      if (ce.busDirectTo) {
+        const peerBefore = ce.u.rank < ce.v.rank;
+        const peerPos = peerBefore ? -100000 + (ce.busTrack ?? 0) * 1000 : 100000 - (ce.busTrack ?? 0) * 1000;
+        addPortReq(ce.v.id, { kind: "edge", ce, role: "to", side, peerPos });
+      } else if (dir === "LR") {
+        const fwd = ce.v.rank > ce.u.rank;
+        const busBias = side === "top" ? -100000 - (ce.busTrack ?? 0) * 1000 : 100000 + (ce.busTrack ?? 0) * 1000;
+        addPortReq(ce.v.id, { kind: "edge", ce, role: "to", side: fwd ? "left" : "right", peerPos: ce.u.cy + busBias });
+      } else {
+        const fwd = ce.v.rank > ce.u.rank;
+        const busBias = side === "left" ? -100000 - (ce.busTrack ?? 0) * 1000 : 100000 + (ce.busTrack ?? 0) * 1000;
+        addPortReq(ce.v.id, { kind: "edge", ce, role: "to", side: fwd ? "top" : "bottom", peerPos: ce.u.cx + busBias });
+      }
+      continue;
+    }
+
     if (dir === "LR") {
       const fwd = ce.v.rank > ce.u.rank;
       const exitSide: Side = fwd ? "right" : "left";
       const enterSide: Side = fwd ? "left" : "right";
-      // Bias peerPos for bus edges so outer tracks (larger busTrack) map to outer ports (0 intra-pair crossings)
-      const busBias =
-        ce.kind === "bus"
-          ? ce.busSide === "top"
-            ? -100000 - (ce.busTrack ?? 0) * 1000
-            : 100000 + (ce.busTrack ?? 0) * 1000
-          : 0;
-      addPortReq(ce.u.id, { kind: "edge", ce, role: "from", side: exitSide, peerPos: ce.v.cy + busBias });
-      addPortReq(ce.v.id, { kind: "edge", ce, role: "to", side: enterSide, peerPos: ce.u.cy + busBias });
+      addPortReq(ce.u.id, { kind: "edge", ce, role: "from", side: exitSide, peerPos: ce.v.cy });
+      addPortReq(ce.v.id, { kind: "edge", ce, role: "to", side: enterSide, peerPos: ce.u.cy });
     } else {
       const fwd = ce.v.rank > ce.u.rank;
       const exitSide: Side = fwd ? "bottom" : "top";
       const enterSide: Side = fwd ? "top" : "bottom";
-      const busBias =
-        ce.kind === "bus"
-          ? ce.busSide === "left"
-            ? -100000 - (ce.busTrack ?? 0) * 1000
-            : 100000 + (ce.busTrack ?? 0) * 1000
-          : 0;
-      addPortReq(ce.u.id, { kind: "edge", ce, role: "from", side: exitSide, peerPos: ce.v.cx + busBias });
-      addPortReq(ce.v.id, { kind: "edge", ce, role: "to", side: enterSide, peerPos: ce.u.cx + busBias });
+      addPortReq(ce.u.id, { kind: "edge", ce, role: "from", side: exitSide, peerPos: ce.v.cx });
+      addPortReq(ce.v.id, { kind: "edge", ce, role: "to", side: enterSide, peerPos: ce.u.cx });
     }
   }
 
@@ -1642,8 +1715,20 @@ function buildSectionSvg(
     });
     const n = reqs.length;
     const isVertEdge = side === "left" || side === "right";
-    const span = isVertEdge ? node.h : node.w;
-    const start = isVertEdge ? node.y : node.x;
+    let span = isVertEdge ? node.h : node.w;
+    let start = isVertEdge ? node.y : node.x;
+    if (side === "top" && dir === "LR" && selfLoopNodes.has(nodeId) && reqs.every((r) => r.kind === "edge" && r.ce.kind === "bus")) {
+      const allLeft = reqs.every((r) => r.peerPos < 0);
+      const allRight = reqs.every((r) => r.peerPos > 0);
+      if (allLeft) {
+        start = node.x + 4;
+        span = Math.max(44, Math.min(Math.floor(node.w * 0.36), 24 + (n - 1) * 18));
+      } else if (allRight) {
+        const rightSpan = Math.max(44, Math.min(Math.floor(node.w * 0.36), 24 + (n - 1) * 18));
+        start = node.x + node.w - rightSpan - 4;
+        span = rightSpan;
+      }
+    }
     const usable = Math.max(0, span - 24);
     const desiredGap = n >= 2 ? Math.min(22, Math.max(12, Math.floor(usable / (n - 1)))) : 12;
 
@@ -1817,7 +1902,6 @@ function buildSectionSvg(
     return ya - yb || a.idx - b.idx;
   });
 
-  const selfLoopNodes = new Set(classEdges.filter((c) => c.kind === "self").map((c) => c.u.id));
   const routes: EdgeRoute[] = [];
   const allPlacedSegs: Seg[] = [];
 
@@ -1825,9 +1909,20 @@ function buildSectionSvg(
     let pts: { x: number; y: number }[];
 
     if (ce.kind === "self") {
-      const x1 = ce.u.cx - 22;
-      const x2 = ce.u.cx + 22;
-      const yTop = ce.u.y - 28;
+      const topReqs = portGroups.get(`${ce.u.id}:top`) ?? [];
+      const busTopReqs = topReqs.filter((rq) => rq.kind === "edge" && rq.ce.kind === "bus");
+      let x1 = ce.u.cx - 28;
+      let x2 = ce.u.cx + 28;
+      if (dir === "LR" && busTopReqs.length) {
+        if (busTopReqs.every((rq) => rq.peerPos < 0)) {
+          x1 = ce.u.x + ce.u.w - 64;
+          x2 = ce.u.x + ce.u.w - 16;
+        } else if (busTopReqs.every((rq) => rq.peerPos > 0)) {
+          x1 = ce.u.x + 16;
+          x2 = ce.u.x + 64;
+        }
+      }
+      const yTop = ce.u.y - 36;
       pts = [
         { x: x1, y: ce.u.y },
         { x: x1, y: yTop },
@@ -1901,7 +1996,7 @@ function buildSectionSvg(
         let yBus: number;
         if (side === "top") {
           const localMinY = Math.min(
-            ...spanNodes.map((n) => n.y - (selfLoopNodes.has(n.id) ? 54 : 0)),
+            ...spanNodes.map((n) => n.y - (selfLoopNodes.has(n.id) ? 64 : 0)),
             ...spanZones.map((z) => z.rect.y),
           );
           yBus = round4(
@@ -1925,10 +2020,18 @@ function buildSectionSvg(
         ce.busAxisCoord = yBus;
         pts = [
           pFrom,
-          { x: gxOut, y: pFrom.y },
-          { x: gxOut, y: yBus },
-          { x: gxIn, y: yBus },
-          { x: gxIn, y: pTo.y },
+          ...(ce.busDirectFrom
+            ? [{ x: pFrom.x, y: yBus }]
+            : [
+                { x: gxOut, y: pFrom.y },
+                { x: gxOut, y: yBus },
+              ]),
+          ...(ce.busDirectTo
+            ? [{ x: pTo.x, y: yBus }]
+            : [
+                { x: gxIn, y: yBus },
+                { x: gxIn, y: pTo.y },
+              ]),
           pTo,
         ];
       } else {
@@ -1965,10 +2068,18 @@ function buildSectionSvg(
         ce.busAxisCoord = xBus;
         pts = [
           pFrom,
-          { x: pFrom.x, y: gyOut },
-          { x: xBus, y: gyOut },
-          { x: xBus, y: gyIn },
-          { x: pTo.x, y: gyIn },
+          ...(ce.busDirectFrom
+            ? [{ x: xBus, y: pFrom.y }]
+            : [
+                { x: pFrom.x, y: gyOut },
+                { x: xBus, y: gyOut },
+              ]),
+          ...(ce.busDirectTo
+            ? [{ x: xBus, y: pTo.y }]
+            : [
+                { x: xBus, y: gyIn },
+                { x: pTo.x, y: gyIn },
+              ]),
           pTo,
         ];
       }
@@ -2028,7 +2139,12 @@ function buildSectionSvg(
       .map((seg, segIdx) => {
         const isHoriz = seg.y1 === seg.y2;
         const len = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1);
-        const isBusHighway = r.ce.kind === "bus" && segIdx === 2;
+        const isBusHighway =
+          r.ce.kind === "bus" &&
+          r.ce.busAxisCoord !== undefined &&
+          (dir === "LR"
+            ? seg.y1 === seg.y2 && Math.abs(seg.y1 - r.ce.busAxisCoord) < 1
+            : seg.x1 === seg.x2 && Math.abs(seg.x1 - r.ce.busAxisCoord) < 1);
         const isSelfTop = r.ce.kind === "self" && segIdx === 1;
         const fitsHoriz = isHoriz && len >= mw + 16;
         const score =
@@ -2047,35 +2163,40 @@ function buildSectionSvg(
       if (item.len < 24) continue;
       const { seg, isHoriz, segIdx } = item;
       const isLastSeg = segIdx === r.segments.length - 1;
+      const isSelfBar = r.ce.kind === "self" && segIdx === 1;
+      const xShifts = isSelfBar ? [0, -12, 12, -24, 24, -36, 36, -48, 48, -60, 60] : [0];
+
       for (const rawT of fracs) {
         const t = isLastSeg && rawT > 0.72 ? 0.72 : rawT;
-        const cx = round4(seg.x1 + (seg.x2 - seg.x1) * t);
-        const cy = round4(seg.y1 + (seg.y2 - seg.y1) * t);
+        for (const shift of xShifts) {
+          const cx = round4(seg.x1 + (seg.x2 - seg.x1) * t + shift);
+          const cy = round4(seg.y1 + (seg.y2 - seg.y1) * t);
 
-        // Place pill centered directly ON the segment line
-        const cand: Rect = {
-          x: round4(cx - mw / 2),
-          y: round4(cy - mh / 2),
-          w: mw,
-          h: mh,
-        };
+          // Place pill centered directly ON the segment line
+          const cand: Rect = {
+            x: round4(cx - mw / 2),
+            y: round4(cy - mh / 2),
+            w: mw,
+            h: mh,
+          };
 
-        if (allNodeRects.some((nr) => rectsOverlap(cand, nr, 10))) continue;
-        if (zoneHeaderRects.some((zh) => rectsOverlap(cand, zh, 3))) continue;
-        if (placedMasks.some((pm) => rectsOverlap(cand, pm, 6))) continue;
+          if (allNodeRects.some((nr) => rectsOverlap(cand, nr, 10))) continue;
+          if (zoneHeaderRects.some((zh) => rectsOverlap(cand, zh, 3))) continue;
+          if (placedMasks.some((pm) => rectsOverlap(cand, pm, 6))) continue;
 
-        const nearPenalty = allNodeRects.some((nr) => rectsOverlap(cand, nr, 14)) ? 1 : 0;
-        let otherEdgeHits = 0;
-        for (const other of routes) {
-          if (other === r) continue;
-          if (other.segments.some((os) => segIntersectsRect(os, cand, 3))) {
-            otherEdgeHits++;
+          const nearPenalty = allNodeRects.some((nr) => rectsOverlap(cand, nr, 14)) ? 1 : 0;
+          let otherEdgeHits = 0;
+          for (const other of routes) {
+            if (other === r) continue;
+            if (other.segments.some((os) => segIntersectsRect(os, cand, 3))) {
+              otherEdgeHits++;
+            }
           }
-        }
-        if (otherEdgeHits === 0 && (!isHoriz || item.len >= mw + 8 || r.ce.kind === "self")) {
-          strictCands.push({ rect: cand, nearPenalty });
-        } else {
-          relaxedCands.push({ rect: cand, edgeHits: otherEdgeHits, nearPenalty });
+          if (otherEdgeHits === 0 && (!isHoriz || item.len >= mw + 8 || r.ce.kind === "self")) {
+            strictCands.push({ rect: cand, nearPenalty });
+          } else {
+            relaxedCands.push({ rect: cand, edgeHits: otherEdgeHits, nearPenalty });
+          }
         }
       }
     }
@@ -2084,6 +2205,34 @@ function buildSectionSvg(
     if (strictCands.length) {
       strictCands.sort((a, b) => a.nearPenalty - b.nearPenalty);
       chosen = strictCands[0].rect;
+    }
+    // Search small perpendicular offsets off the segment midpoint if on-line positions hit another edge
+    if (!chosen) {
+      for (const item of sortedSegs) {
+        if (item.len < 24) continue;
+        const { seg, isHoriz } = item;
+        for (const t of [0.5, 0.4, 0.6, 0.3, 0.7]) {
+          const bx = seg.x1 + (seg.x2 - seg.x1) * t;
+          const by = seg.y1 + (seg.y2 - seg.y1) * t;
+          for (const perp of [-14, 14, -20, 20]) {
+            const cx = round4(isHoriz ? bx : bx + perp);
+            const cy = round4(isHoriz ? by + perp : by);
+            const cand: Rect = { x: round4(cx - mw / 2), y: round4(cy - mh / 2), w: mw, h: mh };
+            if (allNodeRects.some((nr) => rectsOverlap(cand, nr, 8))) continue;
+            if (zoneHeaderRects.some((zh) => rectsOverlap(cand, zh, 3))) continue;
+            if (placedMasks.some((pm) => rectsOverlap(cand, pm, 5))) continue;
+            const hitsOther = routes.some(
+              (other) => other !== r && other.segments.some((os) => segIntersectsRect(os, cand, 3)),
+            );
+            if (!hitsOther) {
+              chosen = cand;
+              break;
+            }
+          }
+          if (chosen) break;
+        }
+        if (chosen) break;
+      }
     }
     if (!chosen && relaxedCands.length) {
       relaxedCands.sort((a, b) => a.edgeHits - b.edgeHits || a.nearPenalty - b.nearPenalty);
@@ -2170,7 +2319,7 @@ function buildSectionSvg(
   for (const r of routes) {
     r.pts = r.pts.map((p) => ({ x: p.x + shiftX, y: p.y + shiftY }));
     r.segments = segmentsOf(r.pts);
-    const radius = r.ce.kind === "bus" ? 8 + Math.min(8, (r.ce.busTrack ?? 0) * 4) : 10;
+    const radius = r.ce.kind === "bus" ? 8 + Math.min(8, (r.ce.busTrack ?? 0) * 4) : r.ce.kind === "self" ? 12 : 10;
     r.pathD = orthoPath(r.pts, radius);
     if (r.labelBox) {
       r.labelBox.x += shiftX;
@@ -2315,13 +2464,16 @@ function buildSectionSvg(
       ? ` stroke-dasharray="3,3"`
       : r.edge.dashed
         ? ` stroke-dasharray="6,4"`
-        : "";
+        : isBackEdge
+          ? ` stroke-dasharray="5,3.5"`
+          : "";
     const rulesAttr = r.edge.rules?.length ? ` data-rules="${escXml(r.edge.rules.join(","))}"` : "";
+    const edgeBadgesAttr = r.badgeList.length ? ` data-badges="${escXml(r.badgeList.join(","))}"` : "";
     const tip = r.edge.label ? `<title>${escXml(r.edge.label)}</title>` : "";
     const haloW = (Number(sw) + 4.5).toFixed(1);
     const backCls = isBackEdge ? " edge-back" : "";
     out.push(
-      `<g class="edge ${TONES[tone].cssClass}${backCls}" data-from="${escXml(r.edge.from)}" data-to="${escXml(r.edge.to)}"${rulesAttr}>${tip}<path d="${r.pathD}" fill="none" stroke="var(--sc-paper)" stroke-width="${haloW}" stroke-linecap="round"/><path d="${r.pathD}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"${dash} marker-end="url(#${marker})"/></g>`,
+      `<g class="edge ${TONES[tone].cssClass}${backCls}" data-from="${escXml(r.edge.from)}" data-to="${escXml(r.edge.to)}"${rulesAttr}${edgeBadgesAttr}>${tip}<path d="${r.pathD}" fill="none" stroke="var(--sc-paper)" stroke-width="${haloW}" stroke-linecap="round"/><path d="${r.pathD}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"${dash} marker-end="url(#${marker})"/></g>`,
     );
   }
 
@@ -2347,8 +2499,10 @@ function buildSectionSvg(
             ? "var(--sc-tone-warn-text)"
             : "var(--sc-pill-text)";
     const fontWeight = tone === "link" || tone === "focal" ? "600" : "500";
+    const labelRulesAttr = r.edge.rules?.length ? ` data-rules="${escXml(r.edge.rules.join(","))}"` : "";
+    const labelBadgesAttr = r.badgeList.length ? ` data-badges="${escXml(r.badgeList.join(","))}"` : "";
     const parts: string[] = [
-      `<g class="edge-label" data-from="${escXml(r.edge.from)}" data-to="${escXml(r.edge.to)}">`,
+      `<g class="edge-label" data-from="${escXml(r.edge.from)}" data-to="${escXml(r.edge.to)}"${labelRulesAttr}${labelBadgesAttr}>`,
       `<rect class="pill-bg" x="${lb.x}" y="${lb.y}" width="${lb.w}" height="${lb.h}" rx="11" fill="${lb.bg}" stroke="${pillStroke}" stroke-width="1"/>`,
     ];
     if (r.badgeList.length) {
@@ -2387,12 +2541,13 @@ function buildSectionSvg(
     const dash = n.dotted ? ` stroke-dasharray="3,3"` : n.dashed ? ` stroke-dasharray="6,4"` : "";
     const sw = tone === "focal" || tone === "warn" || tone === "link" ? "1.8" : "1.2";
     const rulesAttr = n.rules?.length ? ` data-rules="${escXml(n.rules.join(","))}"` : "";
+    const badgesAttr = n.badges?.length ? ` data-badges="${escXml(n.badges.join(","))}"` : "";
     const isHealthyPhase =
       Boolean(n.phaseColor) &&
       (n.tone === undefined || n.tone === "default" || n.tone === "muted");
 
     out.push(
-      `<g class="node ${p.cssClass}" data-id="${escXml(n.id)}"${rulesAttr}>`,
+      `<g class="node ${p.cssClass}" data-id="${escXml(n.id)}"${rulesAttr}${badgesAttr}>`,
     );
     if (n.detail || n.label) {
       out.push(`  <title>${escXml(n.detail ? `${n.label} — ${n.detail}` : n.label)}</title>`);
@@ -2437,9 +2592,9 @@ function buildSectionSvg(
 
     if (n.end) {
       out.push(
-        `  <circle cx="${n.x + n.w - 16}" cy="${n.y + 15}" r="6.5" fill="none" stroke="${p.stroke}" stroke-width="1.2"/>`,
+        `  <circle cx="${n.x + n.w - 15}" cy="${n.y + 14}" r="6.5" fill="none" stroke="${p.stroke}" stroke-width="1.2"/>`,
       );
-      out.push(`  <circle cx="${n.x + n.w - 16}" cy="${n.y + 15}" r="3.5" fill="${p.stroke}"/>`);
+      out.push(`  <circle cx="${n.x + n.w - 15}" cy="${n.y + 14}" r="3.5" fill="${p.stroke}"/>`);
     }
 
     const bodyTop = n.y + (n.tag || n.badges?.length ? 28 : 10);
@@ -2496,6 +2651,12 @@ function buildSectionSvg(
       if (item.kind === "start") {
         out.push(`<circle cx="${x + 11}" cy="${ry + 7}" r="7" fill="var(--sc-start-ring)"/>`);
         out.push(`<circle cx="${x + 11}" cy="${ry + 7}" r="4" fill="var(--sc-start)"/>`);
+        out.push(
+          `<text x="${x + 26}" y="${ry + 7}" fill="var(--sc-pill-text)" font-size="10.5" font-weight="500" font-family="${FONT_SANS}" dominant-baseline="central">${escXml(item.label)}</text>`,
+        );
+      } else if (item.kind === "end") {
+        out.push(`<circle cx="${x + 11}" cy="${ry + 7}" r="6.5" fill="none" stroke="var(--sc-ink)" stroke-width="1.2"/>`);
+        out.push(`<circle cx="${x + 11}" cy="${ry + 7}" r="3.5" fill="var(--sc-ink)"/>`);
         out.push(
           `<text x="${x + 26}" y="${ry + 7}" fill="var(--sc-pill-text)" font-size="10.5" font-weight="500" font-family="${FONT_SANS}" dominant-baseline="central">${escXml(item.label)}</text>`,
         );
@@ -2627,8 +2788,11 @@ export function renderEditorialHtml(page: EditorialPage): string {
       --font-serif:        'Instrument Serif', 'Georgia', serif;
       --font-mono:         ${FONT_MONO};
     }
+    :root[data-theme="light"] {
+      color-scheme: light;
+    }
     @media (prefers-color-scheme: dark) {
-      :root {
+      :root:not([data-theme="light"]) {
         --color-paper:       #0b1120;
         --color-paper-2:     #1e293b;
         --color-card:        #0f172a;
@@ -2640,6 +2804,19 @@ export function renderEditorialHtml(page: EditorialPage): string {
         --color-accent-tint: #351419;
         --color-link:        #60a5fa;
       }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --color-paper:       #0b1120;
+      --color-paper-2:     #1e293b;
+      --color-card:        #0f172a;
+      --color-ink:         #f1f5f9;
+      --color-muted:       #94a3b8;
+      --color-soft:        #94a3b8;
+      --color-rule:        #1e293b;
+      --color-accent:      #f87171;
+      --color-accent-tint: #351419;
+      --color-link:        #60a5fa;
     }
 
     body {
@@ -2747,6 +2924,35 @@ export function renderEditorialHtml(page: EditorialPage): string {
       font-size: 0.72rem;
       color: var(--color-soft);
     }
+    .toolbar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-left: auto;
+    }
+    .tool-btn {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--color-muted);
+      background: var(--color-card);
+      border: 1px solid var(--color-rule);
+      border-radius: 6px;
+      padding: 0.28rem 0.58rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .tool-btn:hover {
+      color: var(--color-ink);
+      border-color: var(--color-soft);
+      background: var(--color-paper-2);
+    }
+    .tool-btn[hidden] { display: none; }
+    .card.is-filterable { cursor: pointer; transition: box-shadow 0.15s ease, transform 0.12s ease; }
+    .card.is-filterable:hover { transform: translateY(-1px); }
+    .card.is-active { box-shadow: 0 0 0 2px var(--color-accent); }
+    @media print { .toolbar { display: none; } }
 
     .diagram-frame {
       background: var(--color-card);
@@ -3026,10 +3232,17 @@ export function renderEditorialHtml(page: EditorialPage): string {
 
     ${svgs
       .map(
-        ({ section, svg, width, height }) => `<section>
+        ({ section, svg, width, height }, si) => `<section data-section="${si}">
       <div class="section-head">
-        <h2>${escXml(section.title || page.title)}</h2>
-        <span class="section-meta">${escXml(section.subtitle || `${section.nodes.length} nodes · ${section.edges.length} edges · ${width}×${height}`)}</span>
+        <div>
+          <h2>${escXml(section.title || page.title)}</h2>
+          <span class="section-meta">${escXml(section.subtitle || `${section.nodes.length} nodes · ${section.edges.length} edges · ${width}×${height}`)}</span>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="tool-btn" data-clear-focus hidden>Clear focus</button>
+          <button type="button" class="tool-btn" data-download-svg="${si}">Download SVG</button>
+          ${si === 0 ? `<button type="button" class="tool-btn" data-theme-toggle>Theme: Auto</button>` : ""}
+        </div>
       </div>
       <div class="diagram-frame">
         <div class="diagram-container">
@@ -3051,7 +3264,10 @@ export function renderEditorialHtml(page: EditorialPage): string {
         ${page.cards
           .map((c) => {
             const tone = c.tone ?? "default";
-            return `<article class="card tone-${tone}">
+            const ruleAttr = c.ruleName ? ` data-rule="${escXml(c.ruleName)}"` : "";
+            const badgeMatch = c.title.match(/^(R\d+)\b/i);
+            const badgeAttr = badgeMatch ? ` data-badge="${escXml(badgeMatch[1])}"` : "";
+            return `<article class="card tone-${tone}${c.ruleName ? " is-filterable" : ""}"${ruleAttr}${badgeAttr}>
           <div class="card-header">
             <span class="card-dot ${tone}"></span>
             <h3>${escXml(c.title)}</h3>
@@ -3155,40 +3371,157 @@ export function renderEditorialHtml(page: EditorialPage): string {
     </footer>
   </main>
   <script>
-    for (const svg of document.querySelectorAll('.diagram-container svg')) {
-      const nodes = [...svg.querySelectorAll('.node')];
-      const edges = [...svg.querySelectorAll('.edge')];
-      const labels = [...svg.querySelectorAll('.edge-label')];
-      const clear = () => {
-        svg.classList.remove('is-hovering');
-        for (const el of [...nodes, ...edges, ...labels]) el.classList.remove('is-dim');
+    (() => {
+      const root = document.documentElement;
+      const svgs = [...document.querySelectorAll('.diagram-container svg')];
+      const themeBtns = [...document.querySelectorAll('[data-theme-toggle]')];
+      const clearBtns = [...document.querySelectorAll('[data-clear-focus]')];
+      const cards = [...document.querySelectorAll('.card[data-rule]')];
+      const modes = ['auto', 'light', 'dark'];
+      let modeIdx = 0;
+      const applyTheme = () => {
+        const mode = modes[modeIdx];
+        if (mode === 'auto') {
+          root.removeAttribute('data-theme');
+          for (const s of svgs) s.removeAttribute('data-theme');
+        } else {
+          root.setAttribute('data-theme', mode);
+          for (const s of svgs) s.setAttribute('data-theme', mode);
+        }
+        const label = 'Theme: ' + mode[0].toUpperCase() + mode.slice(1);
+        for (const b of themeBtns) b.textContent = label;
       };
-      for (const n of nodes) {
-        n.addEventListener('mouseenter', () => {
-          const id = n.getAttribute('data-id');
-          if (!id) return;
-          const related = new Set([id]);
-          for (const e of edges) {
-            const f = e.getAttribute('data-from');
-            const t = e.getAttribute('data-to');
-            if (f === id || t === id) {
-              if (f) related.add(f);
-              if (t) related.add(t);
+      for (const b of themeBtns) {
+        b.addEventListener('click', () => { modeIdx = (modeIdx + 1) % modes.length; applyTheme(); });
+      }
+      for (const b of document.querySelectorAll('[data-download-svg]')) {
+        b.addEventListener('click', () => {
+          const idx = Number(b.getAttribute('data-download-svg') || '0');
+          const target = svgs[idx];
+          if (!target) return;
+          const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(target);
+          const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = (target.id || 'statechart') + '.svg';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+      }
+
+      let pinned = null;
+      const syncClear = () => {
+        for (const b of clearBtns) b.hidden = !pinned;
+      };
+      const clearAll = () => {
+        pinned = null;
+        for (const c of cards) c.classList.remove('is-active');
+        for (const svg of svgs) {
+          svg.classList.remove('is-hovering');
+          for (const el of svg.querySelectorAll('.node, .edge, .edge-label')) el.classList.remove('is-dim');
+        }
+        syncClear();
+      };
+      const focusNode = (svg, id) => {
+        const nodes = [...svg.querySelectorAll('.node')];
+        const edges = [...svg.querySelectorAll('.edge')];
+        const labels = [...svg.querySelectorAll('.edge-label')];
+        const related = new Set([id]);
+        for (const e of edges) {
+          const f = e.getAttribute('data-from');
+          const t = e.getAttribute('data-to');
+          if (f === id || t === id) {
+            if (f) related.add(f);
+            if (t) related.add(t);
+          }
+        }
+        svg.classList.add('is-hovering');
+        for (const other of nodes) other.classList.toggle('is-dim', !related.has(other.getAttribute('data-id')));
+        for (const el of [...edges, ...labels]) {
+          const f = el.getAttribute('data-from');
+          const t = el.getAttribute('data-to');
+          el.classList.toggle('is-dim', f !== id && t !== id);
+        }
+      };
+      const focusRule = (rule, badge) => {
+        const hasToken = (attr, token) => Boolean(token && attr && attr.split(',').includes(token));
+        for (const svg of svgs) {
+          const nodes = [...svg.querySelectorAll('.node')];
+          const edges = [...svg.querySelectorAll('.edge')];
+          const labels = [...svg.querySelectorAll('.edge-label')];
+          const activeEdges = edges.filter((e) => hasToken(e.getAttribute('data-rules'), rule) || hasToken(e.getAttribute('data-badges'), badge));
+          const activeNodes = new Set();
+          for (const n of nodes) {
+            if (hasToken(n.getAttribute('data-rules'), rule) || hasToken(n.getAttribute('data-badges'), badge)) {
+              const nid = n.getAttribute('data-id');
+              if (nid) activeNodes.add(nid);
             }
           }
+          for (const e of activeEdges) {
+            const f = e.getAttribute('data-from');
+            const t = e.getAttribute('data-to');
+            if (f) activeNodes.add(f);
+            if (t) activeNodes.add(t);
+          }
           svg.classList.add('is-hovering');
-          for (const other of nodes) {
-            other.classList.toggle('is-dim', !related.has(other.getAttribute('data-id')));
-          }
+          for (const n of nodes) n.classList.toggle('is-dim', !activeNodes.has(n.getAttribute('data-id')));
           for (const el of [...edges, ...labels]) {
-            const f = el.getAttribute('data-from');
-            const t = el.getAttribute('data-to');
-            el.classList.toggle('is-dim', f !== id && t !== id);
+            const match = hasToken(el.getAttribute('data-rules'), rule) || hasToken(el.getAttribute('data-badges'), badge);
+            el.classList.toggle('is-dim', !match);
           }
+        }
+      };
+
+      for (const b of clearBtns) b.addEventListener('click', clearAll);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pinned) clearAll(); });
+
+      for (const svg of svgs) {
+        svg.addEventListener('click', (e) => {
+          if (pinned && pinned.type === 'node' && !e.target.closest('.node')) clearAll();
         });
-        n.addEventListener('mouseleave', clear);
+        for (const n of svg.querySelectorAll('.node')) {
+          n.addEventListener('mouseenter', () => {
+            if (pinned) return;
+            const id = n.getAttribute('data-id');
+            if (id) focusNode(svg, id);
+          });
+          n.addEventListener('mouseleave', () => {
+            if (pinned) return;
+            clearAll();
+          });
+          n.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const id = n.getAttribute('data-id');
+            if (!id) return;
+            if (pinned && pinned.type === 'node' && pinned.id === id && pinned.svg === svg) {
+              clearAll();
+              return;
+            }
+            clearAll();
+            pinned = { type: 'node', id, svg };
+            focusNode(svg, id);
+            syncClear();
+          });
+        }
       }
-    }
+
+      for (const card of cards) {
+        card.addEventListener('click', () => {
+          const rule = card.getAttribute('data-rule') || '';
+          const badge = card.getAttribute('data-badge') || '';
+          if (pinned && pinned.type === 'rule' && pinned.rule === rule) {
+            clearAll();
+            return;
+          }
+          clearAll();
+          pinned = { type: 'rule', rule };
+          card.classList.add('is-active');
+          focusRule(rule, badge);
+          syncClear();
+        });
+      }
+    })();
   </script>
 </body>
 </html>

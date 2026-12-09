@@ -41,7 +41,7 @@ function parseSvgGeometry(svg: string) {
 
   const labels: { from: string; to: string; text: string; rect: Rect }[] = [];
   const labelRegex =
-    /<g class="edge-label" data-from="([^"]+)" data-to="([^"]+)"><rect class="pill-bg" x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"[^>]*\/>([\s\S]*?)<\/g>/g;
+    /<g class="edge-label" data-from="([^"]+)" data-to="([^"]+)"[^>]*><rect class="pill-bg" x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"[^>]*\/>([\s\S]*?)<\/g>/g;
   for (const m of svg.matchAll(labelRegex)) {
     const innerTexts = [...m[7].matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((t) => t[1]);
     labels.push({
@@ -239,7 +239,7 @@ function assertGeometricInvariants(section: EditorialSection, svg: string, ctxLa
 }
 
 function affiliateCurrentSection(): EditorialSection {
-  return {
+  const sec: EditorialSection = {
     id: "region-0",
     title: "State Machine",
     direction: "LR",
@@ -266,11 +266,15 @@ function affiliateCurrentSection(): EditorialSection {
     ],
     legend: [
       { label: "Initial state", tone: "default", kind: "start" },
+      { label: "Terminal state", tone: "default", kind: "end" },
       { label: "Referral", tone: "default", phaseColor: "tan" },
       { label: "Checkout", tone: "default", phaseColor: "blue" },
       { label: "Settled", tone: "default", phaseColor: "teal" },
     ],
   };
+  sec.nodes[4].end = true;
+  sec.nodes[5].end = true;
+  return sec;
 }
 
 function affiliateLegacySection(): EditorialSection {
@@ -317,29 +321,92 @@ test("Affiliate current chart: zero hairpins, all 11 labels, distinct phase colo
   assert.ok(svg.includes("Settled"), "Legend should include Settled phase");
 
   const geom = parseSvgGeometry(svg);
+  let straightCount = 0;
+  let busCount = 0;
+  let pillOtherEdgeHits = 0;
   for (const e of geom.edges) {
     const verts = simplifyCollinear(e.pts);
+    if (verts.length === 2) straightCount++;
     if (verts.length === 4) {
       const midLen = Math.hypot(verts[2].x - verts[1].x, verts[2].y - verts[1].y);
       assert.ok(midLen > 16 || e.from === e.to, `Unexpected micro-jog (${midLen}px) on ${e.from}->${e.to}`);
     }
+    const isBusPair =
+      (e.from === "s0" && e.to === "s1") ||
+      (e.from === "s1" && e.to === "s0") ||
+      (e.from === "s2" && e.to === "s4") ||
+      (e.from === "s4" && e.to === "s2");
+    if (isBusPair) {
+      busCount++;
+      assert.equal(verts.length, 4, `Expected 2-bend U-arch (4 vertices) for ${e.from}->${e.to}, got ${verts.length}`);
+    }
   }
+  assert.ok(straightCount >= 4, `Expected >= 4 straight 0-bend edges, got ${straightCount}`);
+  assert.equal(busCount, 4, "Should check all 4 bus arches");
   for (const l of geom.labels) {
     for (const n of geom.nodes) {
       const dx = Math.max(n.rect.x - (l.rect.x + l.rect.w), l.rect.x - (n.rect.x + n.rect.w), 0);
       const dy = Math.max(n.rect.y - (l.rect.y + l.rect.h), l.rect.y - (n.rect.y + n.rect.h), 0);
       assert.ok(Math.hypot(dx, dy) >= 8, `Pill "${l.text}" too close to node ${n.id}`);
     }
+    for (const e of geom.edges) {
+      if (e.from === l.from && e.to === l.to) continue;
+      for (let i = 0; i + 1 < e.pts.length; i++) {
+        if (interiorSegmentHitsRect(e.pts[i], e.pts[i + 1], l.rect)) pillOtherEdgeHits++;
+      }
+    }
   }
+  assert.equal(pillOtherEdgeHits, 0, "Zero pills may intersect unrelated edges in Affiliate current");
+  assert.ok(svg.includes("Terminal state"), "Legend should include Terminal state");
 });
 
-test("Affiliate legacy chart: zero hairpins, all 12 labels including self-loop and bug badges", () => {
+test("Affiliate legacy chart: zero hairpins, all 12 labels, zero pill-edge collisions, and interactive HTML toolbar", () => {
   const sec = affiliateLegacySection();
   const { svg } = renderEditorialSvg([sec], "affiliate-legacy");
   assertGeometricInvariants(sec, svg, "affiliate-legacy");
   assert.ok(svg.includes('class="edge-badge-bg"'), "Should render inline badge chips inside edge pills");
   assert.ok(svg.includes("May break rule"), "Legend should include May break rule");
   assert.ok(svg.includes("Shortest bug path"), "Legend should include Shortest bug path");
+
+  const geom = parseSvgGeometry(svg);
+  let straightCount = 0;
+  let pillOtherEdgeHits = 0;
+  for (const e of geom.edges) {
+    const verts = simplifyCollinear(e.pts);
+    if (verts.length === 2) straightCount++;
+    const isBusPair =
+      (e.from === "s0" && e.to === "s1") ||
+      (e.from === "s1" && e.to === "s0") ||
+      (e.from === "s2" && e.to === "s4") ||
+      (e.from === "s4" && e.to === "s2");
+    if (isBusPair) {
+      assert.equal(verts.length, 4, `Expected 2-bend U-arch (4 vertices) for ${e.from}->${e.to}, got ${verts.length}`);
+    }
+  }
+  assert.ok(straightCount >= 4, `Expected >= 4 straight 0-bend edges in legacy, got ${straightCount}`);
+  for (const l of geom.labels) {
+    for (const e of geom.edges) {
+      if (e.from === l.from && e.to === l.to) continue;
+      for (let i = 0; i + 1 < e.pts.length; i++) {
+        if (interiorSegmentHitsRect(e.pts[i], e.pts[i + 1], l.rect)) pillOtherEdgeHits++;
+      }
+    }
+  }
+  assert.equal(pillOtherEdgeHits, 0, "Zero pills may intersect unrelated edges in Affiliate legacy");
+
+  const html = renderEditorialHtml({
+    title: "Affiliate Legacy",
+    eyebrow: "TLA+ Model Check",
+    subtitle: "Legacy test",
+    metrics: [{ label: "Broken", value: "2", focal: true }],
+    sections: [sec],
+    cards: [{ title: "R1 · MatchingCheckoutReused", tone: "focal", summary: "Breaks", ruleName: "MatchingCheckoutReused" }],
+    footerLeft: "Test",
+    footerRight: "Offline",
+  });
+  assert.ok(html.includes("data-theme-toggle"), "HTML must include theme toggle toolbar button");
+  assert.ok(html.includes("Download SVG"), "HTML must include Download SVG button");
+  assert.ok(html.includes('data-rule="MatchingCheckoutReused"'), "HTML cards must emit data-rule for click-to-pin");
 });
 
 test("Parallel same-direction edges merge cleanly without duplicate overlapping labels", () => {
@@ -456,19 +523,29 @@ test("Multi-overlap and disjoint local-span bus edges share tracks cleanly witho
 
     // Verify overlapping bus highway middle segments do not share exact collinear coordinates
     const geom = parseSvgGeometry(svg);
-    const busEdges = geom.edges.filter((e) => {
-      const verts = simplifyCollinear(e.pts);
-      return verts.length === 6;
-    });
+    const highwaySegOf = (pts: Pt[]): [Pt, Pt] | undefined => {
+      const verts = simplifyCollinear(pts);
+      if (verts.length < 4 || verts.length > 6) return undefined;
+      let best: { p1: Pt; p2: Pt; len: number } | undefined;
+      for (let k = 0; k + 1 < verts.length; k++) {
+        const p1 = verts[k];
+        const p2 = verts[k + 1];
+        const matchAxis = direction === "LR" ? Math.abs(p1.y - p2.y) < 1 : Math.abs(p1.x - p2.x) < 1;
+        if (!matchAxis) continue;
+        const len = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        if (!best || len > best.len) best = { p1, p2, len };
+      }
+      return best ? [best.p1, best.p2] : undefined;
+    };
+    const busEdges = geom.edges.filter((e) => e.from !== e.to && simplifyCollinear(e.pts).length >= 4);
     for (let i = 0; i < busEdges.length; i++) {
+      const ha = highwaySegOf(busEdges[i].pts);
+      if (!ha) continue;
       for (let j = i + 1; j < busEdges.length; j++) {
-        const va = simplifyCollinear(busEdges[i].pts);
-        const vb = simplifyCollinear(busEdges[j].pts);
-        // Highway segment is index 2 -> 3
-        const a1 = va[2];
-        const a2 = va[3];
-        const b1 = vb[2];
-        const b2 = vb[3];
+        const hb = highwaySegOf(busEdges[j].pts);
+        if (!hb) continue;
+        const [a1, a2] = ha;
+        const [b1, b2] = hb;
         if (direction === "LR") {
           if (Math.abs(a1.y - b1.y) < 1 && Math.abs(a2.y - b2.y) < 1) {
             const aMin = Math.min(a1.x, a2.x);
