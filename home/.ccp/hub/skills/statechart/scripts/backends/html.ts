@@ -31,7 +31,14 @@ function storySteps(story: Story): string[] {
   return out;
 }
 
-function buildRegionSection(region: Region, chart: Chart, idx: number): EditorialSection {
+function buildRegionSection(
+  region: Region,
+  chart: Chart,
+  idx: number,
+  ruleCodes: Map<string, string>,
+  bugNodeBadges: Map<string, Set<string>>,
+  bugEdgeBadges: Map<string, Set<string>>,
+): EditorialSection {
   const leafByKey = new Map<string, (typeof region.states)[number]>();
   for (const s of region.states) {
     leafByKey.set(tupleKey(s.path), s);
@@ -68,21 +75,27 @@ function buildRegionSection(region: Region, chart: Chart, idx: number): Editoria
     let tone: EditorialTone = "default";
     let tag: string | undefined;
     const ruleNames: string[] = [];
+    const nodeBadges = new Set<string>(bugNodeBadges.get(key) ?? []);
 
     if (alwaysBreaks.length) {
       tone = "focal";
       tag = "BREAKS";
-      for (const b of alwaysBreaks) ruleNames.push(b.rule.name);
+      for (const b of alwaysBreaks) {
+        ruleNames.push(b.rule.name);
+        const code = ruleCodes.get(b.rule.name);
+        if (code) nodeBadges.add(code);
+      }
     } else if (maybeBreaks.length) {
       tone = "warn";
       tag = "MAY BREAK";
-      for (const b of maybeBreaks) ruleNames.push(b.rule.name);
-    } else if (s.lead) {
-      tone = "link";
+      for (const b of maybeBreaks) {
+        ruleNames.push(b.rule.name);
+        const code = ruleCodes.get(b.rule.name);
+        if (code) nodeBadges.add(code);
+      }
     } else if (s.group !== undefined) {
       const color = chart.colors[String(s.group)];
       if (color === "orange" || color === "pink") tone = "warn";
-      else if (color === "blue" || color === "purple") tone = "link";
       else if (color === "teal") tone = "closed";
       else tone = "muted";
     }
@@ -100,11 +113,13 @@ function buildRegionSection(region: Region, chart: Chart, idx: number): Editoria
     if (s.repeats) detailParts.push("repeats forever");
 
     usedTones.add(tone);
+    const orderedBadges = [...nodeBadges].sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
     nodes.push({
       id: key,
       label,
-      sublabel: ruleNames.length ? ruleNames.join(", ") : s.group !== undefined ? String(s.group) : undefined,
+      sublabelLines: ruleNames.length ? ruleNames : s.group !== undefined ? [String(s.group)] : undefined,
       tag,
+      badges: orderedBadges.length ? orderedBadges : undefined,
       tone,
       dashed: s.repeats,
       start: startTargets.has(key),
@@ -138,13 +153,24 @@ function buildRegionSection(region: Region, chart: Chart, idx: number): Editoria
         edgeSeen.add(dedupe);
         const fromNode = leafByKey.get(fk);
         const toNode = leafByKey.get(tk);
-        const isBugPath = Boolean(fromNode?.lead && (toNode?.lead || (toNode?.breaks.length ?? 0) > 0));
         const isBreakTarget = Boolean(toNode?.breaks.some((b) => b.always));
+        const edgeBadges = new Set<string>(bugEdgeBadges.get(`${fk}->${tk}`) ?? []);
+        if (isBreakTarget && toNode) {
+          for (const b of toNode.breaks) {
+            if (b.always) {
+              const code = ruleCodes.get(b.rule.name);
+              if (code) edgeBadges.add(code);
+            }
+          }
+        }
+        const isBugPath = Boolean((fromNode?.lead && (toNode?.lead || (toNode?.breaks.length ?? 0) > 0)) || edgeBadges.size > 0);
         const tone: EditorialTone = isBreakTarget ? "focal" : isBugPath ? "link" : "muted";
+        const orderedEdgeBadges = [...edgeBadges].sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
         edges.push({
           from: fk,
           to: tk,
           label: e.label,
+          badges: orderedEdgeBadges.length ? orderedEdgeBadges : undefined,
           tone,
           thick: isBugPath,
           rules: toNode?.breaks.map((b) => b.rule.name),
@@ -233,10 +259,14 @@ export function renderTlaHtml(
     },
   ];
 
-  const cards: EditorialCard[] = found.map((bug) => {
+  const cards: EditorialCard[] = [];
+  const ruleCodes = new Map<string, string>();
+  found.forEach((bug, i) => {
+    const code = `R${i + 1}`;
+    ruleCodes.set(bug.rule.name, code);
     const steps = storySteps(must(stories, bug));
-    return {
-      title: bug.rule.name,
+    cards.push({
+      title: `${code} · ${bug.rule.name}`,
       tone: "focal",
       summary:
         bug.rule.kind === "property"
@@ -245,7 +275,45 @@ export function renderTlaHtml(
       steps,
       note: bug.loop !== undefined ? `Loops back to step ${bug.loop}` : undefined,
       ruleName: bug.rule.name,
-    };
+    });
+  });
+
+  // Map each bug code (R1, R2, ...) to the states and edges visited along its shortest trace
+  const sections = chart.regions.map((r, i) => {
+    const bugNodeBadges = new Map<string, Set<string>>();
+    const bugEdgeBadges = new Map<string, Set<string>>();
+    const leafKeys = new Set(r.states.map((s) => tupleKey(s.path)));
+    for (const bug of found) {
+      const code = ruleCodes.get(bug.rule.name);
+      if (!code) continue;
+      const story = must(stories, bug);
+      let prevKey: string | undefined;
+      for (const entry of story) {
+        const path = entry.state[r.name];
+        if (!path?.length) continue;
+        // Resolve exact leaf state matching path prefix if needed
+        let k = tupleKey(path);
+        if (!leafKeys.has(k)) {
+          const matched = r.states.find(
+            (s) => s.path.length <= path.length && s.path.every((p, idx2) => path[idx2] === p),
+          );
+          if (matched) k = tupleKey(matched.path);
+        }
+        if (leafKeys.has(k)) {
+          let set = bugNodeBadges.get(k);
+          if (!set) bugNodeBadges.set(k, (set = new Set()));
+          set.add(code);
+          if (prevKey && prevKey !== k) {
+            const ek = `${prevKey}->${k}`;
+            let eset = bugEdgeBadges.get(ek);
+            if (!eset) bugEdgeBadges.set(ek, (eset = new Set()));
+            eset.add(code);
+          }
+          prevKey = k;
+        }
+      }
+    }
+    return buildRegionSection(r, chart, i, ruleCodes, bugNodeBadges, bugEdgeBadges);
   });
 
   const notes: string[] = [];
@@ -255,8 +323,6 @@ export function renderTlaHtml(
   if (chart.quiet) notes.push(`${chart.quiet} steps hidden by --view.`);
   if (chart.lie) notes.push(`${chart.lie} Rendered as nested parent states instead of regions.`);
   for (const n of chart.notes) notes.push(n);
-
-  const sections = chart.regions.map((r, i) => buildRegionSection(r, chart, i));
 
   return renderEditorialHtml({
     title: chart.title || `${result.spec.module} Statechart`,

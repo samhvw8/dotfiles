@@ -4,7 +4,9 @@ export type EditorialNode = {
   id: string;
   label: string;
   sublabel?: string;
+  sublabelLines?: string[];
   tag?: string;
+  badges?: string[];
   tone?: EditorialTone;
   dashed?: boolean;
   dotted?: boolean;
@@ -20,6 +22,7 @@ export type EditorialEdge = {
   from: string;
   to: string;
   label?: string;
+  badges?: string[];
   tone?: EditorialTone;
   dashed?: boolean;
   dotted?: boolean;
@@ -54,6 +57,18 @@ export type EditorialCard = {
   ruleName?: string;
 };
 
+export type EditorialLedgerEntry = {
+  index: string;
+  title: string;
+  tone?: EditorialTone;
+  kind?: string;
+  statement?: string;
+  given?: string[];
+  uses?: string[];
+  tactics?: string[];
+  note?: string;
+};
+
 export type EditorialPage = {
   title: string;
   eyebrow: string;
@@ -63,6 +78,9 @@ export type EditorialPage = {
   cardsHeading?: string;
   cardsMeta?: string;
   cards?: EditorialCard[];
+  ledgerHeading?: string;
+  ledgerMeta?: string;
+  ledger?: EditorialLedgerEntry[];
   notesHeading?: string;
   notes?: string[];
   transitionsHeading?: string;
@@ -209,12 +227,13 @@ function wrapText(text: string, maxChars: number, maxLines: number): string[] {
   return lines;
 }
 
-function shortenArrowLabel(raw: string | undefined): string | undefined {
-  if (!raw) return undefined;
-  const clean = raw.replace(/\s+/g, " ").trim().toUpperCase();
-  if (!clean) return undefined;
-  if (clean.length <= 14) return clean;
-  return `${clean.slice(0, 13)}…`;
+function shortenArrowLabel(raw: string | undefined, badges?: string[]): string | undefined {
+  const clean = (raw ?? "").replace(/\s+/g, " ").trim().toUpperCase();
+  const prefix = badges?.length ? `${badges.join(",")} · ` : "";
+  if (!clean && !prefix) return undefined;
+  const full = prefix ? `${prefix}${clean || "STEP"}` : clean;
+  if (full.length <= 22) return full;
+  return `${full.slice(0, 21)}…`;
 }
 
 function rectsOverlap(a: Rect, b: Rect, pad = 0): boolean {
@@ -403,24 +422,43 @@ function buildSectionSvg(
   }
 
   for (const n of section.nodes) {
-    const titleLines = wrapText(n.label, dir === "LR" ? 22 : 28, 3);
-    const subLines = n.sublabel ? wrapText(n.sublabel, dir === "LR" ? 24 : 30, 2) : [];
+    const titleLines = wrapText(n.label, dir === "LR" ? 24 : 28, 3);
+    let subLines: string[] = [];
+    if (n.sublabelLines?.length) {
+      for (const rawSub of n.sublabelLines) {
+        for (const wl of wrapText(rawSub, dir === "LR" ? 28 : 26, 2)) {
+          if (subLines.length < 4) subLines.push(wl);
+        }
+      }
+    } else if (n.sublabel) {
+      subLines = wrapText(n.sublabel, dir === "LR" ? 28 : 28, 3);
+    }
     const maxTitleW = Math.max(...titleLines.map((l) => textWidth(l, 12, false, 0)));
     const maxSubW = subLines.length
       ? Math.max(...subLines.map((l) => textWidth(l, 9, true, 0)))
       : 0;
-    const tagW = n.tag ? textWidth(n.tag, 7, true, 0.08) + 14 : 0;
+    const tagW = n.tag ? ceil4(textWidth(n.tag, 7, true, 0.08) + 10) : 0;
+    const badgeWidths = (n.badges ?? []).map((b) => Math.max(20, ceil4(textWidth(b, 7, true, 0.06) + 8)));
+    const totalBadgesW = badgeWidths.reduce((s, bw) => s + bw, 0) + Math.max(0, badgeWidths.length - 1) * 4;
+    const hasHeaderStrip = Boolean(n.tag || badgeWidths.length);
+    const headerW =
+      (tagW ? tagW + 8 : 0) +
+      (totalBadgesW ? totalBadgesW + (tagW ? 10 : 8) : 0) +
+      8;
     const endPad = n.end ? 22 : 0;
     const portsNeeded = Math.max(outDeg.get(n.id) ?? 0, inDeg.get(n.id) ?? 0);
 
-    let w = ceil4(Math.max(136, maxTitleW + 28 + endPad, maxSubW + 24, tagW + 20));
+    let w = ceil4(Math.max(132, maxTitleW + 28 + endPad, maxSubW + 26, headerW + endPad));
     let h = ceil4(
-      24 + titleLines.length * 16 + (subLines.length ? subLines.length * 13 + 2 : 0) + (n.tag ? 16 : 0),
+      22 +
+        titleLines.length * 16 +
+        (subLines.length ? subLines.length * 13 + 3 : 0) +
+        (hasHeaderStrip ? 18 : 0),
     );
     h = Math.max(48, h);
 
     if (dir === "LR") {
-      h = Math.max(h, ceil4(24 + Math.max(0, portsNeeded - 1) * 16));
+      h = Math.max(h, ceil4(24 + Math.max(0, portsNeeded - 1) * 14));
     } else {
       w = Math.max(w, ceil4(24 + Math.max(0, portsNeeded - 1) * 16));
     }
@@ -484,12 +522,16 @@ function buildSectionSvg(
     syncPos();
   }
 
-  // Classify edges into direct (adjacent rank) vs bus (skip-rank / back-edge / same-rank) vs self-loop
+  // Classify edges:
+  // - self: u == v
+  // - adjacent: v.rank == u.rank + 1 (forward step through gutter u.rank)
+  // - revAdjacent (LR only): v.rank == u.rank - 1 (routes directly through gutter v.rank without outer bus)
+  // - bus: skip-rank, multi-rank back-edge, or same-rank edge
   type ClassEdge = {
     edge: EditorialEdge;
     u: LayoutNode;
     v: LayoutNode;
-    kind: "self" | "adjacent" | "bus";
+    kind: "self" | "adjacent" | "revAdjacent" | "bus";
     busSide?: "top" | "bottom" | "left" | "right";
     busLane?: number;
   };
@@ -507,9 +549,11 @@ function buildSectionSvg(
       classEdges.push({ edge, u, v, kind: "self" });
     } else if (v.rank === u.rank + 1) {
       classEdges.push({ edge, u, v, kind: "adjacent" });
+    } else if (dir === "LR" && v.rank === u.rank - 1) {
+      classEdges.push({ edge, u, v, kind: "revAdjacent" });
     } else {
       if (dir === "LR") {
-        // Alternate / route upward-biased back-edges to top or bottom bus
+        // Alternate / route skip-rank and distant back-edges to top or bottom bus
         const idx = topBusCount + bottomBusCount;
         const busSide = idx % 2 === 0 ? "top" : "bottom";
         const busLane = busSide === "top" ? topBusCount++ : bottomBusCount++;
@@ -529,6 +573,8 @@ function buildSectionSvg(
   for (const ce of classEdges) {
     if (ce.kind === "adjacent") {
       gutterLanes.set(ce.u.rank, (gutterLanes.get(ce.u.rank) ?? 0) + 1);
+    } else if (ce.kind === "revAdjacent") {
+      gutterLanes.set(ce.v.rank, (gutterLanes.get(ce.v.rank) ?? 0) + 1);
     } else if (ce.kind === "bus") {
       const gOut = dir === "LR" && ce.v.rank <= ce.u.rank ? ce.u.rank - 1 : ce.u.rank;
       const gIn = ce.v.rank - 1;
@@ -539,29 +585,32 @@ function buildSectionSvg(
 
   const gutterSize = (r: number) => {
     const n = gutterLanes.get(r) ?? 0;
-    if (dir === "LR") return Math.max(112, ceil4((n + 2) * 16));
-    return Math.max(84, ceil4((n + 2) * 16));
+    if (r < 0 || r >= maxRank) {
+      return n > 0 ? Math.max(48, ceil4(n * 12 + 28)) : 32;
+    }
+    if (dir === "LR") return Math.max(84, ceil4(n * 10 + 44));
+    return Math.max(76, ceil4(n * 10 + 40));
   };
 
   // Initial coordinate placement on 4px grid
   const startCount = [...nodeMap.values()].filter((n) => n.start).length;
   const selfLoopCount = classEdges.filter((ce) => ce.kind === "self").length;
-  const busSpacing = 28;
-  const topBusBand = dir === "LR" ? Math.max(selfLoopCount ? 48 : 0, topBusCount * busSpacing) : 0;
+  const busSpacing = 20;
+  const topBusBand = dir === "LR" ? Math.max(selfLoopCount ? 44 : 0, topBusCount * busSpacing) : 0;
   const bottomBusBand = dir === "LR" ? bottomBusCount * busSpacing : 0;
   const leftBusBand = dir === "TD" ? leftBusCount * busSpacing : 0;
   const rightBusBand = dir === "TD" ? rightBusCount * busSpacing : 0;
 
   const hasZones = [...nodeMap.values()].some((n) => n.zone);
-  const marginX = 40;
-  const marginTop = 40;
+  const marginX = 32;
+  const marginTop = 32;
   const legendHeight = section.legend.length ? 64 : 24;
 
   const contentLeft =
     marginX +
     leftBusBand +
-    (dir === "LR" && startCount ? 36 : 0) +
-    (dir === "LR" ? Math.max(0, gutterSize(-1) - 64) : 0) +
+    (dir === "LR" && startCount ? 32 : 0) +
+    (dir === "LR" ? Math.max(0, gutterSize(-1) - 32) : 0) +
     (hasZones ? 16 : 0);
   const contentTop = marginTop + topBusBand + (hasZones ? 28 : 0);
 
@@ -677,13 +726,19 @@ function buildSectionSvg(
     }
   }
 
-  for (const ce of classEdges) {
+  for (let edgeIdx = 0; edgeIdx < classEdges.length; edgeIdx++) {
+    const ce = classEdges[edgeIdx];
     if (ce.kind === "self") continue;
     if (dir === "LR") {
-      const exitSide: Side = ce.kind === "bus" && ce.v.rank <= ce.u.rank ? "left" : "right";
-      const enterSide: Side = "left";
-      addPortReq(ce.u.id, { kind: "edge", ce, role: "from", side: exitSide, peerPos: ce.v.cy });
-      addPortReq(ce.v.id, { kind: "edge", ce, role: "to", side: enterSide, peerPos: ce.u.cy });
+      if (ce.kind === "revAdjacent") {
+        addPortReq(ce.u.id, { kind: "edge", ce, role: "from", side: "left", peerPos: ce.v.cy });
+        addPortReq(ce.v.id, { kind: "edge", ce, role: "to", side: "right", peerPos: ce.u.cy });
+      } else {
+        const exitSide: Side = ce.kind === "bus" && ce.v.rank <= ce.u.rank ? "left" : "right";
+        const enterSide: Side = "left";
+        addPortReq(ce.u.id, { kind: "edge", ce, role: "from", side: exitSide, peerPos: ce.v.cy });
+        addPortReq(ce.v.id, { kind: "edge", ce, role: "to", side: enterSide, peerPos: ce.u.cy });
+      }
     } else {
       const exitSide: Side = "bottom";
       const enterSide: Side = "top";
@@ -692,10 +747,13 @@ function buildSectionSvg(
     }
   }
 
+  const edgeIndexMap = new Map<ClassEdge, number>();
+  classEdges.forEach((ce, idx) => edgeIndexMap.set(ce, idx));
+
   const portKey = (req: PortReq): string =>
     req.kind === "start"
       ? `start:${req.node.id}`
-      : `${req.ce.u.id}->${req.ce.v.id}:${req.role}:${section.edges.indexOf(req.ce.edge)}`;
+      : `${req.ce.u.id}->${req.ce.v.id}:${req.role}:${edgeIndexMap.get(req.ce)}`;
 
   const portCoord = new Map<string, { x: number; y: number }>();
   for (const [key, reqs] of portGroups) {
@@ -776,7 +834,7 @@ function buildSectionSvg(
 
   for (let edgeIdx = 0; edgeIdx < classEdges.length; edgeIdx++) {
     const ce = classEdges[edgeIdx];
-    const shortLabel = shortenArrowLabel(ce.edge.label);
+    const shortLabel = shortenArrowLabel(ce.edge.label, ce.edge.badges);
 
     if (ce.kind === "self") {
       const x1 = ce.u.cx - 16;
@@ -814,8 +872,17 @@ function buildSectionSvg(
           pts = [pFrom, { x: pFrom.x, y: gy }, { x: pTo.x, y: gy }, pTo];
         }
       }
+    } else if (ce.kind === "revAdjacent") {
+      // One-rank backward edge in LR routes purely inside gutter v.rank
+      const g = ce.v.rank;
+      const gx = laneX(g, nextGutterLane(g));
+      if (pFrom.y === pTo.y) {
+        pts = [pFrom, pTo];
+      } else {
+        pts = [pFrom, { x: gx, y: pFrom.y }, { x: gx, y: pTo.y }, pTo];
+      }
     } else {
-      // Skip-rank or back-edge via outer bus
+      // Skip-rank or multi-rank back-edge via outer bus
       const laneIdx = ce.busLane ?? 0;
       if (dir === "LR") {
         const gOutIdx = ce.v.rank <= ce.u.rank ? ce.u.rank - 1 : ce.u.rank;
@@ -824,8 +891,8 @@ function buildSectionSvg(
         const gxIn = laneX(gInIdx, nextGutterLane(gInIdx));
         const yBus = round4(
           ce.busSide === "top"
-            ? boxMinY - 24 - laneIdx * busSpacing
-            : boxMaxY + 24 + laneIdx * busSpacing,
+            ? boxMinY - 20 - laneIdx * busSpacing
+            : boxMaxY + 20 + laneIdx * busSpacing,
         );
         pts = [
           pFrom,
@@ -842,8 +909,8 @@ function buildSectionSvg(
         const gyIn = laneY(gInIdx, nextGutterLane(gInIdx));
         const xBus = round4(
           ce.busSide === "left"
-            ? boxMinX - 24 - laneIdx * busSpacing
-            : boxMaxX + 24 + laneIdx * busSpacing,
+            ? boxMinX - 20 - laneIdx * busSpacing
+            : boxMaxX + 20 + laneIdx * busSpacing,
         );
         pts = [
           pFrom,
@@ -888,7 +955,7 @@ function buildSectionSvg(
     r.pathD = orthoPath(r.pts);
   }
 
-  const svgW = Math.max(960, ceil4(maxAllX + shiftX + 44));
+  const svgW = Math.max(760, ceil4(maxAllX + shiftX + 36));
   const contentBottom = ceil4(maxAllY + shiftY + 24);
   const svgH = contentBottom + legendHeight;
 
@@ -904,7 +971,7 @@ function buildSectionSvg(
 
   for (const r of routes) {
     if (!r.shortLabel) continue;
-    const mw = ceil4(textWidth(r.shortLabel, 8, true, 0.06) + 12);
+    const mw = Math.max(24, ceil4(textWidth(r.shortLabel, 8, true, 0.06) + 12));
     const mh = 12;
 
     // Prefer longest horizontal segment, then longest vertical segment
@@ -917,19 +984,26 @@ function buildSectionSvg(
 
     for (const seg of sortedSegs) {
       const len = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1);
-      if (len < 36) continue;
-      const midX = round4((seg.x1 + seg.x2) / 2);
-      const midY = round4((seg.y1 + seg.y2) / 2);
-      const candidates: Rect[] =
-        seg.y1 === seg.y2
-          ? [
-              { x: round4(midX - mw / 2), y: seg.y1 - 20, w: mw, h: mh },
-              { x: round4(midX - mw / 2), y: seg.y1 + 8, w: mw, h: mh },
-            ]
-          : [
-              { x: seg.x1 + 8, y: round4(midY - mh / 2), w: mw, h: mh },
-              { x: seg.x1 - mw - 8, y: round4(midY - mh / 2), w: mw, h: mh },
-            ];
+      if (len < 28) continue;
+      const candidates: Rect[] = [];
+      const fracs = [0.5, 0.35, 0.65, 0.25, 0.75];
+      if (seg.y1 === seg.y2) {
+        for (const t of fracs) {
+          const ax = round4(seg.x1 + (seg.x2 - seg.x1) * t);
+          candidates.push(
+            { x: round4(ax - mw / 2), y: seg.y1 - 20, w: mw, h: mh },
+            { x: round4(ax - mw / 2), y: seg.y1 + 8, w: mw, h: mh },
+          );
+        }
+      } else {
+        for (const t of fracs) {
+          const ay = round4(seg.y1 + (seg.y2 - seg.y1) * t);
+          candidates.push(
+            { x: seg.x1 + 8, y: round4(ay - mh / 2), w: mw, h: mh },
+            { x: seg.x1 - mw - 8, y: round4(ay - mh / 2), w: mw, h: mh },
+          );
+        }
+      }
 
       let chosen: Rect | undefined;
       for (const cand of candidates) {
@@ -1096,6 +1170,26 @@ function buildSectionSvg(
       );
     }
 
+    if (n.badges?.length) {
+      let rxCursor = n.x + n.w - 8 - (n.end ? 22 : 0);
+      for (let bi = n.badges.length - 1; bi >= 0; bi--) {
+        const badge = n.badges[bi];
+        const isRuleBadge = /^R\d+$/i.test(badge);
+        const bw = Math.max(20, ceil4(textWidth(badge, 7, true, 0.06) + 8));
+        const bx = rxCursor - bw;
+        const bStroke = isRuleBadge ? "#bf4520" : t.tagStroke;
+        const bFill = isRuleBadge ? "rgba(191,69,32,0.12)" : "rgba(45,49,66,0.05)";
+        const bText = isRuleBadge ? "#bf4520" : t.text;
+        out.push(
+          `  <rect x="${bx}" y="${n.y + 6}" width="${bw}" height="12" rx="2" fill="${bFill}" stroke="${bStroke}" stroke-width="0.8"/>`,
+        );
+        out.push(
+          `  <text x="${bx + round4(bw / 2)}" y="${n.y + 15}" fill="${bText}" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-weight="600" text-anchor="middle" letter-spacing="0.06em">${escXml(badge)}</text>`,
+        );
+        rxCursor = bx - 4;
+      }
+    }
+
     if (n.end) {
       out.push(
         `  <circle cx="${n.x + n.w - 16}" cy="${n.y + 14}" r="7" fill="none" stroke="${t.stroke}" stroke-width="1"/>`,
@@ -1103,7 +1197,7 @@ function buildSectionSvg(
       out.push(`  <circle cx="${n.x + n.w - 16}" cy="${n.y + 14}" r="4" fill="${t.stroke}"/>`);
     }
 
-    const bodyTop = n.y + (n.tag ? 26 : 12);
+    const bodyTop = n.y + (n.tag || n.badges?.length ? 26 : 12);
     const totalTextH = n.titleLines.length * 16 + (n.subLines.length ? n.subLines.length * 13 + 2 : 0);
     const availH = n.y + n.h - bodyTop - 6;
     let ty = bodyTop + Math.max(10, Math.round((availH - totalTextH) / 2) + 11);
@@ -1402,6 +1496,96 @@ export function renderEditorialHtml(page: EditorialPage): string {
       border-radius: 3px;
     }
 
+    .ledger-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .ledger-entry {
+      background: #ffffff;
+      border: 1px solid var(--color-rule);
+      border-radius: 6px;
+      padding: 0.9rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .ledger-entry.tone-focal { border-left: 3px solid var(--color-accent); }
+    .ledger-entry.tone-warn { border-left: 3px solid #b85a06; }
+    .ledger-entry.tone-link { border-left: 3px solid var(--color-link); }
+    .ledger-entry.tone-closed { border-left: 3px solid #145a32; }
+    .ledger-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .ledger-index {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: var(--color-paper-2);
+      color: var(--color-ink);
+    }
+    .ledger-title {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+    .ledger-kind {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-soft);
+      border: 1px solid var(--color-rule);
+      padding: 1px 6px;
+      border-radius: 3px;
+    }
+    .ledger-code {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.45;
+      background: var(--color-paper);
+      border: 1px solid var(--color-rule);
+      border-radius: 4px;
+      padding: 0.55rem 0.7rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--color-ink);
+    }
+    .ledger-row {
+      font-size: 0.8rem;
+      color: var(--color-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.6rem;
+      align-items: baseline;
+    }
+    .ledger-key {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-soft);
+    }
+    .ledger-details {
+      background: var(--color-paper);
+      padding: 0.45rem 0.65rem;
+    }
+    .ledger-details summary {
+      font-size: 0.74rem;
+      color: var(--color-muted);
+    }
+    .ledger-details pre {
+      margin-top: 0.45rem;
+    }
+
     details {
       background: #ffffff;
       border: 1px solid var(--color-rule);
@@ -1507,6 +1691,48 @@ export function renderEditorialHtml(page: EditorialPage): string {
               : ""
           }
           ${c.note ? `<p><code>${escXml(c.note)}</code></p>` : ""}
+        </article>`;
+          })
+          .join("\n        ")}
+      </div>
+    </section>`
+        : ""
+    }
+
+    ${
+      page.ledger?.length
+        ? `<section>
+      <div class="section-head">
+        <h2>${escXml(page.ledgerHeading || "Verification Ledger")}</h2>
+        ${page.ledgerMeta ? `<span class="section-meta">${escXml(page.ledgerMeta)}</span>` : ""}
+      </div>
+      <div class="ledger-list">
+        ${page.ledger
+          .map((item) => {
+            const tone = item.tone ?? "default";
+            return `<article class="ledger-entry tone-${tone}">
+          <div class="ledger-head">
+            <span class="ledger-index">${escXml(item.index)}</span>
+            <span class="ledger-title">${escXml(item.title)}</span>
+            ${item.kind ? `<span class="ledger-kind">${escXml(item.kind)}</span>` : ""}
+          </div>
+          ${item.statement ? `<pre class="ledger-code">${escXml(item.statement)}</pre>` : ""}
+          ${
+            item.given?.length
+              ? `<div class="ledger-row"><span class="ledger-key">Given</span>${item.given.map((g) => `<code>${escXml(g)}</code>`).join(" ")}</div>`
+              : ""
+          }
+          ${
+            item.uses?.length
+              ? `<div class="ledger-row"><span class="ledger-key">Uses</span>${item.uses.map((u) => `<code>${escXml(u)}</code>`).join(" ")}</div>`
+              : ""
+          }
+          ${item.note ? `<p>${escXml(item.note)}</p>` : ""}
+          ${
+            item.tactics?.length
+              ? `<details class="ledger-details"><summary>Tactics (${item.tactics.length} step${item.tactics.length === 1 ? "" : "s"})</summary><pre class="ledger-code">${escXml(item.tactics.join("\n"))}</pre></details>`
+              : ""
+          }
         </article>`;
           })
           .join("\n        ")}
