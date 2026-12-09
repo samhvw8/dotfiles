@@ -10,11 +10,16 @@ import {
 import {
   type EditorialCard,
   type EditorialEdge,
+  type EditorialLegendItem,
   type EditorialMetric,
   type EditorialNode,
+  type EditorialPage,
+  type EditorialPhaseColor,
   type EditorialSection,
   type EditorialTone,
+  PHASE_PALETTE,
   renderEditorialHtml,
+  renderEditorialSvg,
 } from "./editorial-svg.ts";
 import { drawnEdges } from "./mermaid.ts";
 
@@ -59,9 +64,12 @@ function buildRegionSection(
     }
   }
 
-  // Group nodes by parent path[0] (when nested) or by view group
+  // Preserve phase colors from chart.colors for healthy states; reserve formal tones for breaks/mayBreak
   const nodes: EditorialNode[] = [];
   const usedTones = new Set<EditorialTone>();
+  const phaseLegend = new Map<string, EditorialPhaseColor>();
+  let hasStartNode = false;
+  let hasHealthyUncolored = false;
   let hasDashedRepeat = false;
 
   for (const s of region.states) {
@@ -73,9 +81,15 @@ function buildRegionSection(
     const maybeBreaks = s.breaks.filter((b) => !b.always && !s.works);
 
     let tone: EditorialTone = "default";
+    let phaseColor: EditorialPhaseColor | undefined;
     let tag: string | undefined;
     const ruleNames: string[] = [];
     const nodeBadges = new Set<string>(bugNodeBadges.get(key) ?? []);
+
+    const rawColor = s.group !== undefined ? chart.colors[String(s.group)] : undefined;
+    if (rawColor && rawColor in PHASE_PALETTE) {
+      phaseColor = rawColor as EditorialPhaseColor;
+    }
 
     if (alwaysBreaks.length) {
       tone = "focal";
@@ -93,11 +107,10 @@ function buildRegionSection(
         const code = ruleCodes.get(b.rule.name);
         if (code) nodeBadges.add(code);
       }
-    } else if (s.group !== undefined) {
-      const color = chart.colors[String(s.group)];
-      if (color === "orange" || color === "pink") tone = "warn";
-      else if (color === "teal") tone = "closed";
-      else tone = "muted";
+    } else if (s.group !== undefined && phaseColor) {
+      phaseLegend.set(String(s.group), phaseColor);
+    } else {
+      hasHealthyUncolored = true;
     }
 
     if (s.repeats) {
@@ -112,6 +125,9 @@ function buildRegionSection(
     if (s.lead) detailParts.push("on shortest bug path");
     if (s.repeats) detailParts.push("repeats forever");
 
+    const isStart = startTargets.has(key);
+    if (isStart) hasStartNode = true;
+
     usedTones.add(tone);
     const orderedBadges = [...nodeBadges].sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
     nodes.push({
@@ -121,8 +137,9 @@ function buildRegionSection(
       tag,
       badges: orderedBadges.length ? orderedBadges : undefined,
       tone,
+      phaseColor,
       dashed: s.repeats,
-      start: startTargets.has(key),
+      start: isStart,
       zone: parentZone,
       rules: ruleNames,
       detail: detailParts.join(" · ") || undefined,
@@ -179,12 +196,20 @@ function buildRegionSection(
     }
   }
 
-  const legend: EditorialSection["legend"] = [];
-  if (usedTones.has("default") || usedTones.has("muted") || usedTones.has("closed")) {
-    legend.push({ label: "Reachable state", tone: "default" });
+  const legend: EditorialLegendItem[] = [];
+  if (hasStartNode) {
+    legend.push({ label: "Initial state", tone: "default", kind: "start" });
   }
-  if (usedTones.has("link")) {
-    legend.push({ label: "Shortest bug path", tone: "link" });
+  for (const [groupName, pColor] of phaseLegend) {
+    legend.push({ label: groupName, tone: "default", phaseColor: pColor });
+  }
+  if (!phaseLegend.size || hasHealthyUncolored) {
+    if (usedTones.has("default") || usedTones.has("muted") || usedTones.has("closed")) {
+      legend.push({ label: "Reachable state", tone: "default" });
+    }
+  }
+  if (edges.some((e) => e.tone === "link")) {
+    legend.push({ label: "Shortest bug path", tone: "link", kind: "edge", thick: true });
   }
   if (usedTones.has("warn")) {
     legend.push({ label: "May break rule", tone: "warn" });
@@ -213,12 +238,12 @@ function buildRegionSection(
   };
 }
 
-export function renderTlaHtml(
+export function buildTlaPage(
   result: CheckResult,
   found: Bug[],
   chart: Chart,
   stories: Map<Bug, Story>,
-): string {
+): EditorialPage {
   let stateCount = 0;
   let stepCount = 0;
   for (const r of chart.regions) {
@@ -324,7 +349,7 @@ export function renderTlaHtml(
   if (chart.lie) notes.push(`${chart.lie} Rendered as nested parent states instead of regions.`);
   for (const n of chart.notes) notes.push(n);
 
-  return renderEditorialHtml({
+  return {
     title: chart.title || `${result.spec.module} Statechart`,
     eyebrow: `TLA+ Model Check · ${result.spec.module}`,
     subtitle: brokenNames.length
@@ -340,5 +365,29 @@ export function renderTlaHtml(
     transitionsHeading: "Full Transition Table (untruncated edge labels)",
     footerLeft: `${result.spec.module}.tla · Direct Chart IR → chart.html`,
     footerRight: "Offline editorial skin · 0 network requests",
-  });
+  };
+}
+
+export function renderTlaHtml(
+  result: CheckResult,
+  found: Bug[],
+  chart: Chart,
+  stories: Map<Bug, Story>,
+): string {
+  return renderEditorialHtml(buildTlaPage(result, found, chart, stories));
+}
+
+export function renderTlaSvg(
+  result: CheckResult,
+  found: Bug[],
+  chart: Chart,
+  stories: Map<Bug, Story>,
+): string {
+  const page = buildTlaPage(result, found, chart, stories);
+  const slug =
+    page.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "") || "statechart";
+  return renderEditorialSvg(page.sections, slug).svg;
 }

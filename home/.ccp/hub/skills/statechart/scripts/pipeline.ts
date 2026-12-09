@@ -1,4 +1,4 @@
-import { renderTlaHtml } from "./backends/html.ts";
+import { renderTlaHtml, renderTlaSvg } from "./backends/html.ts";
 import { mermaidLines } from "./backends/mermaid.ts";
 import { plainText } from "./backends/plain-text.ts";
 import { report } from "./backends/report.ts";
@@ -68,6 +68,7 @@ export function compile(result: CheckResult, view: CheckedView) {
   if (chart) {
     files.set("chart.mmd", inParts(mermaidLines(chart)));
     files.set("chart.html", [renderTlaHtml(result, found, chart, stories)]);
+    files.set("chart.svg", [renderTlaSvg(result, found, chart, stories)]);
   }
   files.set("report.md", [text]);
   files.set("tlc.out", plainText(result.messages));
