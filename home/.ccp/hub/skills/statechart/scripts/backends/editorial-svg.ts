@@ -139,10 +139,15 @@ type ClassEdge = {
   v: LayoutNode;
   kind: EdgeKind;
   shortLabel?: string;
+  labelText?: string;
+  badgeList: string[];
   pillW: number;
   pillH: number;
   busSide?: Side;
   busTrack?: number;
+  busAxisCoord?: number;
+  minR: number;
+  maxR: number;
   gutterIdx?: number;
   sameRankOffset?: number;
   pairOrder?: number;
@@ -152,6 +157,8 @@ type EdgeRoute = {
   ce: ClassEdge;
   edge: EditorialEdge;
   shortLabel?: string;
+  labelText?: string;
+  badgeList: string[];
   pts: { x: number; y: number }[];
   pathD: string;
   segments: Seg[];
@@ -163,6 +170,7 @@ type EdgeRoute = {
     tx: number;
     ty: number;
     bg: string;
+    insideZone: boolean;
   };
 };
 
@@ -172,132 +180,332 @@ type PaletteEntry = {
   text: string;
   accent: string;
   subText: string;
+  pillFill: string;
   tagStroke: string;
   cssClass: string;
 };
 
 const TONES: Record<EditorialTone, PaletteEntry> = {
   default: {
-    fill: "#ffffff",
-    stroke: "#475569",
-    text: "#0f172a",
-    accent: "#64748b",
-    subText: "#475569",
-    tagStroke: "rgba(51,65,85,0.32)",
+    fill: "var(--sc-tone-default-fill)",
+    stroke: "var(--sc-tone-default-stroke)",
+    text: "var(--sc-ink)",
+    accent: "var(--sc-tone-default-accent)",
+    subText: "var(--sc-muted)",
+    pillFill: "var(--sc-tone-default-pill)",
+    tagStroke: "var(--sc-tone-default-tag)",
     cssClass: "tone-default",
   },
   muted: {
-    fill: "#f8fafc",
-    stroke: "#64748b",
-    text: "#0f172a",
-    accent: "#94a3b8",
-    subText: "#475569",
-    tagStroke: "rgba(71,85,105,0.35)",
+    fill: "var(--sc-tone-muted-fill)",
+    stroke: "var(--sc-tone-muted-stroke)",
+    text: "var(--sc-ink)",
+    accent: "var(--sc-tone-muted-accent)",
+    subText: "var(--sc-muted)",
+    pillFill: "var(--sc-tone-muted-pill)",
+    tagStroke: "var(--sc-tone-muted-tag)",
     cssClass: "tone-muted",
   },
   focal: {
-    fill: "#fef2f2",
-    stroke: "#dc2626",
-    text: "#b91c1c",
-    accent: "#dc2626",
-    subText: "#b91c1c",
-    tagStroke: "rgba(220,38,38,0.45)",
+    fill: "var(--sc-tone-focal-fill)",
+    stroke: "var(--sc-tone-focal-stroke)",
+    text: "var(--sc-tone-focal-text)",
+    accent: "var(--sc-tone-focal-stroke)",
+    subText: "var(--sc-tone-focal-text)",
+    pillFill: "var(--sc-tone-focal-pill)",
+    tagStroke: "var(--sc-tone-focal-tag)",
     cssClass: "tone-focal",
   },
   warn: {
-    fill: "#fffbeb",
-    stroke: "#d97706",
-    text: "#b45309",
-    accent: "#d97706",
-    subText: "#b45309",
-    tagStroke: "rgba(217,119,6,0.45)",
+    fill: "var(--sc-tone-warn-fill)",
+    stroke: "var(--sc-tone-warn-stroke)",
+    text: "var(--sc-tone-warn-text)",
+    accent: "var(--sc-tone-warn-stroke)",
+    subText: "var(--sc-tone-warn-text)",
+    pillFill: "var(--sc-tone-warn-pill)",
+    tagStroke: "var(--sc-tone-warn-tag)",
     cssClass: "tone-warn",
   },
   link: {
-    fill: "#eff6ff",
-    stroke: "#2563eb",
-    text: "#1d4ed8",
-    accent: "#2563eb",
-    subText: "#1d4ed8",
-    tagStroke: "rgba(37,99,235,0.45)",
+    fill: "var(--sc-tone-link-fill)",
+    stroke: "var(--sc-tone-link-stroke)",
+    text: "var(--sc-tone-link-text)",
+    accent: "var(--sc-tone-link-stroke)",
+    subText: "var(--sc-tone-link-text)",
+    pillFill: "var(--sc-tone-link-pill)",
+    tagStroke: "var(--sc-tone-link-tag)",
     cssClass: "tone-link",
   },
   closed: {
-    fill: "#ecfdf5",
-    stroke: "#059669",
-    text: "#047857",
-    accent: "#059669",
-    subText: "#047857",
-    tagStroke: "rgba(5,150,105,0.45)",
+    fill: "var(--sc-tone-closed-fill)",
+    stroke: "var(--sc-tone-closed-stroke)",
+    text: "var(--sc-tone-closed-text)",
+    accent: "var(--sc-tone-closed-stroke)",
+    subText: "var(--sc-tone-closed-text)",
+    pillFill: "var(--sc-tone-closed-pill)",
+    tagStroke: "var(--sc-tone-closed-tag)",
     cssClass: "tone-closed",
   },
 };
 
 export const PHASE_PALETTE: Record<EditorialPhaseColor, PaletteEntry> = {
   tan: {
-    fill: "#fdfaf5",
-    stroke: "#b08968",
-    text: "#0f172a",
-    accent: "#b08968",
-    subText: "#8b5e3c",
-    tagStroke: "rgba(176,137,104,0.48)",
+    fill: "var(--sc-phase-tan-fill)",
+    stroke: "var(--sc-phase-tan-stroke)",
+    text: "var(--sc-ink)",
+    accent: "var(--sc-phase-tan-stroke)",
+    subText: "var(--sc-phase-tan-sub)",
+    pillFill: "var(--sc-phase-tan-pill)",
+    tagStroke: "var(--sc-phase-tan-tag)",
     cssClass: "phase-tan",
   },
   blue: {
-    fill: "#f3f8ff",
-    stroke: "#3b82f6",
-    text: "#0f172a",
-    accent: "#3b82f6",
-    subText: "#1d4ed8",
-    tagStroke: "rgba(59,130,246,0.45)",
+    fill: "var(--sc-phase-blue-fill)",
+    stroke: "var(--sc-phase-blue-stroke)",
+    text: "var(--sc-ink)",
+    accent: "var(--sc-phase-blue-stroke)",
+    subText: "var(--sc-phase-blue-sub)",
+    pillFill: "var(--sc-phase-blue-pill)",
+    tagStroke: "var(--sc-phase-blue-tag)",
     cssClass: "phase-blue",
   },
   teal: {
-    fill: "#f0fdf9",
-    stroke: "#0f766e",
-    text: "#0f172a",
-    accent: "#0f766e",
-    subText: "#0f766e",
-    tagStroke: "rgba(15,118,110,0.45)",
+    fill: "var(--sc-phase-teal-fill)",
+    stroke: "var(--sc-phase-teal-stroke)",
+    text: "var(--sc-ink)",
+    accent: "var(--sc-phase-teal-stroke)",
+    subText: "var(--sc-phase-teal-sub)",
+    pillFill: "var(--sc-phase-teal-pill)",
+    tagStroke: "var(--sc-phase-teal-tag)",
     cssClass: "phase-teal",
   },
   purple: {
-    fill: "#f7f5ff",
-    stroke: "#7c3aed",
-    text: "#0f172a",
-    accent: "#7c3aed",
-    subText: "#6d28d9",
-    tagStroke: "rgba(124,58,237,0.45)",
+    fill: "var(--sc-phase-purple-fill)",
+    stroke: "var(--sc-phase-purple-stroke)",
+    text: "var(--sc-ink)",
+    accent: "var(--sc-phase-purple-stroke)",
+    subText: "var(--sc-phase-purple-sub)",
+    pillFill: "var(--sc-phase-purple-pill)",
+    tagStroke: "var(--sc-phase-purple-tag)",
     cssClass: "phase-purple",
   },
   yellow: {
-    fill: "#fefce8",
-    stroke: "#ca8a04",
-    text: "#0f172a",
-    accent: "#ca8a04",
-    subText: "#854d0e",
-    tagStroke: "rgba(202,138,4,0.45)",
+    fill: "var(--sc-phase-yellow-fill)",
+    stroke: "var(--sc-phase-yellow-stroke)",
+    text: "var(--sc-ink)",
+    accent: "var(--sc-phase-yellow-stroke)",
+    subText: "var(--sc-phase-yellow-sub)",
+    pillFill: "var(--sc-phase-yellow-pill)",
+    tagStroke: "var(--sc-phase-yellow-tag)",
     cssClass: "phase-yellow",
   },
   orange: {
-    fill: "#fff7ed",
-    stroke: "#ea580c",
-    text: "#0f172a",
-    accent: "#ea580c",
-    subText: "#c2410c",
-    tagStroke: "rgba(234,88,12,0.45)",
+    fill: "var(--sc-phase-orange-fill)",
+    stroke: "var(--sc-phase-orange-stroke)",
+    text: "var(--sc-ink)",
+    accent: "var(--sc-phase-orange-stroke)",
+    subText: "var(--sc-phase-orange-sub)",
+    pillFill: "var(--sc-phase-orange-pill)",
+    tagStroke: "var(--sc-phase-orange-tag)",
     cssClass: "phase-orange",
   },
   pink: {
-    fill: "#fdf2f8",
-    stroke: "#db2777",
-    text: "#0f172a",
-    accent: "#db2777",
-    subText: "#be185d",
-    tagStroke: "rgba(219,39,119,0.45)",
+    fill: "var(--sc-phase-pink-fill)",
+    stroke: "var(--sc-phase-pink-stroke)",
+    text: "var(--sc-ink)",
+    accent: "var(--sc-phase-pink-stroke)",
+    subText: "var(--sc-phase-pink-sub)",
+    pillFill: "var(--sc-phase-pink-pill)",
+    tagStroke: "var(--sc-phase-pink-tag)",
     cssClass: "phase-pink",
   },
 };
+
+function svgThemeStyle(rootId: string): string {
+  const lightVars = `
+    --sc-paper: #f8fafc;
+    --sc-paper-border: #e2e8f0;
+    --sc-grid: #cbd5e1;
+    --sc-ink: #0f172a;
+    --sc-muted: #475569;
+    --sc-soft: #64748b;
+    --sc-edge: #64748b;
+    --sc-edge-back: #94a3b8;
+    --sc-arrow: #475569;
+    --sc-arrow-back: #64748b;
+    --sc-pill-bg: #ffffff;
+    --sc-pill-zone-bg: #f1f5f9;
+    --sc-pill-border: #cbd5e1;
+    --sc-pill-text: #334155;
+    --sc-start: #0f172a;
+    --sc-start-ring: rgba(15,23,42,0.08);
+    --sc-zone-fill: rgba(241,245,249,0.78);
+    --sc-zone-stroke: rgba(100,116,139,0.28);
+    --sc-tag-bg: rgba(255,255,255,0.78);
+    --sc-badge-fill: #fee2e2;
+    --sc-badge-stroke: #dc2626;
+    --sc-badge-text: #b91c1c;
+    --sc-badge-neutral-fill: rgba(15,23,42,0.06);
+    --sc-shadow: rgba(15,23,42,0.06);
+    --sc-tone-default-fill: #ffffff;
+    --sc-tone-default-stroke: #475569;
+    --sc-tone-default-accent: #64748b;
+    --sc-tone-default-pill: #f1f5f9;
+    --sc-tone-default-tag: rgba(51,65,85,0.32);
+    --sc-tone-muted-fill: #f8fafc;
+    --sc-tone-muted-stroke: #64748b;
+    --sc-tone-muted-accent: #94a3b8;
+    --sc-tone-muted-pill: #f1f5f9;
+    --sc-tone-muted-tag: rgba(71,85,105,0.35);
+    --sc-tone-focal-fill: #fef2f2;
+    --sc-tone-focal-stroke: #dc2626;
+    --sc-tone-focal-text: #b91c1c;
+    --sc-tone-focal-pill: #fee2e2;
+    --sc-tone-focal-tag: rgba(220,38,38,0.45);
+    --sc-tone-warn-fill: #fffbeb;
+    --sc-tone-warn-stroke: #d97706;
+    --sc-tone-warn-text: #b45309;
+    --sc-tone-warn-pill: #fef3c7;
+    --sc-tone-warn-tag: rgba(217,119,6,0.45);
+    --sc-tone-link-fill: #eff6ff;
+    --sc-tone-link-stroke: #2563eb;
+    --sc-tone-link-text: #1d4ed8;
+    --sc-tone-link-pill: #dbeafe;
+    --sc-tone-link-tag: rgba(37,99,235,0.45);
+    --sc-tone-closed-fill: #ecfdf5;
+    --sc-tone-closed-stroke: #059669;
+    --sc-tone-closed-text: #047857;
+    --sc-tone-closed-pill: #d1fae5;
+    --sc-tone-closed-tag: rgba(5,150,105,0.45);
+    --sc-phase-tan-fill: #fdfaf5;
+    --sc-phase-tan-stroke: #b08968;
+    --sc-phase-tan-sub: #8b5e3c;
+    --sc-phase-tan-pill: #f5ebe0;
+    --sc-phase-tan-tag: rgba(176,137,104,0.48);
+    --sc-phase-blue-fill: #f3f8ff;
+    --sc-phase-blue-stroke: #3b82f6;
+    --sc-phase-blue-sub: #1d4ed8;
+    --sc-phase-blue-pill: #dbeafe;
+    --sc-phase-blue-tag: rgba(59,130,246,0.45);
+    --sc-phase-teal-fill: #f0fdf9;
+    --sc-phase-teal-stroke: #0f766e;
+    --sc-phase-teal-sub: #0f766e;
+    --sc-phase-teal-pill: #ccfbf1;
+    --sc-phase-teal-tag: rgba(15,118,110,0.45);
+    --sc-phase-purple-fill: #f7f5ff;
+    --sc-phase-purple-stroke: #7c3aed;
+    --sc-phase-purple-sub: #6d28d9;
+    --sc-phase-purple-pill: #ede9fe;
+    --sc-phase-purple-tag: rgba(124,58,237,0.45);
+    --sc-phase-yellow-fill: #fefce8;
+    --sc-phase-yellow-stroke: #ca8a04;
+    --sc-phase-yellow-sub: #854d0e;
+    --sc-phase-yellow-pill: #fef9c3;
+    --sc-phase-yellow-tag: rgba(202,138,4,0.45);
+    --sc-phase-orange-fill: #fff7ed;
+    --sc-phase-orange-stroke: #ea580c;
+    --sc-phase-orange-sub: #c2410c;
+    --sc-phase-orange-pill: #ffedd5;
+    --sc-phase-orange-tag: rgba(234,88,12,0.45);
+    --sc-phase-pink-fill: #fdf2f8;
+    --sc-phase-pink-stroke: #db2777;
+    --sc-phase-pink-sub: #be185d;
+    --sc-phase-pink-pill: #fce7f3;
+    --sc-phase-pink-tag: rgba(219,39,119,0.45);`;
+
+  const darkVars = `
+    --sc-paper: #0f172a;
+    --sc-paper-border: #334155;
+    --sc-grid: #334155;
+    --sc-ink: #f1f5f9;
+    --sc-muted: #94a3b8;
+    --sc-soft: #94a3b8;
+    --sc-edge: #94a3b8;
+    --sc-edge-back: #7c8ba1;
+    --sc-arrow: #cbd5e1;
+    --sc-arrow-back: #94a3b8;
+    --sc-pill-bg: #1e293b;
+    --sc-pill-zone-bg: #1e293b;
+    --sc-pill-border: #475569;
+    --sc-pill-text: #e2e8f0;
+    --sc-start: #f8fafc;
+    --sc-start-ring: rgba(248,250,252,0.16);
+    --sc-zone-fill: rgba(30,41,59,0.72);
+    --sc-zone-stroke: rgba(148,163,184,0.32);
+    --sc-tag-bg: rgba(15,23,42,0.72);
+    --sc-badge-fill: #450a0a;
+    --sc-badge-stroke: #f87171;
+    --sc-badge-text: #fecaca;
+    --sc-badge-neutral-fill: rgba(248,250,252,0.1);
+    --sc-shadow: rgba(0,0,0,0.42);
+    --sc-tone-default-fill: #1e293b;
+    --sc-tone-default-stroke: #64748b;
+    --sc-tone-default-accent: #94a3b8;
+    --sc-tone-default-pill: #334155;
+    --sc-tone-default-tag: rgba(148,163,184,0.45);
+    --sc-tone-muted-fill: #1e293b;
+    --sc-tone-muted-stroke: #64748b;
+    --sc-tone-muted-accent: #64748b;
+    --sc-tone-muted-pill: #334155;
+    --sc-tone-muted-tag: rgba(148,163,184,0.4);
+    --sc-tone-focal-fill: #351419;
+    --sc-tone-focal-stroke: #f87171;
+    --sc-tone-focal-text: #fecaca;
+    --sc-tone-focal-pill: #450a0a;
+    --sc-tone-focal-tag: rgba(248,113,113,0.5);
+    --sc-tone-warn-fill: #2d1f0d;
+    --sc-tone-warn-stroke: #fbbf24;
+    --sc-tone-warn-text: #fde68a;
+    --sc-tone-warn-pill: #451a03;
+    --sc-tone-warn-tag: rgba(251,191,36,0.5);
+    --sc-tone-link-fill: #172554;
+    --sc-tone-link-stroke: #60a5fa;
+    --sc-tone-link-text: #bfdbfe;
+    --sc-tone-link-pill: #1e3a8a;
+    --sc-tone-link-tag: rgba(96,165,250,0.5);
+    --sc-tone-closed-fill: #0d2b22;
+    --sc-tone-closed-stroke: #34d399;
+    --sc-tone-closed-text: #a7f3d0;
+    --sc-tone-closed-pill: #064e3b;
+    --sc-tone-closed-tag: rgba(52,211,153,0.5);
+    --sc-phase-tan-fill: #27201a;
+    --sc-phase-tan-stroke: #d4a373;
+    --sc-phase-tan-sub: #e6ccb2;
+    --sc-phase-tan-pill: #3b2f24;
+    --sc-phase-tan-tag: rgba(212,163,115,0.45);
+    --sc-phase-blue-fill: #172542;
+    --sc-phase-blue-stroke: #60a5fa;
+    --sc-phase-blue-sub: #93c5fd;
+    --sc-phase-blue-pill: #1e3a5f;
+    --sc-phase-blue-tag: rgba(96,165,250,0.45);
+    --sc-phase-teal-fill: #102a27;
+    --sc-phase-teal-stroke: #2dd4bf;
+    --sc-phase-teal-sub: #5eead4;
+    --sc-phase-teal-pill: #134e4a;
+    --sc-phase-teal-tag: rgba(45,212,191,0.45);
+    --sc-phase-purple-fill: #23193d;
+    --sc-phase-purple-stroke: #a78bfa;
+    --sc-phase-purple-sub: #c4b5fd;
+    --sc-phase-purple-pill: #3b2667;
+    --sc-phase-purple-tag: rgba(167,139,250,0.45);
+    --sc-phase-yellow-fill: #2b240c;
+    --sc-phase-yellow-stroke: #facc15;
+    --sc-phase-yellow-sub: #fde047;
+    --sc-phase-yellow-pill: #423710;
+    --sc-phase-yellow-tag: rgba(250,204,21,0.45);
+    --sc-phase-orange-fill: #2f1a0d;
+    --sc-phase-orange-stroke: #fb923c;
+    --sc-phase-orange-sub: #fdba74;
+    --sc-phase-orange-pill: #4a2610;
+    --sc-phase-orange-tag: rgba(251,146,60,0.45);
+    --sc-phase-pink-fill: #301627;
+    --sc-phase-pink-stroke: #f472b6;
+    --sc-phase-pink-sub: #f9a8d4;
+    --sc-phase-pink-pill: #4c1d3d;
+    --sc-phase-pink-tag: rgba(244,114,182,0.45);`;
+
+  return `#${rootId} {${lightVars}\n}\n@media (prefers-color-scheme: dark) {\n  #${rootId} {${darkVars}\n  }\n}\n#${rootId}[data-theme="light"] {${lightVars}\n}\n#${rootId}[data-theme="dark"] {${darkVars}\n}`;
+}
 
 const FONT_SANS = "'Inter', 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 const FONT_MONO = "'JetBrains Mono', 'Geist Mono', ui-monospace, Menlo, monospace";
@@ -372,17 +580,37 @@ function wrapText(text: string, maxChars: number, maxLines: number): string[] {
   return lines;
 }
 
-function formatEdgeLabel(raw: string | undefined, badges?: string[]): string | undefined {
+function formatEdgeParts(
+  raw: string | undefined,
+  badges?: string[],
+): { shortLabel?: string; labelText?: string; badgeList: string[]; pillW: number; pillH: number } {
   const clean = (raw ?? "").replace(/\s+/g, " ").trim();
-  const prefix = badges?.length ? `${badges.join(",")} · ` : "";
-  if (!clean && !prefix) return undefined;
-  const maxBody = prefix ? Math.max(14, 30 - prefix.length) : 28;
-  const body = clean
+  const badgeList = badges?.length ? [...badges] : [];
+  if (!clean && !badgeList.length) {
+    return { badgeList: [], pillW: 0, pillH: 22 };
+  }
+  const maxBody = badgeList.length ? 26 : 30;
+  const labelText = clean
     ? clean.length > maxBody
       ? `${clean.slice(0, maxBody - 1)}…`
       : clean
-    : "Step";
-  return `${prefix}${body}`;
+    : badgeList.length
+      ? "Step"
+      : undefined;
+  const shortLabel = badgeList.length
+    ? `${badgeList.join(",")} · ${labelText}`
+    : labelText;
+  const chipWidths = badgeList.map((b) =>
+    Math.max(20, ceil4(textWidth(b, 7.5, true, 0.06) + 9)),
+  );
+  const chipsW =
+    chipWidths.reduce((s, bw) => s + bw, 0) + Math.max(0, chipWidths.length - 1) * 3;
+  const textW = labelText ? textWidth(labelText, 10.5, false, 0) : 0;
+  const pillW = Math.max(
+    40,
+    ceil4(16 + chipsW + (chipsW && textW ? 6 : 0) + textW),
+  );
+  return { shortLabel, labelText, badgeList, pillW, pillH: 22 };
 }
 
 function rectsOverlap(a: Rect, b: Rect, pad = 0): boolean {
@@ -801,7 +1029,9 @@ function resolveLegendPalette(item: EditorialLegendItem): PaletteEntry {
 function nodeSize(
   n: EditorialNode,
   dir: "LR" | "TD",
-  portsNeeded: number,
+  portsLeftRight: number,
+  portsTopBottom: number,
+  hasPhasePill: boolean,
 ): { w: number; h: number; titleLines: string[]; subLines: string[] } {
   const titleLines = wrapText(n.label, dir === "LR" ? 24 : 28, 3);
   let subLines: string[] = [];
@@ -817,7 +1047,7 @@ function nodeSize(
 
   const maxTitleW = Math.max(...titleLines.map((l) => textWidth(l, 13, false, 0)));
   const maxSubW = subLines.length
-    ? Math.max(...subLines.map((l) => textWidth(l, 10, false, 0)))
+    ? Math.max(...subLines.map((l) => textWidth(l, 10, false, 0))) + (hasPhasePill ? 20 : 0)
     : 0;
   const tagW = n.tag ? ceil4(textWidth(n.tag, 7.5, true, 0.08) + 12) : 0;
   const badgeWidths = (n.badges ?? []).map((b) =>
@@ -834,15 +1064,17 @@ function nodeSize(
   let h = ceil4(
     24 +
       titleLines.length * 17 +
-      (subLines.length ? subLines.length * 14 + 4 : 0) +
+      (subLines.length ? subLines.length * 14 + (hasPhasePill ? 10 : 4) : 0) +
       (hasHeaderStrip ? 20 : 0),
   );
   h = Math.max(56, h);
 
   if (dir === "LR") {
-    h = Math.max(h, ceil4(28 + Math.max(0, portsNeeded - 1) * 14));
+    const portGap = portsLeftRight >= 2 ? 24 : 14;
+    h = Math.max(h, ceil4(28 + Math.max(0, portsLeftRight - 1) * portGap));
   } else {
-    w = Math.max(w, ceil4(36 + Math.max(0, portsNeeded - 1) * 18));
+    const portGap = portsTopBottom >= 2 ? 24 : 18;
+    w = Math.max(w, ceil4(36 + Math.max(0, portsTopBottom - 1) * portGap));
   }
 
   return { w, h, titleLines, subLines };
@@ -858,20 +1090,48 @@ function buildSectionSvg(
   const ranks = assignRanks(section.nodes, mergedEdges, dir);
 
   const nodeMap = new Map<string, LayoutNode>();
-  const outDeg = new Map<string, number>();
-  const inDeg = new Map<string, number>();
+  const leftPortsCount = new Map<string, number>();
+  const rightPortsCount = new Map<string, number>();
+  const topPortsCount = new Map<string, number>();
+  const bottomPortsCount = new Map<string, number>();
+  const bumpSide = (m: Map<string, number>, id: string) => m.set(id, (m.get(id) ?? 0) + 1);
+
   for (const n of section.nodes) {
-    if (n.start) inDeg.set(n.id, (inDeg.get(n.id) ?? 0) + 1);
+    if (n.start) {
+      bumpSide(dir === "LR" ? leftPortsCount : topPortsCount, n.id);
+    }
   }
   for (const e of mergedEdges) {
     if (e.from === e.to) continue;
-    outDeg.set(e.from, (outDeg.get(e.from) ?? 0) + 1);
-    inDeg.set(e.to, (inDeg.get(e.to) ?? 0) + 1);
+    const rf = ranks.get(e.from) ?? 0;
+    const rt = ranks.get(e.to) ?? 0;
+    if (rf === rt) {
+      if (dir === "LR") {
+        bumpSide(bottomPortsCount, e.from);
+        bumpSide(topPortsCount, e.to);
+      } else {
+        bumpSide(rightPortsCount, e.from);
+        bumpSide(leftPortsCount, e.to);
+      }
+      continue;
+    }
+    const fwd = rt > rf;
+    if (dir === "LR") {
+      bumpSide(fwd ? rightPortsCount : leftPortsCount, e.from);
+      bumpSide(fwd ? leftPortsCount : rightPortsCount, e.to);
+    } else {
+      bumpSide(fwd ? bottomPortsCount : topPortsCount, e.from);
+      bumpSide(fwd ? topPortsCount : bottomPortsCount, e.to);
+    }
   }
 
   for (const n of section.nodes) {
-    const portsNeeded = Math.max(outDeg.get(n.id) ?? 0, inDeg.get(n.id) ?? 0);
-    const sized = nodeSize(n, dir, portsNeeded);
+    const lrMax = Math.max(leftPortsCount.get(n.id) ?? 0, rightPortsCount.get(n.id) ?? 0);
+    const tbMax = Math.max(topPortsCount.get(n.id) ?? 0, bottomPortsCount.get(n.id) ?? 0);
+    const isHealthyPhase =
+      Boolean(n.phaseColor) &&
+      (n.tone === undefined || n.tone === "default" || n.tone === "muted");
+    const sized = nodeSize(n, dir, lrMax, tbMax, isHealthyPhase);
     nodeMap.set(n.id, {
       ...n,
       titleLines: sized.titleLines,
@@ -918,11 +1178,7 @@ function buildSectionSvg(
     const v = nodeMap.get(edge.to);
     if (!u || !v) continue;
 
-    const shortLabel = formatEdgeLabel(edge.label, edge.badges);
-    const pillW = shortLabel
-      ? Math.max(36, ceil4(textWidth(shortLabel, 10, false, 0) + 18))
-      : 0;
-    const pillH = 20;
+    const parts = formatEdgeParts(edge.label, edge.badges);
 
     let kind: EdgeKind;
     if (u.id === v.id) {
@@ -942,9 +1198,13 @@ function buildSectionSvg(
       u,
       v,
       kind,
-      shortLabel,
-      pillW,
-      pillH,
+      shortLabel: parts.shortLabel,
+      labelText: parts.labelText,
+      badgeList: parts.badgeList,
+      pillW: parts.pillW,
+      pillH: parts.pillH,
+      minR: Math.min(u.rank, v.rank),
+      maxR: Math.max(u.rank, v.rank),
       pairOrder,
     });
   }
@@ -1005,15 +1265,9 @@ function buildSectionSvg(
 
   const busPairSide = new Map<string, Side>();
   const busEdges = classEdges.filter((ce) => ce.kind === "bus");
-  // Sort widest span first so outer tracks host longer highways (concentric arches = 0 crossings)
-  busEdges.sort((a, b) => {
-    const spanA = Math.abs(a.v.rank - a.u.rank);
-    const spanB = Math.abs(b.v.rank - b.u.rank);
-    if (spanB !== spanA) return spanB - spanA;
-    return a.idx - b.idx;
-  });
-
-  const busCounts: Record<Side, number> = { top: 0, bottom: 0, left: 0, right: 0 };
+  // Assign side per reciprocal pair geometrically, then sort narrowest span -> widest span
+  // so interval-based track allocation puts inner tracks on narrow spans and outer tracks on wider arches.
+  const sideCounts: Record<Side, number> = { top: 0, bottom: 0, left: 0, right: 0 };
   for (const ce of busEdges) {
     const pairKey = [ce.u.id, ce.v.id].sort().join("\0");
     let side = busPairSide.get(pairKey);
@@ -1022,16 +1276,41 @@ function buildSectionSvg(
       if (dir === "LR") {
         if (posAvg < 0.48) side = "top";
         else if (posAvg > 0.52) side = "bottom";
-        else side = busCounts.top <= busCounts.bottom ? "top" : "bottom";
+        else side = sideCounts.top <= sideCounts.bottom ? "top" : "bottom";
       } else {
         if (posAvg < 0.48) side = "left";
         else if (posAvg > 0.52) side = "right";
-        else side = busCounts.right <= busCounts.left ? "right" : "left";
+        else side = sideCounts.right <= sideCounts.left ? "right" : "left";
       }
       busPairSide.set(pairKey, side);
     }
     ce.busSide = side;
-    ce.busTrack = busCounts[side]++;
+    sideCounts[side]++;
+  }
+
+  busEdges.sort((a, b) => {
+    const spanA = a.maxR - a.minR;
+    const spanB = b.maxR - b.minR;
+    if (spanA !== spanB) return spanA - spanB;
+    if ((a.pairOrder ?? 0) !== (b.pairOrder ?? 0)) return (b.pairOrder ?? 0) - (a.pairOrder ?? 0);
+    return a.idx - b.idx;
+  });
+
+  const assignedBySide: Record<Side, ClassEdge[]> = { top: [], bottom: [], left: [], right: [] };
+  const busMaxTracks: Record<Side, number> = { top: 0, bottom: 0, left: 0, right: 0 };
+  const spansOverlap = (a: ClassEdge, b: ClassEdge) => a.minR <= b.maxR && b.minR <= a.maxR;
+
+  for (const ce of busEdges) {
+    const side = ce.busSide ?? (dir === "LR" ? "top" : "right");
+    let maxOverlapTrack = -1;
+    for (const prev of assignedBySide[side]) {
+      if (spansOverlap(ce, prev)) {
+        maxOverlapTrack = Math.max(maxOverlapTrack, prev.busTrack ?? 0);
+      }
+    }
+    ce.busTrack = maxOverlapTrack + 1;
+    assignedBySide[side].push(ce);
+    busMaxTracks[side] = Math.max(busMaxTracks[side], ce.busTrack + 1);
 
     // Register gutter lanes for bus exit and entry
     const gOut = ce.v.rank > ce.u.rank ? ce.u.rank : ce.u.rank - 1;
@@ -1076,9 +1355,9 @@ function buildSectionSvg(
       return lanes > 0 ? Math.max(52, ceil4(lanes * 14 + 28)) : 28;
     }
     if (dir === "LR") {
-      return Math.max(112, ceil4(Math.max(labelNeed + 44, lanes * 14 + 56)));
+      return Math.max(128, ceil4(Math.max(labelNeed + 56, lanes * 16 + 64)));
     }
-    return Math.max(80, ceil4(lanes * 14 + 56));
+    return Math.max(88, ceil4(lanes * 16 + 60));
   };
 
   // Check if adjacent nodes in same rank share a direct edge (needs extra breathing room for pill)
@@ -1092,10 +1371,10 @@ function buildSectionSvg(
   const selfLoopCount = classEdges.filter((ce) => ce.kind === "self").length;
   const busSpacing = 26;
   const topBusBand =
-    dir === "LR" ? Math.max(selfLoopCount ? 52 : 0, busCounts.top * busSpacing + (busCounts.top ? 14 : 0)) : selfLoopCount ? 52 : 0;
-  const bottomBusBand = dir === "LR" ? busCounts.bottom * busSpacing + (busCounts.bottom ? 14 : 0) : 0;
-  const leftBusBand = dir === "TD" ? busCounts.left * busSpacing + (busCounts.left ? 16 : 0) : 0;
-  const rightBusBand = dir === "TD" ? busCounts.right * busSpacing + (busCounts.right ? 16 : 0) : 0;
+    dir === "LR" ? Math.max(selfLoopCount ? 52 : 0, busMaxTracks.top * busSpacing + (busMaxTracks.top ? 14 : 0)) : selfLoopCount ? 52 : 0;
+  const bottomBusBand = dir === "LR" ? busMaxTracks.bottom * busSpacing + (busMaxTracks.bottom ? 14 : 0) : 0;
+  const leftBusBand = dir === "TD" ? busMaxTracks.left * busSpacing + (busMaxTracks.left ? 16 : 0) : 0;
+  const rightBusBand = dir === "TD" ? busMaxTracks.right * busSpacing + (busMaxTracks.right ? 16 : 0) : 0;
 
   const hasZones = [...nodeMap.values()].some((n) => n.zone);
   const startCount = [...nodeMap.values()].filter((n) => n.start).length;
@@ -1149,19 +1428,28 @@ function buildSectionSvg(
 
     // Balanced vertical alignment pass: gently center sparse ranks toward their peers
     if (!hasZones) {
-      for (let r = 0; r <= maxRank; r++) {
-        const list = byRank[r];
-        if (list.length !== 1) continue;
-        const n = list[0];
-        const peers = mergedEdges
-          .filter((e) => (e.from === n.id || e.to === n.id) && e.from !== e.to)
-          .map((e) => nodeMap.get(e.from === n.id ? e.to : e.from)!)
-          .filter((p) => p && p.rank !== n.rank);
-        if (!peers.length) continue;
-        const targetCy = round4(peers.reduce((s, p) => s + p.cy, 0) / peers.length);
-        const clampedCy = Math.max(contentTop + round4(n.h / 2), Math.min(contentTop + maxColH - round4(n.h / 2), targetCy));
-        n.cy = clampedCy;
-        n.y = clampedCy - round4(n.h / 2);
+      for (let vPass = 0; vPass < 2; vPass++) {
+        for (let r = 0; r <= maxRank; r++) {
+          const list = byRank[r];
+          if (list.length !== 1) continue;
+          const n = list[0];
+          const peers = mergedEdges
+            .filter((e) => (e.from === n.id || e.to === n.id) && e.from !== e.to)
+            .map((e) => nodeMap.get(e.from === n.id ? e.to : e.from)!)
+            .filter((p) => p && p.rank !== n.rank);
+          if (!peers.length) continue;
+          let wSum = 0;
+          let cySum = 0;
+          for (const p of peers) {
+            const w = Math.abs(p.rank - n.rank) === 1 ? 2 : 1;
+            wSum += w;
+            cySum += p.cy * w;
+          }
+          const targetCy = round4(cySum / wSum);
+          const clampedCy = Math.max(contentTop + round4(n.h / 2), Math.min(contentTop + maxColH - round4(n.h / 2), targetCy));
+          n.cy = clampedCy;
+          n.y = clampedCy - round4(n.h / 2);
+        }
       }
     }
   } else {
@@ -1309,12 +1597,12 @@ function buildSectionSvg(
       const fwd = ce.v.rank > ce.u.rank;
       const exitSide: Side = fwd ? "right" : "left";
       const enterSide: Side = fwd ? "left" : "right";
-      // Bias peerPos for bus edges so outer tracks map to outer ports (0 intra-pair crossings)
+      // Bias peerPos for bus edges so outer tracks (larger busTrack) map to outer ports (0 intra-pair crossings)
       const busBias =
         ce.kind === "bus"
           ? ce.busSide === "top"
-            ? -100000 + (ce.busTrack ?? 0) * 1000
-            : 100000 - (ce.busTrack ?? 0) * 1000
+            ? -100000 - (ce.busTrack ?? 0) * 1000
+            : 100000 + (ce.busTrack ?? 0) * 1000
           : 0;
       addPortReq(ce.u.id, { kind: "edge", ce, role: "from", side: exitSide, peerPos: ce.v.cy + busBias });
       addPortReq(ce.v.id, { kind: "edge", ce, role: "to", side: enterSide, peerPos: ce.u.cy + busBias });
@@ -1325,8 +1613,8 @@ function buildSectionSvg(
       const busBias =
         ce.kind === "bus"
           ? ce.busSide === "left"
-            ? -100000 + (ce.busTrack ?? 0) * 1000
-            : 100000 - (ce.busTrack ?? 0) * 1000
+            ? -100000 - (ce.busTrack ?? 0) * 1000
+            : 100000 + (ce.busTrack ?? 0) * 1000
           : 0;
       addPortReq(ce.u.id, { kind: "edge", ce, role: "from", side: exitSide, peerPos: ce.v.cx + busBias });
       addPortReq(ce.v.id, { kind: "edge", ce, role: "to", side: enterSide, peerPos: ce.u.cx + busBias });
@@ -1337,6 +1625,9 @@ function buildSectionSvg(
     req.kind === "start" ? `start:${req.node.id}` : `${req.ce.idx}:${req.role}`;
 
   const portCoord = new Map<string, { x: number; y: number }>();
+  const portOrderByGroup = new Map<string, { req: PortReq; span: number; start: number; isVert: boolean }[]>();
+  const reqGroupKey = new Map<string, { groupKey: string; index: number }>();
+
   for (const [key, reqs] of portGroups) {
     const [nodeId, side] = key.split(":") as [string, Side];
     const node = nodeMap.get(nodeId)!;
@@ -1353,6 +1644,10 @@ function buildSectionSvg(
     const isVertEdge = side === "left" || side === "right";
     const span = isVertEdge ? node.h : node.w;
     const start = isVertEdge ? node.y : node.x;
+    const usable = Math.max(0, span - 24);
+    const desiredGap = n >= 2 ? Math.min(22, Math.max(12, Math.floor(usable / (n - 1)))) : 12;
+
+    const groupList: { req: PortReq; span: number; start: number; isVert: boolean }[] = [];
     for (let k = 0; k < n; k++) {
       let off = round4((span * (k + 1)) / (n + 1));
       off = Math.max(12, Math.min(span - 12, off));
@@ -1360,13 +1655,89 @@ function buildSectionSvg(
         const prev = portCoord.get(portKey(reqs[k - 1]));
         if (prev) {
           const prevVal = isVertEdge ? prev.y - node.y : prev.x - node.x;
-          if (off - prevVal < 12) off = Math.min(span - 12, prevVal + 12);
+          if (off - prevVal < desiredGap) off = Math.min(span - 12, prevVal + desiredGap);
         }
       }
       const pt = isVertEdge
         ? { x: side === "left" ? node.x : node.x + node.w, y: start + off }
         : { x: start + off, y: side === "top" ? node.y : node.y + node.h };
-      portCoord.set(portKey(reqs[k]), pt);
+      const pk = portKey(reqs[k]);
+      portCoord.set(pk, pt);
+      groupList.push({ req: reqs[k], span, start, isVert: isVertEdge });
+      reqGroupKey.set(pk, { groupKey: key, index: k });
+    }
+    // Pull ports symmetrically backward if trailing ports compressed at span - 12
+    for (let k = n - 2; k >= 0; k--) {
+      const cur = portCoord.get(portKey(reqs[k]))!;
+      const nxt = portCoord.get(portKey(reqs[k + 1]))!;
+      const curPos = isVertEdge ? cur.y : cur.x;
+      const nxtPos = isVertEdge ? nxt.y : nxt.x;
+      if (nxtPos - curPos < desiredGap) {
+        const pulled = Math.max(start + 12, nxtPos - desiredGap);
+        if (isVertEdge) cur.y = pulled;
+        else cur.x = pulled;
+      }
+    }
+    portOrderByGroup.set(key, groupList);
+  }
+
+  // Opposing-port alignment pass: snap near-horizontal/near-vertical adjacent edges to straight 0-bend lines
+  const adjForAlign = classEdges
+    .filter((ce) => ce.kind === "adjacent")
+    .sort((a, b) => {
+      const pa = portCoord.get(`${a.idx}:from`)!;
+      const pb = portCoord.get(`${a.idx}:to`)!;
+      const qa = portCoord.get(`${b.idx}:from`)!;
+      const qb = portCoord.get(`${b.idx}:to`)!;
+      const da = dir === "LR" ? Math.abs(pa.y - pb.y) : Math.abs(pa.x - pb.x);
+      const db = dir === "LR" ? Math.abs(qa.y - qb.y) : Math.abs(qa.x - qb.x);
+      return da - db || a.idx - b.idx;
+    });
+
+  const allowedPortInterval = (pk: string): [number, number] => {
+    const info = reqGroupKey.get(pk)!;
+    const list = portOrderByGroup.get(info.groupKey)!;
+    const entry = list[info.index];
+    const minEdge = entry.start + 12;
+    const maxEdge = entry.start + entry.span - 12;
+    const gap = list.length >= 2 ? 14 : 12;
+    let lo = minEdge;
+    let hi = maxEdge;
+    if (info.index > 0) {
+      const prevPt = portCoord.get(portKey(list[info.index - 1].req))!;
+      lo = Math.max(lo, (entry.isVert ? prevPt.y : prevPt.x) + gap);
+    }
+    if (info.index + 1 < list.length) {
+      const nextPt = portCoord.get(portKey(list[info.index + 1].req))!;
+      hi = Math.min(hi, (entry.isVert ? nextPt.y : nextPt.x) - gap);
+    }
+    return [lo, hi];
+  };
+
+  for (let alignPass = 0; alignPass < 2; alignPass++) {
+    for (const ce of adjForAlign) {
+      const fk = `${ce.idx}:from`;
+      const tk = `${ce.idx}:to`;
+      const pFrom = portCoord.get(fk)!;
+      const pTo = portCoord.get(tk)!;
+      const curValFrom = dir === "LR" ? pFrom.y : pFrom.x;
+      const curValTo = dir === "LR" ? pTo.y : pTo.x;
+      if (Math.abs(curValFrom - curValTo) > 40) continue;
+
+      const [loF, hiF] = allowedPortInterval(fk);
+      const [loT, hiT] = allowedPortInterval(tk);
+      const lo = Math.max(loF, loT);
+      const hi = Math.min(hiF, hiT);
+      if (lo <= hi) {
+        const snapped = round4(Math.max(lo, Math.min(hi, (curValFrom + curValTo) / 2)));
+        if (dir === "LR") {
+          pFrom.y = snapped;
+          pTo.y = snapped;
+        } else {
+          pFrom.x = snapped;
+          pTo.x = snapped;
+        }
+      }
     }
   }
 
@@ -1419,10 +1790,10 @@ function buildSectionSvg(
   };
 
   // Assign non-overlapping concentric gutter lanes for bus edges:
-  // outer arches (smaller busTrack) sit closer to their endpoint rank (0.. on left, total-1.. on right).
+  // outer arches (larger busTrack) sit closer to their endpoint rank (0.. on left, total-1.. on right).
   const busGutterLane = new Map<string, number>();
   for (const [g, list] of gutterLeftSlots) {
-    list.sort((a, b) => (a.busTrack ?? 0) - (b.busTrack ?? 0) || a.idx - b.idx);
+    list.sort((a, b) => (b.busTrack ?? 0) - (a.busTrack ?? 0) || a.idx - b.idx);
     list.forEach((ce, idx) => {
       const role = ce.v.rank > ce.u.rank ? "out" : "in";
       busGutterLane.set(`${ce.idx}:${role}`, idx);
@@ -1431,7 +1802,7 @@ function buildSectionSvg(
   }
   for (const [g, list] of gutterRightSlots) {
     const total = Math.max(1, gutterLanes.get(g) ?? 1);
-    list.sort((a, b) => (a.busTrack ?? 0) - (b.busTrack ?? 0) || a.idx - b.idx);
+    list.sort((a, b) => (b.busTrack ?? 0) - (a.busTrack ?? 0) || a.idx - b.idx);
     list.forEach((ce, idx) => {
       const role = ce.v.rank > ce.u.rank ? "in" : "out";
       busGutterLane.set(`${ce.idx}:${role}`, total - 1 - idx);
@@ -1446,6 +1817,7 @@ function buildSectionSvg(
     return ya - yb || a.idx - b.idx;
   });
 
+  const selfLoopNodes = new Set(classEdges.filter((c) => c.kind === "self").map((c) => c.u.id));
   const routes: EdgeRoute[] = [];
   const allPlacedSegs: Seg[] = [];
 
@@ -1506,25 +1878,51 @@ function buildSectionSvg(
         }
       }
     } else {
-      // Bus edge (|v.rank - u.rank| >= 2): concentric outer highway arches
+      // Bus edge (|v.rank - u.rank| >= 2): local-span concentric outer highway arches
       const pFrom = portCoord.get(`${ce.idx}:from`)!;
       const pTo = portCoord.get(`${ce.idx}:to`)!;
-      const track = ce.busTrack ?? 0;
       const gOut = ce.v.rank > ce.u.rank ? ce.u.rank : ce.u.rank - 1;
       const gIn = ce.v.rank > ce.u.rank ? ce.v.rank - 1 : ce.v.rank;
       const lOut = busGutterLane.get(`${ce.idx}:out`) ?? nextGutterLane(gOut);
       const lIn = busGutterLane.get(`${ce.idx}:in`) ?? nextGutterLane(gIn);
 
+      const spanNodes = allNodes.filter((n) => n.rank >= ce.minR && n.rank <= ce.maxR);
+      const spanZones = zoneFrames.filter((z) =>
+        spanNodes.some((n) => rectsOverlap(z.rect, n, 2)),
+      );
+
       if (dir === "LR") {
         const gxOut = laneX(gOut, lOut);
         const gxIn = laneX(gIn, lIn);
-        const sideTotal = Math.max(1, busCounts[ce.busSide ?? "top"]);
-        const sideTrack = ce.busTrack ?? 0;
-        // Outermost track (widest span) sits furthest from the node box
-        const stepOffset = 24 + (sideTotal - 1 - sideTrack) * busSpacing;
-        const yBus = round4(
-          ce.busSide === "top" ? boxMinY - stepOffset : boxMaxY + stepOffset,
+        const side = ce.busSide ?? "top";
+        const overlappingInner = assignedBySide[side].filter(
+          (o) => o !== ce && (o.busTrack ?? 0) < (ce.busTrack ?? 0) && o.busAxisCoord !== undefined && spansOverlap(ce, o),
         );
+        let yBus: number;
+        if (side === "top") {
+          const localMinY = Math.min(
+            ...spanNodes.map((n) => n.y - (selfLoopNodes.has(n.id) ? 54 : 0)),
+            ...spanZones.map((z) => z.rect.y),
+          );
+          yBus = round4(
+            Math.min(
+              localMinY - 24,
+              ...overlappingInner.map((o) => o.busAxisCoord! - busSpacing),
+            ),
+          );
+        } else {
+          const localMaxY = Math.max(
+            ...spanNodes.map((n) => n.y + n.h),
+            ...spanZones.map((z) => z.rect.y + z.rect.h),
+          );
+          yBus = round4(
+            Math.max(
+              localMaxY + 24,
+              ...overlappingInner.map((o) => o.busAxisCoord! + busSpacing),
+            ),
+          );
+        }
+        ce.busAxisCoord = yBus;
         pts = [
           pFrom,
           { x: gxOut, y: pFrom.y },
@@ -1536,12 +1934,35 @@ function buildSectionSvg(
       } else {
         const gyOut = laneY(gOut, lOut);
         const gyIn = laneY(gIn, lIn);
-        const sideTotal = Math.max(1, busCounts[ce.busSide ?? "right"]);
-        const sideTrack = ce.busTrack ?? 0;
-        const stepOffset = 24 + (sideTotal - 1 - sideTrack) * busSpacing;
-        const xBus = round4(
-          ce.busSide === "left" ? boxMinX - stepOffset : boxMaxX + stepOffset,
+        const side = ce.busSide ?? "right";
+        const overlappingInner = assignedBySide[side].filter(
+          (o) => o !== ce && (o.busTrack ?? 0) < (ce.busTrack ?? 0) && o.busAxisCoord !== undefined && spansOverlap(ce, o),
         );
+        let xBus: number;
+        if (side === "left") {
+          const localMinX = Math.min(
+            ...spanNodes.map((n) => n.x),
+            ...spanZones.map((z) => z.rect.x),
+          );
+          xBus = round4(
+            Math.min(
+              localMinX - 24,
+              ...overlappingInner.map((o) => o.busAxisCoord! - busSpacing),
+            ),
+          );
+        } else {
+          const localMaxX = Math.max(
+            ...spanNodes.map((n) => n.x + n.w),
+            ...spanZones.map((z) => z.rect.x + z.rect.w),
+          );
+          xBus = round4(
+            Math.max(
+              localMaxX + 24,
+              ...overlappingInner.map((o) => o.busAxisCoord! + busSpacing),
+            ),
+          );
+        }
+        ce.busAxisCoord = xBus;
         pts = [
           pFrom,
           { x: pFrom.x, y: gyOut },
@@ -1551,7 +1972,6 @@ function buildSectionSvg(
           pTo,
         ];
       }
-      void track;
     }
 
     const segs = segmentsOf(pts);
@@ -1560,6 +1980,8 @@ function buildSectionSvg(
       ce,
       edge: ce.edge,
       shortLabel: ce.shortLabel,
+      labelText: ce.labelText,
+      badgeList: ce.badgeList,
       pts,
       pathD: "",
       segments: segs,
@@ -1617,9 +2039,9 @@ function buildSectionSvg(
       })
       .sort((a, b) => b.score - a.score);
 
-    const fracs = [0.5, 0.38, 0.62, 0.28, 0.72, 0.18, 0.82];
-    const strictCands: Rect[] = [];
-    const relaxedCands: { rect: Rect; edgeHits: number }[] = [];
+    const fracs = [0.5, 0.44, 0.56, 0.36, 0.64, 0.28, 0.72, 0.2, 0.8];
+    const strictCands: { rect: Rect; nearPenalty: number }[] = [];
+    const relaxedCands: { rect: Rect; edgeHits: number; nearPenalty: number }[] = [];
 
     for (const item of sortedSegs) {
       if (item.len < 24) continue;
@@ -1638,10 +2060,11 @@ function buildSectionSvg(
           h: mh,
         };
 
-        if (allNodeRects.some((nr) => rectsOverlap(cand, nr, 5))) continue;
+        if (allNodeRects.some((nr) => rectsOverlap(cand, nr, 10))) continue;
         if (zoneHeaderRects.some((zh) => rectsOverlap(cand, zh, 3))) continue;
-        if (placedMasks.some((pm) => rectsOverlap(cand, pm, 5))) continue;
+        if (placedMasks.some((pm) => rectsOverlap(cand, pm, 6))) continue;
 
+        const nearPenalty = allNodeRects.some((nr) => rectsOverlap(cand, nr, 14)) ? 1 : 0;
         let otherEdgeHits = 0;
         for (const other of routes) {
           if (other === r) continue;
@@ -1650,16 +2073,20 @@ function buildSectionSvg(
           }
         }
         if (otherEdgeHits === 0 && (!isHoriz || item.len >= mw + 8 || r.ce.kind === "self")) {
-          strictCands.push(cand);
+          strictCands.push({ rect: cand, nearPenalty });
         } else {
-          relaxedCands.push({ rect: cand, edgeHits: otherEdgeHits });
+          relaxedCands.push({ rect: cand, edgeHits: otherEdgeHits, nearPenalty });
         }
       }
     }
 
-    let chosen: Rect | undefined = strictCands[0];
+    let chosen: Rect | undefined;
+    if (strictCands.length) {
+      strictCands.sort((a, b) => a.nearPenalty - b.nearPenalty);
+      chosen = strictCands[0].rect;
+    }
     if (!chosen && relaxedCands.length) {
-      relaxedCands.sort((a, b) => a.edgeHits - b.edgeHits);
+      relaxedCands.sort((a, b) => a.edgeHits - b.edgeHits || a.nearPenalty - b.nearPenalty);
       chosen = relaxedCands[0].rect;
     }
 
@@ -1694,11 +2121,13 @@ function buildSectionSvg(
 
     if (chosen) {
       placedMasks.push(chosen);
+      const inZone = isInsideZone(chosen);
       r.labelBox = {
         ...chosen,
         tx: round4(chosen.x + chosen.w / 2),
-        ty: chosen.y + 13.5,
-        bg: isInsideZone(chosen) ? "#f1f5f9" : "#ffffff",
+        ty: chosen.y + 14.5,
+        bg: inZone ? "var(--sc-pill-zone-bg)" : "var(--sc-pill-bg)",
+        insideZone: inZone,
       };
     }
   }
@@ -1741,7 +2170,8 @@ function buildSectionSvg(
   for (const r of routes) {
     r.pts = r.pts.map((p) => ({ x: p.x + shiftX, y: p.y + shiftY }));
     r.segments = segmentsOf(r.pts);
-    r.pathD = orthoPath(r.pts, 10);
+    const radius = r.ce.kind === "bus" ? 8 + Math.min(8, (r.ce.busTrack ?? 0) * 4) : 10;
+    r.pathD = orthoPath(r.pts, radius);
     if (r.labelBox) {
       r.labelBox.x += shiftX;
       r.labelBox.y += shiftY;
@@ -1776,36 +2206,41 @@ function buildSectionSvg(
   const svgH = contentBottom + legendHeight;
 
   // Render SVG
+  const rootId = `${slugPrefix}-${sectionIndex}-svg`;
   const titleId = `${slugPrefix}-${sectionIndex}-title`;
   const descId = `${slugPrefix}-${sectionIndex}-desc`;
   const mPrefix = `${slugPrefix}-${sectionIndex}-`;
 
   const out: string[] = [];
   out.push(
-    `<svg viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="min-width:min(100%,${svgW}px)" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="${titleId} ${descId}">`,
+    `<svg id="${rootId}" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="min-width:min(100%,${svgW}px)" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="${titleId} ${descId}">`,
   );
   out.push(`<title id="${titleId}">${escXml(section.title || "Statechart diagram")}</title>`);
   out.push(
     `<desc id="${descId}">${escXml(section.subtitle || "Orthogonal editorial diagram generated directly from the verified IR.")}</desc>`,
   );
   out.push(`<defs>`);
+  out.push(`  <style>${svgThemeStyle(rootId)}</style>`);
   out.push(
-    `  <pattern id="${mPrefix}grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.85" fill="#cbd5e1" opacity="0.42"/></pattern>`,
+    `  <pattern id="${mPrefix}grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.85" fill="var(--sc-grid)" opacity="0.45"/></pattern>`,
   );
   out.push(
-    `  <filter id="${mPrefix}shadow" x="-6%" y="-8%" width="112%" height="122%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0f172a" flood-opacity="0.06"/></filter>`,
+    `  <filter id="${mPrefix}shadow" x="-6%" y="-8%" width="112%" height="122%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#000000" flood-opacity="0.10"/></filter>`,
   );
   out.push(
-    `  <marker id="${mPrefix}arrow" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto"><polygon points="0 0.5, 8.5 3.5, 0 6.5, 2 3.5" fill="#475569"/></marker>`,
+    `  <marker id="${mPrefix}arrow" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto"><polygon points="0 0.5, 8.5 3.5, 0 6.5, 2 3.5" fill="var(--sc-arrow)"/></marker>`,
   );
   out.push(
-    `  <marker id="${mPrefix}arrow-focal" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto"><polygon points="0 0.5, 8.5 3.5, 0 6.5, 2 3.5" fill="#dc2626"/></marker>`,
+    `  <marker id="${mPrefix}arrow-back" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto"><polygon points="0 0.5, 8.5 3.5, 0 6.5, 2 3.5" fill="var(--sc-arrow-back)"/></marker>`,
   );
   out.push(
-    `  <marker id="${mPrefix}arrow-link" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto"><polygon points="0 0.5, 8.5 3.5, 0 6.5, 2 3.5" fill="#2563eb"/></marker>`,
+    `  <marker id="${mPrefix}arrow-focal" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto"><polygon points="0 0.5, 8.5 3.5, 0 6.5, 2 3.5" fill="var(--sc-tone-focal-stroke)"/></marker>`,
   );
   out.push(
-    `  <marker id="${mPrefix}arrow-warn" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto"><polygon points="0 0.5, 8.5 3.5, 0 6.5, 2 3.5" fill="#d97706"/></marker>`,
+    `  <marker id="${mPrefix}arrow-link" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto"><polygon points="0 0.5, 8.5 3.5, 0 6.5, 2 3.5" fill="var(--sc-tone-link-stroke)"/></marker>`,
+  );
+  out.push(
+    `  <marker id="${mPrefix}arrow-warn" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto"><polygon points="0 0.5, 8.5 3.5, 0 6.5, 2 3.5" fill="var(--sc-tone-warn-stroke)"/></marker>`,
   );
   for (let ni = 0; ni < allNodes.length; ni++) {
     const n = allNodes[ni];
@@ -1817,14 +2252,14 @@ function buildSectionSvg(
 
   // Paper background + subtle dot grid
   out.push(
-    `<rect class="svg-paper" width="100%" height="100%" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>`,
+    `<rect class="svg-paper" width="100%" height="100%" rx="10" fill="var(--sc-paper)" stroke="var(--sc-paper-border)" stroke-width="1"/>`,
   );
   out.push(`<rect width="${svgW}" height="${contentBottom}" fill="url(#${mPrefix}grid)"/>`);
 
   // Zone frames
   for (const z of zoneFrames) {
     out.push(
-      `<g class="zone-frame"><rect x="${z.rect.x}" y="${z.rect.y}" width="${z.rect.w}" height="${z.rect.h}" rx="10" fill="rgba(241,245,249,0.75)" stroke="rgba(100,116,139,0.28)" stroke-width="1" stroke-dasharray="4,3"/><text x="${z.rect.x + 14}" y="${z.rect.y + 18}" fill="#475569" font-size="9" font-weight="600" font-family="${FONT_MONO}" letter-spacing="0.12em">${escXml(z.title.toUpperCase())}</text></g>`,
+      `<g class="zone-frame"><rect x="${z.rect.x}" y="${z.rect.y}" width="${z.rect.w}" height="${z.rect.h}" rx="10" fill="var(--sc-zone-fill)" stroke="var(--sc-zone-stroke)" stroke-width="1" stroke-dasharray="4,3"/><text x="${z.rect.x + 14}" y="${z.rect.y + 18}" fill="var(--sc-muted)" font-size="9" font-weight="600" font-family="${FONT_MONO}" letter-spacing="0.12em">${escXml(z.title.toUpperCase())}</text></g>`,
     );
   }
 
@@ -1836,32 +2271,35 @@ function buildSectionSvg(
       const sy = pt ? pt.y + shiftY : n.cy;
       const sx = n.x - 28;
       out.push(
-        `<line x1="${sx + 6}" y1="${sy}" x2="${n.x - 1}" y2="${sy}" stroke="#334155" stroke-width="1.5" marker-end="url(#${mPrefix}arrow)"/>`,
+        `<line x1="${sx + 6}" y1="${sy}" x2="${n.x - 1}" y2="${sy}" stroke="var(--sc-arrow)" stroke-width="1.5" marker-end="url(#${mPrefix}arrow)"/>`,
       );
-      out.push(`<circle cx="${sx}" cy="${sy}" r="8.5" fill="rgba(15,23,42,0.08)"/>`);
-      out.push(`<circle cx="${sx}" cy="${sy}" r="5" fill="#0f172a"/>`);
+      out.push(`<circle cx="${sx}" cy="${sy}" r="8.5" fill="var(--sc-start-ring)"/>`);
+      out.push(`<circle cx="${sx}" cy="${sy}" r="5" fill="var(--sc-start)"/>`);
     } else {
       const sx = pt ? pt.x + shiftX : n.cx;
       const sy = n.y - 24;
       out.push(
-        `<line x1="${sx}" y1="${sy + 6}" x2="${sx}" y2="${n.y - 1}" stroke="#334155" stroke-width="1.5" marker-end="url(#${mPrefix}arrow)"/>`,
+        `<line x1="${sx}" y1="${sy + 6}" x2="${sx}" y2="${n.y - 1}" stroke="var(--sc-arrow)" stroke-width="1.5" marker-end="url(#${mPrefix}arrow)"/>`,
       );
-      out.push(`<circle cx="${sx}" cy="${sy}" r="8.5" fill="rgba(15,23,42,0.08)"/>`);
-      out.push(`<circle cx="${sx}" cy="${sy}" r="5" fill="#0f172a"/>`);
+      out.push(`<circle cx="${sx}" cy="${sy}" r="8.5" fill="var(--sc-start-ring)"/>`);
+      out.push(`<circle cx="${sx}" cy="${sy}" r="5" fill="var(--sc-start)"/>`);
     }
   }
 
   // Connectors with crossing halos
   for (const r of routes) {
     const tone = r.edge.tone ?? "muted";
+    const isBackEdge = r.ce.v.rank < r.ce.u.rank && tone === "muted";
     const stroke =
       tone === "focal"
-        ? "#dc2626"
+        ? "var(--sc-tone-focal-stroke)"
         : tone === "link"
-          ? "#2563eb"
+          ? "var(--sc-tone-link-stroke)"
           : tone === "warn"
-            ? "#d97706"
-            : "#64748b";
+            ? "var(--sc-tone-warn-stroke)"
+            : isBackEdge
+              ? "var(--sc-edge-back)"
+              : "var(--sc-edge)";
     const marker =
       tone === "focal"
         ? `${mPrefix}arrow-focal`
@@ -1869,8 +2307,10 @@ function buildSectionSvg(
           ? `${mPrefix}arrow-link`
           : tone === "warn"
             ? `${mPrefix}arrow-warn`
-            : `${mPrefix}arrow`;
-    const sw = r.edge.thick ? "2.2" : tone === "focal" ? "1.7" : "1.4";
+            : isBackEdge
+              ? `${mPrefix}arrow-back`
+              : `${mPrefix}arrow`;
+    const sw = r.edge.thick ? "2.2" : tone === "focal" ? "1.7" : isBackEdge ? "1.35" : "1.5";
     const dash = r.edge.dotted
       ? ` stroke-dasharray="3,3"`
       : r.edge.dashed
@@ -1879,36 +2319,64 @@ function buildSectionSvg(
     const rulesAttr = r.edge.rules?.length ? ` data-rules="${escXml(r.edge.rules.join(","))}"` : "";
     const tip = r.edge.label ? `<title>${escXml(r.edge.label)}</title>` : "";
     const haloW = (Number(sw) + 4.5).toFixed(1);
+    const backCls = isBackEdge ? " edge-back" : "";
     out.push(
-      `<g class="edge ${TONES[tone].cssClass}" data-from="${escXml(r.edge.from)}" data-to="${escXml(r.edge.to)}"${rulesAttr}>${tip}<path d="${r.pathD}" fill="none" stroke="#f8fafc" stroke-width="${haloW}" stroke-linecap="round"/><path d="${r.pathD}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"${dash} marker-end="url(#${marker})"/></g>`,
+      `<g class="edge ${TONES[tone].cssClass}${backCls}" data-from="${escXml(r.edge.from)}" data-to="${escXml(r.edge.to)}"${rulesAttr}>${tip}<path d="${r.pathD}" fill="none" stroke="var(--sc-paper)" stroke-width="${haloW}" stroke-linecap="round"/><path d="${r.pathD}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"${dash} marker-end="url(#${marker})"/></g>`,
     );
   }
 
-  // Edge label pills
+  // Edge label pills (with inline crimson rule chips when badges exist)
   for (const r of routes) {
     if (!r.shortLabel || !r.labelBox) continue;
     const lb = r.labelBox;
     const tone = r.edge.tone ?? "muted";
     const pillStroke =
       tone === "focal"
-        ? "rgba(220,38,38,0.38)"
+        ? "var(--sc-tone-focal-tag)"
         : tone === "link"
-          ? "rgba(37,99,235,0.38)"
+          ? "var(--sc-tone-link-tag)"
           : tone === "warn"
-            ? "rgba(217,119,6,0.38)"
-            : "#cbd5e1";
+            ? "var(--sc-tone-warn-tag)"
+            : "var(--sc-pill-border)";
     const textFill =
       tone === "focal"
-        ? "#b91c1c"
+        ? "var(--sc-tone-focal-text)"
         : tone === "link"
-          ? "#1d4ed8"
+          ? "var(--sc-tone-link-text)"
           : tone === "warn"
-            ? "#b45309"
-            : "#334155";
+            ? "var(--sc-tone-warn-text)"
+            : "var(--sc-pill-text)";
     const fontWeight = tone === "link" || tone === "focal" ? "600" : "500";
-    out.push(
-      `<g class="edge-label" data-from="${escXml(r.edge.from)}" data-to="${escXml(r.edge.to)}"><rect x="${lb.x}" y="${lb.y}" width="${lb.w}" height="${lb.h}" rx="9" fill="${lb.bg}" stroke="${pillStroke}" stroke-width="1"/><text x="${lb.tx}" y="${lb.ty}" fill="${textFill}" font-size="10" font-weight="${fontWeight}" font-family="${FONT_SANS}" text-anchor="middle">${escXml(r.shortLabel)}</text></g>`,
-    );
+    const parts: string[] = [
+      `<g class="edge-label" data-from="${escXml(r.edge.from)}" data-to="${escXml(r.edge.to)}">`,
+      `<rect class="pill-bg" x="${lb.x}" y="${lb.y}" width="${lb.w}" height="${lb.h}" rx="11" fill="${lb.bg}" stroke="${pillStroke}" stroke-width="1"/>`,
+    ];
+    if (r.badgeList.length) {
+      let cx = lb.x + 8;
+      for (const b of r.badgeList) {
+        const bw = Math.max(20, ceil4(textWidth(b, 7.5, true, 0.06) + 9));
+        const by = lb.y + 4;
+        parts.push(
+          `<rect class="edge-badge-bg" x="${cx}" y="${by}" width="${bw}" height="14" rx="4" fill="var(--sc-badge-fill)" stroke="var(--sc-badge-stroke)" stroke-width="0.9"/>`,
+        );
+        parts.push(
+          `<text class="edge-badge-text" x="${cx + round4(bw / 2)}" y="${by + 7}" fill="var(--sc-badge-text)" font-size="7.5" font-weight="600" font-family="${FONT_MONO}" text-anchor="middle" dominant-baseline="central" letter-spacing="0.04em">${escXml(b)}</text>`,
+        );
+        cx += bw + 3;
+      }
+      if (r.labelText) {
+        const textX = cx + 3;
+        parts.push(
+          `<text class="edge-label-text" x="${textX}" y="${lb.y + 11}" fill="${textFill}" font-size="10.5" font-weight="${fontWeight}" font-family="${FONT_SANS}" text-anchor="start" dominant-baseline="central">${escXml(r.labelText)}</text>`,
+        );
+      }
+    } else {
+      parts.push(
+        `<text class="edge-label-text" x="${lb.tx}" y="${lb.y + 11}" fill="${textFill}" font-size="10.5" font-weight="${fontWeight}" font-family="${FONT_SANS}" text-anchor="middle" dominant-baseline="central">${escXml(r.labelText ?? r.shortLabel)}</text>`,
+      );
+    }
+    parts.push(`</g>`);
+    out.push(parts.join(""));
   }
 
   // Nodes
@@ -1919,6 +2387,9 @@ function buildSectionSvg(
     const dash = n.dotted ? ` stroke-dasharray="3,3"` : n.dashed ? ` stroke-dasharray="6,4"` : "";
     const sw = tone === "focal" || tone === "warn" || tone === "link" ? "1.8" : "1.2";
     const rulesAttr = n.rules?.length ? ` data-rules="${escXml(n.rules.join(","))}"` : "";
+    const isHealthyPhase =
+      Boolean(n.phaseColor) &&
+      (n.tone === undefined || n.tone === "default" || n.tone === "muted");
 
     out.push(
       `<g class="node ${p.cssClass}" data-id="${escXml(n.id)}"${rulesAttr}>`,
@@ -1927,7 +2398,7 @@ function buildSectionSvg(
       out.push(`  <title>${escXml(n.detail ? `${n.label} — ${n.detail}` : n.label)}</title>`);
     }
     out.push(
-      `  <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" fill="${p.fill}" stroke="${p.stroke}" stroke-width="${sw}"${dash} filter="url(#${mPrefix}shadow)"/>`,
+      `  <rect class="node-bg" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" fill="${p.fill}" stroke="${p.stroke}" stroke-width="${sw}"${dash} filter="url(#${mPrefix}shadow)"/>`,
     );
     // Crisp left accent strip clipped cleanly to node corner radius
     out.push(
@@ -1937,10 +2408,10 @@ function buildSectionSvg(
     if (n.tag) {
       const tw = ceil4(textWidth(n.tag, 7.5, true, 0.08) + 12);
       out.push(
-        `  <rect x="${n.x + 11}" y="${n.y + 7}" width="${tw}" height="14" rx="4" fill="rgba(255,255,255,0.75)" stroke="${p.tagStroke}" stroke-width="0.9"/>`,
+        `  <rect x="${n.x + 11}" y="${n.y + 7}" width="${tw}" height="14" rx="4" fill="var(--sc-tag-bg)" stroke="${p.tagStroke}" stroke-width="0.9"/>`,
       );
       out.push(
-        `  <text x="${n.x + 11 + round4(tw / 2)}" y="${n.y + 16.5}" fill="${p.text}" font-size="7.5" font-weight="600" font-family="${FONT_MONO}" text-anchor="middle" letter-spacing="0.08em">${escXml(n.tag)}</text>`,
+        `  <text x="${n.x + 11 + round4(tw / 2)}" y="${n.y + 14}" fill="${p.text}" font-size="7.5" font-weight="600" font-family="${FONT_MONO}" text-anchor="middle" dominant-baseline="central" letter-spacing="0.08em">${escXml(n.tag)}</text>`,
       );
     }
 
@@ -1951,14 +2422,14 @@ function buildSectionSvg(
         const isRuleBadge = /^R\d+$/i.test(badge);
         const bw = Math.max(22, ceil4(textWidth(badge, 7.5, true, 0.06) + 10));
         const bx = rxCursor - bw;
-        const bStroke = isRuleBadge ? "#dc2626" : p.tagStroke;
-        const bFill = isRuleBadge ? "#fee2e2" : "rgba(15,23,42,0.06)";
-        const bText = isRuleBadge ? "#b91c1c" : p.text;
+        const bStroke = isRuleBadge ? "var(--sc-badge-stroke)" : p.tagStroke;
+        const bFill = isRuleBadge ? "var(--sc-badge-fill)" : "var(--sc-badge-neutral-fill)";
+        const bText = isRuleBadge ? "var(--sc-badge-text)" : p.text;
         out.push(
           `  <rect x="${bx}" y="${n.y + 7}" width="${bw}" height="14" rx="4" fill="${bFill}" stroke="${bStroke}" stroke-width="0.9"/>`,
         );
         out.push(
-          `  <text x="${bx + round4(bw / 2)}" y="${n.y + 16.5}" fill="${bText}" font-size="7.5" font-family="${FONT_MONO}" font-weight="600" text-anchor="middle" letter-spacing="0.06em">${escXml(badge)}</text>`,
+          `  <text x="${bx + round4(bw / 2)}" y="${n.y + 14}" fill="${bText}" font-size="7.5" font-family="${FONT_MONO}" font-weight="600" text-anchor="middle" dominant-baseline="central" letter-spacing="0.06em">${escXml(badge)}</text>`,
         );
         rxCursor = bx - 4;
       }
@@ -1971,25 +2442,39 @@ function buildSectionSvg(
       out.push(`  <circle cx="${n.x + n.w - 16}" cy="${n.y + 15}" r="3.5" fill="${p.stroke}"/>`);
     }
 
-    const bodyTop = n.y + (n.tag || n.badges?.length ? 28 : 11);
+    const bodyTop = n.y + (n.tag || n.badges?.length ? 28 : 10);
     const totalTextH =
-      n.titleLines.length * 17 + (n.subLines.length ? n.subLines.length * 14 + 3 : 0);
-    const availH = n.y + n.h - bodyTop - 7;
+      n.titleLines.length * 17 +
+      (n.subLines.length ? n.subLines.length * 14 + (isHealthyPhase ? 8 : 3) : 0);
+    const availH = n.y + n.h - bodyTop - 6;
     let ty = bodyTop + Math.max(11, Math.round((availH - totalTextH) / 2) + 12);
 
     for (const line of n.titleLines) {
       out.push(
-        `  <text x="${n.cx + 2}" y="${ty}" fill="#0f172a" font-size="13" font-weight="600" font-family="${FONT_SANS}" text-anchor="middle">${escXml(line)}</text>`,
+        `  <text x="${n.cx + 2}" y="${ty}" fill="var(--sc-ink)" font-size="13" font-weight="600" font-family="${FONT_SANS}" text-anchor="middle">${escXml(line)}</text>`,
       );
       ty += 17;
     }
     if (n.subLines.length) {
-      ty += 2;
-      for (const sline of n.subLines) {
+      if (isHealthyPhase && n.subLines.length === 1) {
+        const sline = n.subLines[0];
+        const pw = Math.max(44, ceil4(textWidth(sline, 9.5, false, 0.02) + 18));
+        const px = round4(n.cx + 2 - pw / 2);
+        const py = ty - 9;
         out.push(
-          `  <text x="${n.cx + 2}" y="${ty}" fill="${p.subText}" font-size="10" font-weight="500" font-family="${FONT_SANS}" text-anchor="middle">${escXml(sline)}</text>`,
+          `  <rect class="phase-pill" x="${px}" y="${py}" width="${pw}" height="17" rx="8.5" fill="${p.pillFill}"/>`,
         );
-        ty += 14;
+        out.push(
+          `  <text x="${n.cx + 2}" y="${py + 8.5}" fill="${p.subText}" font-size="9.5" font-weight="600" font-family="${FONT_SANS}" text-anchor="middle" dominant-baseline="central">${escXml(sline)}</text>`,
+        );
+      } else {
+        ty += 2;
+        for (const sline of n.subLines) {
+          out.push(
+            `  <text x="${n.cx + 2}" y="${ty}" fill="${p.subText}" font-size="10" font-weight="500" font-family="${FONT_SANS}" text-anchor="middle">${escXml(sline)}</text>`,
+          );
+          ty += 14;
+        }
       }
     }
     out.push(`</g>`);
@@ -1999,30 +2484,30 @@ function buildSectionSvg(
   if (legendRows.length) {
     const ly = contentBottom;
     out.push(
-      `<line x1="20" y1="${ly}" x2="${svgW - 20}" y2="${ly}" stroke="#e2e8f0" stroke-width="1"/>`,
+      `<line x1="20" y1="${ly}" x2="${svgW - 20}" y2="${ly}" stroke="var(--sc-paper-border)" stroke-width="1"/>`,
     );
     out.push(
-      `<text x="28" y="${ly + 28}" fill="#64748b" font-size="9" font-weight="600" font-family="${FONT_MONO}" letter-spacing="0.14em">LEGEND</text>`,
+      `<text x="28" y="${ly + 24}" fill="var(--sc-soft)" font-size="9" font-weight="600" font-family="${FONT_MONO}" letter-spacing="0.14em" dominant-baseline="central">LEGEND</text>`,
     );
     for (const entry of legendRows) {
       const { item, x, row } = entry;
       const ry = ly + 17 + row * 26;
       const p = resolveLegendPalette(item);
       if (item.kind === "start") {
-        out.push(`<circle cx="${x + 11}" cy="${ry + 7}" r="7" fill="rgba(15,23,42,0.08)"/>`);
-        out.push(`<circle cx="${x + 11}" cy="${ry + 7}" r="4" fill="#0f172a"/>`);
+        out.push(`<circle cx="${x + 11}" cy="${ry + 7}" r="7" fill="var(--sc-start-ring)"/>`);
+        out.push(`<circle cx="${x + 11}" cy="${ry + 7}" r="4" fill="var(--sc-start)"/>`);
         out.push(
-          `<text x="${x + 26}" y="${ry + 10.5}" fill="#334155" font-size="10.5" font-weight="500" font-family="${FONT_SANS}">${escXml(item.label)}</text>`,
+          `<text x="${x + 26}" y="${ry + 7}" fill="var(--sc-pill-text)" font-size="10.5" font-weight="500" font-family="${FONT_SANS}" dominant-baseline="central">${escXml(item.label)}</text>`,
         );
       } else if (item.kind === "edge") {
         const stroke =
           item.tone === "focal"
-            ? "#dc2626"
+            ? "var(--sc-tone-focal-stroke)"
             : item.tone === "link"
-              ? "#2563eb"
+              ? "var(--sc-tone-link-stroke)"
               : item.tone === "warn"
-                ? "#d97706"
-                : "#64748b";
+                ? "var(--sc-tone-warn-stroke)"
+                : "var(--sc-edge)";
         const marker =
           item.tone === "focal"
             ? `${mPrefix}arrow-focal`
@@ -2036,7 +2521,7 @@ function buildSectionSvg(
           `<line x1="${x}" y1="${ry + 7}" x2="${x + 20}" y2="${ry + 7}" stroke="${stroke}" stroke-width="${item.thick ? "2.2" : "1.5"}"${dash} marker-end="url(#${marker})"/>`,
         );
         out.push(
-          `<text x="${x + 28}" y="${ry + 10.5}" fill="${p.subText}" font-size="10.5" font-weight="500" font-family="${FONT_SANS}">${escXml(item.label)}</text>`,
+          `<text x="${x + 28}" y="${ry + 7}" fill="${p.subText}" font-size="10.5" font-weight="500" font-family="${FONT_SANS}" dominant-baseline="central">${escXml(item.label)}</text>`,
         );
       } else {
         const dash = item.dotted ? ` stroke-dasharray="3,3"` : item.dashed ? ` stroke-dasharray="5,4"` : "";
@@ -2044,7 +2529,7 @@ function buildSectionSvg(
           `<rect x="${x}" y="${ry}" width="22" height="14" rx="4" fill="${p.fill}" stroke="${p.stroke}" stroke-width="1.4"${dash}/>`,
         );
         out.push(
-          `<text x="${x + 28}" y="${ry + 10.5}" fill="#334155" font-size="10.5" font-weight="500" font-family="${FONT_SANS}">${escXml(item.label)}</text>`,
+          `<text x="${x + 28}" y="${ry + 7}" fill="var(--sc-pill-text)" font-size="10.5" font-weight="500" font-family="${FONT_SANS}" dominant-baseline="central">${escXml(item.label)}</text>`,
         );
       }
     }
@@ -2127,8 +2612,10 @@ export function renderEditorialHtml(page: EditorialPage): string {
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
+      color-scheme: light dark;
       --color-paper:       #f8fafc;
       --color-paper-2:     #f1f5f9;
+      --color-card:        #ffffff;
       --color-ink:         #0f172a;
       --color-muted:       #475569;
       --color-soft:        #64748b;
@@ -2139,6 +2626,20 @@ export function renderEditorialHtml(page: EditorialPage): string {
       --font-sans:         ${FONT_SANS};
       --font-serif:        'Instrument Serif', 'Georgia', serif;
       --font-mono:         ${FONT_MONO};
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-paper:       #0b1120;
+        --color-paper-2:     #1e293b;
+        --color-card:        #0f172a;
+        --color-ink:         #f1f5f9;
+        --color-muted:       #94a3b8;
+        --color-soft:        #94a3b8;
+        --color-rule:        #1e293b;
+        --color-accent:      #f87171;
+        --color-accent-tint: #351419;
+        --color-link:        #60a5fa;
+      }
     }
 
     body {
@@ -2196,7 +2697,7 @@ export function renderEditorialHtml(page: EditorialPage): string {
       gap: 0.75rem;
     }
     .metric {
-      background: #ffffff;
+      background: var(--color-card);
       border: 1px solid var(--color-rule);
       border-radius: 8px;
       padding: 0.75rem 0.95rem;
@@ -2248,7 +2749,7 @@ export function renderEditorialHtml(page: EditorialPage): string {
     }
 
     .diagram-frame {
-      background: #ffffff;
+      background: var(--color-card);
       border: 1px solid var(--color-rule);
       border-radius: 10px;
       padding: 0.75rem;
@@ -2300,7 +2801,7 @@ export function renderEditorialHtml(page: EditorialPage): string {
     }
 
     .card {
-      background: #ffffff;
+      background: var(--color-card);
       border: 1px solid var(--color-rule);
       border-radius: 8px;
       padding: 1.1rem;
@@ -2373,7 +2874,7 @@ export function renderEditorialHtml(page: EditorialPage): string {
       gap: 0.75rem;
     }
     .ledger-entry {
-      background: #ffffff;
+      background: var(--color-card);
       border: 1px solid var(--color-rule);
       border-radius: 8px;
       padding: 0.9rem 1.05rem;
@@ -2458,7 +2959,7 @@ export function renderEditorialHtml(page: EditorialPage): string {
     }
 
     details {
-      background: #ffffff;
+      background: var(--color-card);
       border: 1px solid var(--color-rule);
       border-radius: 8px;
       padding: 0.9rem 1.1rem;
