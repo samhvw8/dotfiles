@@ -18,11 +18,14 @@ import {
   type EditorialCard,
   type EditorialEdge,
   type EditorialLedgerEntry,
+  type EditorialLegendItem,
   type EditorialMetric,
   type EditorialNode,
+  type EditorialPage,
   type EditorialSection,
   type EditorialTone,
   renderEditorialHtml,
+  renderEditorialSvg,
 } from "../../backends/editorial-svg.ts";
 
 function toneOfClasses(classes: string[]): {
@@ -293,22 +296,21 @@ function buildProofLedger(input: {
   return { ledger, badgeById };
 }
 
-export function renderLeanHtml(
-  flow: Flow,
-  meta: {
-    kind: "lemmas" | "proof";
-    module: string;
-    target: string;
-    verdict: Verdict;
-    axioms: string[];
-    hiddenByView: number;
-    facts?: Facts;
-    graph?: LemmaGraph;
-    budgetedLemmas?: BudgetedLemmas;
-    budgetedProof?: BudgetedBlocks;
-    trust?: Trust;
-  },
-): string {
+type LeanMeta = {
+  kind: "lemmas" | "proof";
+  module: string;
+  target: string;
+  verdict: Verdict;
+  axioms: string[];
+  hiddenByView: number;
+  facts?: Facts;
+  graph?: LemmaGraph;
+  budgetedLemmas?: BudgetedLemmas;
+  budgetedProof?: BudgetedBlocks;
+  trust?: Trust;
+};
+
+export function buildLeanPage(flow: Flow, meta: LeanMeta): EditorialPage {
   const zoneByNode = new Map<string, string>();
   for (const g of flow.groups) {
     for (const id of g.nodes) zoneByNode.set(id, g.title);
@@ -367,13 +369,13 @@ export function renderLeanHtml(
     tone: e.thick ? "focal" : e.dotted ? "muted" : "muted",
   }));
 
-  const legend: EditorialSection["legend"] = [];
+  const legend: EditorialLegendItem[] = [];
   if (usedTones.has("link")) legend.push({ label: "Target / goal", tone: "link" });
   if (usedTones.has("closed")) legend.push({ label: "Proven / clean", tone: "closed" });
   if (usedTones.has("warn")) legend.push({ label: "Axiom / open / gap", tone: "warn" });
   if (usedTones.has("focal")) legend.push({ label: "Sorry / error / native", tone: "focal" });
   if (edges.some((e) => e.dotted)) {
-    legend.push({ label: "Via user def", tone: "muted", dotted: true });
+    legend.push({ label: "Via user def", tone: "muted", kind: "edge", dotted: true });
   }
 
   const metrics: EditorialMetric[] = [
@@ -424,7 +426,7 @@ export function renderLeanHtml(
     legend,
   };
 
-  return renderEditorialHtml({
+  return {
     title: flow.title || `${meta.target} (${meta.kind === "lemmas" ? "Lemmas" : "Proof Tree"})`,
     eyebrow: `Lean 4 Verification · ${meta.module}`,
     subtitle:
@@ -443,5 +445,19 @@ export function renderLeanHtml(
     transitionsHeading: "Full Node & Edge Index",
     footerLeft: `${meta.module}.lean · Direct Lean IR → ${meta.kind}.html`,
     footerRight: "Offline editorial skin · 0 network requests",
-  });
+  };
+}
+
+export function renderLeanHtml(flow: Flow, meta: LeanMeta): string {
+  return renderEditorialHtml(buildLeanPage(flow, meta));
+}
+
+export function renderLeanSvg(flow: Flow, meta: LeanMeta): string {
+  const page = buildLeanPage(flow, meta);
+  const slug =
+    page.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "") || "lean";
+  return renderEditorialSvg(page.sections, slug).svg;
 }

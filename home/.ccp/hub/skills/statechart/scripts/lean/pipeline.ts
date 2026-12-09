@@ -1,4 +1,4 @@
-import { renderLeanHtml } from "./backends/html.ts";
+import { renderLeanHtml, renderLeanSvg } from "./backends/html.ts";
 import { buildLemmaChart } from "./backends/lemma-chart.ts";
 import { renderFlow } from "./backends/mermaid.ts";
 import { buildProofChart } from "./backends/proof-chart.ts";
@@ -139,38 +139,36 @@ export function compileLean(facts: Facts, options: LeanCompileOptions = {}): Com
   const files = new Map<string, string>();
   files.set("report.md", report);
   files.set("lemmas.mmd", lemmasMmd);
-  files.set(
-    "lemmas.html",
-    renderLeanHtml(lemmaFlow, {
-      kind: "lemmas",
+  const lemmaMeta = {
+    kind: "lemmas" as const,
+    module: facts.module,
+    target: facts.target,
+    verdict,
+    axioms: facts.axioms,
+    hiddenByView: applied.hiddenCount,
+    facts,
+    graph: reduced,
+    budgetedLemmas,
+    trust,
+  };
+  files.set("lemmas.html", renderLeanHtml(lemmaFlow, lemmaMeta));
+  files.set("lemmas.svg", renderLeanSvg(lemmaFlow, lemmaMeta));
+  if (proofMmd !== undefined && proofFlow !== undefined) {
+    files.set("proof.mmd", proofMmd);
+    const proofMeta = {
+      kind: "proof" as const,
       module: facts.module,
       target: facts.target,
       verdict,
       axioms: facts.axioms,
       hiddenByView: applied.hiddenCount,
       facts,
-      graph: reduced,
-      budgetedLemmas,
+      graph: contracted,
+      budgetedProof,
       trust,
-    }),
-  );
-  if (proofMmd !== undefined && proofFlow !== undefined) {
-    files.set("proof.mmd", proofMmd);
-    files.set(
-      "proof.html",
-      renderLeanHtml(proofFlow, {
-        kind: "proof",
-        module: facts.module,
-        target: facts.target,
-        verdict,
-        axioms: facts.axioms,
-        hiddenByView: applied.hiddenCount,
-        facts,
-        graph: contracted,
-        budgetedProof,
-        trust,
-      }),
-    );
+    };
+    files.set("proof.html", renderLeanHtml(proofFlow, proofMeta));
+    files.set("proof.svg", renderLeanSvg(proofFlow, proofMeta));
   }
   files.set("facts.json", JSON.stringify(facts, null, 2));
 

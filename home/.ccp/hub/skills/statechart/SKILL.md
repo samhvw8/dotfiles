@@ -88,10 +88,10 @@ Aim for 20 arrows or fewer. First coarsen `state()` labels. Merge values that be
 
 ## Lean 4 workflow
 
-One run elaborates `FILE.lean` once and writes up to six files into `--out`:
+One run elaborates `FILE.lean` once and writes up to eight files into `--out`:
 
-- `lemmas.mmd` and `lemmas.html` draw the theorem dependency `flowchart TD`, capped at 60 nodes. Each lemma leads with its docstring summary, clipped on word or clause boundaries, above its short name, and the legend notes `Arrows mean uses`. Solid edges cross compiler auxiliaries only. Dotted `via def` edges cross user definitions, opaques, or inductives. Thick edges trace shortest unproven paths.
-- `proof.mmd` and `proof.html` draw the proof tree `flowchart TD` when the theorem has tactic steps, capped at 40 blocks. Boxes omit type and binder preambles and strip repeated parent prefixes like `mp.` from nested splits. They translate the standard Lean case tags `mp`, `mpr`, `inl`, `inr`, `zero`, `succ`, `nil`, `cons`, `true`, and `false` into plain English. Without `--tactics`, boxes omit raw tactic scripts and show claims, new local assumptions, invoked lemmas, and outcomes: `Proven`, `Unproven gap (sorry)`, `Failing step`, `Open goal`, or `Depends on unproven gap`.
+- `lemmas.mmd`, `lemmas.html`, and `lemmas.svg` draw the theorem dependency `flowchart TD`, capped at 60 nodes. Each lemma leads with its docstring summary, clipped on word or clause boundaries, above its short name, and the legend notes `Arrows mean uses`. Solid edges cross compiler auxiliaries only. Dotted `via def` edges cross user definitions, opaques, or inductives. Thick edges trace shortest unproven paths.
+- `proof.mmd`, `proof.html`, and `proof.svg` draw the proof tree `flowchart TD` when the theorem has tactic steps, capped at 40 blocks. Boxes omit type and binder preambles and strip repeated parent prefixes like `mp.` from nested splits. They translate the standard Lean case tags `mp`, `mpr`, `inl`, `inr`, `zero`, `succ`, `nil`, `cons`, `true`, and `false` into plain English. Without `--tactics`, boxes omit raw tactic scripts and show claims, new local assumptions, invoked lemmas, and outcomes: `Proven`, `Unproven gap (sorry)`, `Failing step`, `Open goal`, or `Depends on unproven gap`.
 - `report.md` lists the audit verdict, shortest unproven paths, full axiom list, untruncated hypotheses, goals, and tactic scripts per block, lemma statements, and Lean diagnostics scoped to the target theorem.
 - `facts.json` stores `format: 1` JSON from `scripts/lean/Extract.lean`.
 
@@ -122,13 +122,13 @@ Tactic extraction elaborates package code, so Lean charts explain proofs and do 
 
 ## Show the chart
 
-Show `chart.mmd` (and open the generated editorial `chart.html`) for TLA+, or `lemmas.mmd` / `lemmas.html` first with `proof.mmd` / `proof.html` as an optional drill-down for Lean 4, as `mermaid` code blocks.
+Show `chart.mmd` (and open or embed the generated editorial `chart.html` / standalone `chart.svg`) for TLA+, or `lemmas.mmd` / `lemmas.html` / `lemmas.svg` first with `proof.mmd` / `proof.html` / `proof.svg` as an optional drill-down for Lean 4, as `mermaid` code blocks.
 
 For TLA+, the chart budget is 500 states counted by TLC on the config as written. Above 500 states, the command draws only bug paths and writes no `chart.mmd` when no rule breaks. It still checks each rule, and `report.md` gives the state count and each bug path. Shrink the model to draw the whole graph.
 
 When rendering visually (on request, or when an HTML/SVG diagram helps):
 
-- **Charts up to 24 states or nodes (default):** convert the `.mmd` file into a self-contained editorial HTML/SVG diagram beside it using **`diagram-design` (`/import-mermaid`)** per `references/render.md`. Always pair the `.mmd` file with `report.md` and the raw `class` lines from the `.mmd` source so formal marks (`breaks`, `mayBreak`, `bugPath`, `repeats`, and Lean `sorry`/`error`/`open`/`axiom`/`native`/`doubtPath`) are preserved after `mermaid_extract.py` strips Mermaid styling. If `diagram-design` is not installed, install it with `ccp install cathrynlavery/diagram-design --link .` or fall back to Pele.
+- **Charts up to 24 states or nodes (default):** the command directly compiles `chart.svg` + `chart.html` (or `lemmas.svg` + `lemmas.html` / `proof.svg` + `proof.html`) from the verified IR with full phase colors, formal marks, and collision-free pill labels. If an additional `/import-mermaid` editorial pass is explicitly requested, follow `references/render.md` and pair `.mmd` with `report.md` and raw `class` lines so formal marks are preserved.
 - **Large charts (more than 24 states or nodes):** render with Pele per `references/render.md`, or split into an overview plus bug-path diagrams.
 
 ## Hand off
