@@ -47,7 +47,7 @@ Defined in `mise/conf.d/dotfiles.toml`, so they run from any directory.[^conf]
 | `mise run dot:status` | Lists dotfiles whose `mise dot status` state is not `applied`, then `git status --short`; prints nothing when both are clean[^status] |
 | `mise run dot:diff [git args]` | `mise dot diff`, then `git diff HEAD` in the repository; extra arguments go to git[^conf] |
 | `mise run dot:update` | `dot:pull`, pulls `~/.dotfiles-private` when present, `mise dot apply --yes`, `dot:local`, `mise install`, `ccp bootstrap`, then `dot:check`: files added on another machine get linked, tools added to the config get installed (never upgraded; that stays a deliberate `mise up`; one exception: an `okf` without the `install` subcommand is upgraded, because the task runs `okf install`), and skills installed from ccp sources are fetched (a pull only brings `ccp.toml`, not the skills)[^conf] |
-| `mise run dot:up` | The deliberate upgrade that `dot:update` never does: `mise self-update --yes`, `mise up` (newest version within each pin; pins are not bumped), `ccp source update`, `ccp hub update --all`, then `dot:check`. Both ccp steps are needed: sources and GitHub-installed hub items update separately, and sources go first. Run `mise cache clear` by hand only when an upgrade fails[^conf] |
+| `mise run dot:up` | The deliberate upgrade that `dot:update` never does: `mise self-update --yes`, `mise up` (newest version within each pin; pins are not bumped), `ccp source update`, `ccp hub update --all`, the cua-driver script (below) where `/Applications/CuaDriver.app` exists, then `dot:check`. Both ccp steps are needed: sources and GitHub-installed hub items update separately, and sources go first. A failed cua-driver step prints an error and `dot:check` still runs. Run `mise cache clear` by hand only when an upgrade fails[^conf] |
 | `mise run dot:rm <path>…` | Stops managing each path: links in `~` that point into `home/<path>` become real copies, `home/<path>` is deleted and the deletion staged, and a `[dotfiles]` entry named `~/<path>` is removed[^rm] |
 | `mise run dot:destroy <path>…` | Like `dot:rm`, but deletes the links from `~` instead of copying them. It asks first, and needs `--yes` without a terminal. Files in `~` that are not links into the repository are kept[^rm] |
 | `mise run dot:check` | **Fails** on committed `home/` files that no `[dotfiles]` entry links; **warns** about ccp hub items that are neither source-installed nor in the repository[^check] |
@@ -58,20 +58,41 @@ declares separately, and whole `symlink-each` roots such as `~/.config`.
 
 # Other tasks
 
-`mise run cua:install` (alias `cua:update`, full install only, macOS) runs
-`mise/scripts/cua-driver.sh`. Without `cua-driver` it downloads `_install-rust.sh`
-from the latest `cua-driver-rs-v*` release of `trycua/cua` and runs it with
-telemetry off; with it, it runs `cua-driver update --apply`. Then it disables
-telemetry, registers the `cua-computer-use` MCP server with Claude Code if
-missing, and prints the permission status. Grants still need
-`cua-driver permissions grant`, by hand, once per machine.
+cua-driver is the `brew-cask:cuadriver` entry in `[bootstrap.packages]`
+(`mise/config.toml`, full install only, macOS). mise installs the cask into
+`/Applications/CuaDriver.app` without Homebrew.
 
-cua-driver is not a mise tool. The grants follow the bundle ID and signing team,
-not the path, but `cua-driver mcp` relaunches itself with `open -a CuaDriver`,
-so the app must sit at `/Applications/CuaDriver.app`. `trycua/cua` also releases
-many products from one repository, so `mise ls-remote` never lists the driver
-tags and `mise up` could not find new versions. A `cargo:` build would be
-unsigned and lose the grants on every upgrade.
+`mise run cua:install` (alias `cua:update`) runs `mise/scripts/cua-driver.sh`,
+and `dot:up` runs the same script. The script:
+
+1. Adopts an app installed by hand. `[bootstrap.brew] adopt` takes an existing
+   app only when it is identical to the cask's download, so the script first runs
+   `cua-driver update --apply` (the vendor updater, which keeps the privacy
+   grants) when the app exists and the cask is not installed.
+2. Runs `mise bootstrap packages apply` and `upgrade --yes` for the cask.
+3. Keeps `~/.local/bin/cua-driver` linked to the app, because MCP configs name
+   that path, and disables telemetry.
+4. Replaces the ccp hub skill `hub/skills/cua-driver` with the
+   `cua-driver-rs-v<version>-skills.tar.gz` pack of the installed version, checked
+   against the release's `checksums.txt`, when the versions differ. It leaves the
+   change uncommitted for `dot:save`. The skill is a copy with no ccp source, so
+   `ccp source update` and `ccp hub update` never touch it.
+5. Registers the `cua-computer-use` MCP server with Claude Code if missing, and
+   prints the permission status. Grants still need `cua-driver permissions grant`,
+   by hand, once per machine.
+
+The script does not use `cua-driver skills update`: that command also writes
+links into agent skill folders, which ccp owns.
+
+cua-driver is not a `[tools]` entry. The grants follow the bundle ID and signing
+team, not the path, but `cua-driver mcp` relaunches itself with
+`open -a CuaDriver`, so the app must sit at `/Applications/CuaDriver.app`, and a
+`github:trycua/cua` tool (`version_prefix = "cua-driver-rs-v"`,
+`prerelease = true`) would put it in a mise folder that changes with every
+version. A `cargo:` build would be unsigned and lose the grants on every upgrade.
+
+Sessions that already run `cua-driver mcp` keep the old binary, or lose the
+server when an upgrade stops the daemon, until they restart it.
 
 # chezmoi equivalents
 

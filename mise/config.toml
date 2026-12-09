@@ -104,6 +104,7 @@ codex= { version = "latest", minimum_release_age = "0s" }
 [bootstrap.packages]
 "brew-cask:herdr-app" = { os = "macos" }  # self-updates; herdr-core: `mise run herdr-core:install`
 "brew-cask:google-chrome" = { os = "macos" }  # self-updates; bsk drives it
+"brew-cask:cuadriver" = { os = "macos" }  # upgraded by `mise run cua:update`, which dot:up runs
 # Desktop apps for full installs only: a minimal install adds no casks, so it
 # never shares /opt/homebrew/Caskroom with a Homebrew someone installs later.
 "brew-cask:macfuse" = { os = "macos" }
@@ -133,9 +134,9 @@ post-tools = [
 ]
 
 
-# cua-driver is not a [tools] entry; mise/scripts/cua-driver.sh explains why.
+# cua-driver is the brew-cask:cuadriver package, not a [tools] entry; mise/scripts/cua-driver.sh explains why.
 [tasks."cua:install"]
-description = "Install or upgrade cua-driver with its own installer and register its MCP server"
+description = "Install or upgrade the cua-driver cask, refresh its ccp hub skill and register its MCP server"
 alias = "cua:update"
 run = "bash $HOME/.dotfiles/mise/scripts/cua-driver.sh"
 
