@@ -126,11 +126,14 @@ Show `chart.mmd` for TLA+, or `lemmas.mmd` first with `proof.mmd` as an optional
 
 For TLA+, the chart budget is 500 states counted by TLC on the config as written. Above 500 states, the command draws only bug paths and writes no `chart.mmd` when no rule breaks. It still checks each rule, and `report.md` gives the state count and each bug path. Shrink the model to draw the whole graph.
 
-Render charts with Pele per `references/render.md` when the operator asks for an image or a chart is too large to read as text. Do not use another renderer unless the operator asks for it.
+When rendering visually (on request, or when an HTML/SVG diagram helps):
+
+- **Charts up to 24 states or nodes (default):** convert the `.mmd` file into a self-contained editorial HTML/SVG diagram beside it using **`diagram-design` (`/import-mermaid`)** per `references/render.md`. Always pair the `.mmd` file with `report.md` and the raw `class` lines from the `.mmd` source so formal marks (`breaks`, `mayBreak`, `bugPath`, `repeats`, and Lean `sorry`/`error`/`open`/`axiom`/`native`/`doubtPath`) are preserved after `mermaid_extract.py` strips Mermaid styling. If `diagram-design` is not installed, install it with `ccp install cathrynlavery/diagram-design --link .` or fall back to Pele.
+- **Large charts (more than 24 states or nodes):** render with Pele per `references/render.md`, or split into an overview plus bug-path diagrams.
 
 ## Hand off
 
-Give the operator each chart, its Mermaid text, and the command to regenerate the files into a new `--out` folder.
+Give the operator each chart, its Mermaid text, any rendered `.html`/`.svg` path (plus the fidelity ledger if `/import-mermaid` shortened labels), and the command to regenerate the files into a new `--out` folder.
 
 - For TLA+, add one line per bug with the rule, the operator's sentence for that rule, and the numbered path from `report.md`. State what the model leaves out and any steps hidden by `--view`.
 - For Lean 4, lead with the plain-English lemma chart `lemmas.mmd` and include `proof.mmd` as an optional drill-down. List each unproven path and the exit verdict from `report.md`, and note any supporting lemmas hidden by `--view`.

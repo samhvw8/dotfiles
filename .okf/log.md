@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-09
+* 07:09 **Update**: Integrate diagram-design (/import-mermaid) as the default visual renderer in statechart for <=24-node charts with formal-mark recovery and Pele fallback.
+
 ## 2026-12-08
 * 23:13 **Update**: Install everystate globally via mise and switch statechart/formal-verification skills to use everystate by default instead of Java TLC.
 * 11:48 **Update**: Refined STE Shaped output style to keep strictly STE + CodeShape rules with adaptive layout mode: prompt-level clause indentation by default, switching to natural paragraphs when a CodeShape renderer session hint (such as prismantis) is active; synced across all 5 harnesses. Runs: nothing new.

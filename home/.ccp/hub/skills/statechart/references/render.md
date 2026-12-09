@@ -1,8 +1,44 @@
 # Render a chart
 
+Use **`diagram-design` (`/import-mermaid`)** by default when the chart has 24 states/nodes or fewer, and fall back to **Pele** when the graph is larger or when `diagram-design` is unavailable.
+
+## 1. Diagram Design (`/import-mermaid`) — default for <= 24 states
+
+Locate the installed `diagram-design` skill directory (`~/.claude/skills/diagram-design`, `~/.gemini/config/skills/diagram-design`, or `~/.omp/agent/skills/diagram-design`). If it is not installed, install it with:
+
+```sh
+ccp install cathrynlavery/diagram-design --link .
+```
+
+Or skip straight to Section 2 (Pele).
+
+### Procedure
+
+1. **Extract the Mermaid IR** with `diagram-design`:
+   ```sh
+   python3 <diagram-design>/scripts/mermaid_extract.py <file>.mmd --json
+   ```
+2. **Recover formal marks (mandatory):** `mermaid_extract.py` discards `classDef` and `class` directives, so read the raw `class ...` lines from `<file>.mmd` and the verdict/paths from `report.md` in the same `--out` folder before drawing:
+   - **TLA+ marks:** map `breaks` to error focal (`accent` / red stroke and tint), `mayBreak` to amber warning, `bugPath` to `link` (`#2e5aa8`) path highlight, and `repeats` to a dashed cycle highlight. Include a compact bottom verification strip from `report.md` (states/steps checked, rules that hold or break, synchronized events).
+   - **Lean 4 marks:** preserve `sorry`, `error`, and `native` (red error), `open`, `axiom`, and `restsOn` (amber warning), `doubtPath` (thick error edge), and `closed` (verified green).
+3. **Soundness guardrails:**
+   - Use `--detail=faithful`, `--size=doc-wide` (`1280x720`) or `fit`, and `--audience=engineer`.
+   - Never drop, hide, or merge any `breaks`, `mayBreak`, `bugPath`, `repeats`, `sorry`, `error`, `axiom`, or `native` node, and never render an unproven or broken state as clean.
+   - Preserve transition guards when shortening arrow labels to `diagram-design`'s 14-character limit (for example `[unless Stopped]` -> `[!STOPPED]`), and list every shortened label in the fidelity ledger.
+4. **Write, verify, and export:** save `<base>.html` beside `<base>.mmd`, run both `diagram-design` gates until they exit `0`, then export standalone SVG (and PNG when requested and Playwright is available):
+   ```sh
+   python3 <diagram-design>/scripts/self_check.py <base>.html
+   python3 <diagram-design>/scripts/verify_geometry.py <base>.html
+   python3 <diagram-design>/scripts/export_svg.py <base>.html
+   # Optional when PNG is requested and `python3 -c "import playwright"` succeeds:
+   python3 <diagram-design>/scripts/export_png.py <base>.html <base>.png
+   ```
+
+## 2. Pele fallback — large graphs (> 24 states)
+
 Install the npm package `pele@1.9.0` once outside the repo. Use Pele to render each `.mmd` file you show, and write each SVG beside its `.mmd` file with the same base name. Give each SVG to the operator. See the [Pele API](https://pele.run/api). Pass `{ limit: 1_000_000, outputLimit: 8_000_000, maxEdges: 10_000 }` to `render`, because Pele's defaults are too small for a 500-state chart. When Pele throws a `PeleError`, show the operator the Mermaid text and the error.
 
-## Colors
+### Colors
 
 Pele ignores Mermaid `theme` and `themeVariables`. Set `--pele-*` CSS variables on `.pele`, as listed in the [Pele theming reference](https://pele.run/theming).
 
