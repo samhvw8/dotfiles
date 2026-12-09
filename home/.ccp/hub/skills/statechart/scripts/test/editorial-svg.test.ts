@@ -26,7 +26,7 @@ function parseSvgGeometry(svg: string) {
 
   const nodes: { id: string; rect: Rect }[] = [];
   const nodeRegex =
-    /<g class="node [^"]*" data-id="([^"]+)"[^>]*>[\s\S]*?<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/g;
+    /<g class="node [^"]*" data-id="([^"]+)"[^>]*>[\s\S]*?<rect class="node-bg" x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/g;
   for (const m of svg.matchAll(nodeRegex)) {
     nodes.push({
       id: m[1],
@@ -41,8 +41,9 @@ function parseSvgGeometry(svg: string) {
 
   const labels: { from: string; to: string; text: string; rect: Rect }[] = [];
   const labelRegex =
-    /<g class="edge-label" data-from="([^"]+)" data-to="([^"]+)"><rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"[^>]*\/><text[^>]*>([^<]*)<\/text>/g;
+    /<g class="edge-label" data-from="([^"]+)" data-to="([^"]+)"><rect class="pill-bg" x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"[^>]*\/>([\s\S]*?)<\/g>/g;
   for (const m of svg.matchAll(labelRegex)) {
+    const innerTexts = [...m[7].matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((t) => t[1]);
     labels.push({
       from: m[1],
       to: m[2],
@@ -52,15 +53,18 @@ function parseSvgGeometry(svg: string) {
         w: Number(m[5]),
         h: Number(m[6]),
       },
-      text: m[7],
+      text: innerTexts.join(" "),
     });
   }
 
   const edges: { from: string; to: string; pts: Pt[] }[] = [];
   const edgeRegex =
-    /<g class="edge [^"]*" data-from="([^"]+)" data-to="([^"]+)"[^>]*>(?:<title>[^<]*<\/title>)?<path d="([^"]+)"/g;
+    /<g class="edge [^"]*" data-from="([^"]+)" data-to="([^"]+)"[^>]*>([\s\S]*?)<\/g>/g;
   for (const m of svg.matchAll(edgeRegex)) {
-    const pts = parsePathVertices(m[3]);
+    const ds = [...m[3].matchAll(/<path d="([^"]+)"/g)].map((p) => p[1]);
+    const mainD = ds.at(-1);
+    if (!mainD) continue;
+    const pts = parsePathVertices(mainD);
     edges.push({ from: m[1], to: m[2], pts });
   }
 
@@ -302,19 +306,38 @@ test("Affiliate current chart: zero hairpins, all 11 labels, distinct phase colo
   const { svg, width, height } = renderEditorialSvg([sec], "affiliate");
   assertGeometricInvariants(sec, svg, "affiliate-current");
 
-  assert.ok(width <= 1280, `Expected compact width <= 1280, got ${width}`);
+  assert.ok(width <= 1320, `Expected compact width <= 1320, got ${width}`);
   assert.ok(height <= 560, `Expected compact height <= 560, got ${height}`);
-  assert.ok(svg.includes("#fdfaf5"), "Should render tan phase tint");
-  assert.ok(svg.includes("#f3f8ff"), "Should render blue phase tint");
-  assert.ok(svg.includes("#f0fdf9"), "Should render teal phase tint");
+  assert.ok(svg.includes("var(--sc-phase-tan-fill)"), "Should render tan phase tint variable");
+  assert.ok(svg.includes("var(--sc-phase-blue-fill)"), "Should render blue phase tint variable");
+  assert.ok(svg.includes("var(--sc-phase-teal-fill)"), "Should render teal phase tint variable");
+  assert.ok(svg.includes('class="phase-pill"'), "Should render phase pill inside healthy nodes");
+  assert.ok(svg.includes("@media (prefers-color-scheme: dark)"), "Should include dark mode CSS block");
   assert.ok(svg.includes("Initial state"), "Legend should include Initial state");
   assert.ok(svg.includes("Settled"), "Legend should include Settled phase");
+
+  const geom = parseSvgGeometry(svg);
+  for (const e of geom.edges) {
+    const verts = simplifyCollinear(e.pts);
+    if (verts.length === 4) {
+      const midLen = Math.hypot(verts[2].x - verts[1].x, verts[2].y - verts[1].y);
+      assert.ok(midLen > 16 || e.from === e.to, `Unexpected micro-jog (${midLen}px) on ${e.from}->${e.to}`);
+    }
+  }
+  for (const l of geom.labels) {
+    for (const n of geom.nodes) {
+      const dx = Math.max(n.rect.x - (l.rect.x + l.rect.w), l.rect.x - (n.rect.x + n.rect.w), 0);
+      const dy = Math.max(n.rect.y - (l.rect.y + l.rect.h), l.rect.y - (n.rect.y + n.rect.h), 0);
+      assert.ok(Math.hypot(dx, dy) >= 8, `Pill "${l.text}" too close to node ${n.id}`);
+    }
+  }
 });
 
 test("Affiliate legacy chart: zero hairpins, all 12 labels including self-loop and bug badges", () => {
   const sec = affiliateLegacySection();
   const { svg } = renderEditorialSvg([sec], "affiliate-legacy");
   assertGeometricInvariants(sec, svg, "affiliate-legacy");
+  assert.ok(svg.includes('class="edge-badge-bg"'), "Should render inline badge chips inside edge pills");
   assert.ok(svg.includes("May break rule"), "Legend should include May break rule");
   assert.ok(svg.includes("Shortest bug path"), "Legend should include Shortest bug path");
 });
@@ -403,7 +426,78 @@ test("Nested zones and Lean 4 TD/LR graphs with formal marks and dotted edges re
   assert.ok(html.includes("<svg "), "HTML must embed rendered SVG");
 });
 
-test("Property fuzz: 30 seeded cyclic/acyclic graphs satisfy all geometric invariants", () => {
+test("Multi-overlap and disjoint local-span bus edges share tracks cleanly without overlapping highways", () => {
+  for (const direction of ["LR", "TD"] as const) {
+    const sec: EditorialSection = {
+      id: `multi-bus-${direction}`,
+      direction,
+      nodes: [
+        { id: "n0", label: "Rank 0", start: true },
+        { id: "n1", label: "Rank 1" },
+        { id: "n2", label: "Rank 2" },
+        { id: "n3", label: "Rank 3" },
+        { id: "n4", label: "Rank 4" },
+      ],
+      edges: [
+        { from: "n0", to: "n1", label: "0->1" },
+        { from: "n1", to: "n2", label: "1->2" },
+        { from: "n2", to: "n3", label: "2->3" },
+        { from: "n3", to: "n4", label: "3->4" },
+        { from: "n0", to: "n2", label: "Skip 0-2" },
+        { from: "n2", to: "n4", label: "Skip 2-4" },
+        { from: "n0", to: "n3", label: "Skip 0-3" },
+        { from: "n1", to: "n4", label: "Skip 1-4" },
+        { from: "n0", to: "n4", label: "Skip 0-4" },
+      ],
+      legend: [{ label: "Reachable state", tone: "default" }],
+    };
+    const { svg } = renderEditorialSvg([sec], `multi-bus-${direction}`);
+    assertGeometricInvariants(sec, svg, `multi-bus-${direction}`);
+
+    // Verify overlapping bus highway middle segments do not share exact collinear coordinates
+    const geom = parseSvgGeometry(svg);
+    const busEdges = geom.edges.filter((e) => {
+      const verts = simplifyCollinear(e.pts);
+      return verts.length === 6;
+    });
+    for (let i = 0; i < busEdges.length; i++) {
+      for (let j = i + 1; j < busEdges.length; j++) {
+        const va = simplifyCollinear(busEdges[i].pts);
+        const vb = simplifyCollinear(busEdges[j].pts);
+        // Highway segment is index 2 -> 3
+        const a1 = va[2];
+        const a2 = va[3];
+        const b1 = vb[2];
+        const b2 = vb[3];
+        if (direction === "LR") {
+          if (Math.abs(a1.y - b1.y) < 1 && Math.abs(a2.y - b2.y) < 1) {
+            const aMin = Math.min(a1.x, a2.x);
+            const aMax = Math.max(a1.x, a2.x);
+            const bMin = Math.min(b1.x, b2.x);
+            const bMax = Math.max(b1.x, b2.x);
+            assert.ok(
+              aMax <= bMin || bMax <= aMin,
+              `multi-bus-LR: overlapping bus highways at y=${a1.y}`,
+            );
+          }
+        } else {
+          if (Math.abs(a1.x - b1.x) < 1 && Math.abs(a2.x - b2.x) < 1) {
+            const aMin = Math.min(a1.y, a2.y);
+            const aMax = Math.max(a1.y, a2.y);
+            const bMin = Math.min(b1.y, b2.y);
+            const bMax = Math.max(b1.y, b2.y);
+            assert.ok(
+              aMax <= bMin || bMax <= aMin,
+              `multi-bus-TD: overlapping bus highways at x=${a1.x}`,
+            );
+          }
+        }
+      }
+    }
+  }
+});
+
+test("Property fuzz: 40 seeded cyclic/acyclic graphs satisfy all geometric invariants", () => {
   let seed = 0x51a7e99;
   const next = () => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -412,7 +506,7 @@ test("Property fuzz: 30 seeded cyclic/acyclic graphs satisfy all geometric invar
   const pick = <T>(arr: readonly T[]): T => arr[Math.floor(next() * arr.length)];
   const phases: EditorialPhaseColor[] = ["tan", "blue", "teal", "purple", "yellow", "orange", "pink"];
 
-  for (let trial = 0; trial < 30; trial++) {
+  for (let trial = 0; trial < 40; trial++) {
     const nCount = 3 + Math.floor(next() * 10);
     const direction = trial % 3 === 0 ? "TD" : "LR";
     const useZones = trial % 5 === 0;

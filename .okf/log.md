@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-09
+* 20:22 **Update**: Iterated editorial-svg statechart renderer 3 passes across local-span bus routing, opposing-port alignment, parallel label spacing, inline rule badge chips/phase pills/baseline calibration, and CSS-variable light/dark theming
 * 17:56 **Update**: Upgrade statechart skill SVG layout (Sugiyama cycle-breaking, crossing minimization, concentric bus routing, collision-free pill labels), preserve phase palettes and full legend, emit standalone .svg outputs for TLA+ and Lean 4, and add geometric/property tests
 * 15:36 **Update**: cua-driver is now the brew-cask:cuadriver package; dot:up runs mise/scripts/cua-driver.sh, which upgrades the cask and replaces the ccp hub skill with the skill pack of the installed version (0.30.4 -> 0.73.7 on first run). See tools/dot-tasks.md.
 * 09:57 **Update**: Upgrade statechart TLA+ and Lean 4 editorial HTML backends (compact LR, label placement, rule badges, proof/statement ledgers)
