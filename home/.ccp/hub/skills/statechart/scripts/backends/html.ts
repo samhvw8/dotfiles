@@ -196,9 +196,26 @@ function buildRegionSection(
     }
   }
 
+  let hasEndNode = false;
+  if (nodes.length > 1) {
+    const outCount = new Map<string, number>();
+    for (const ed of edges) {
+      outCount.set(ed.from, (outCount.get(ed.from) ?? 0) + 1);
+    }
+    for (const node of nodes) {
+      if (!node.start && (outCount.get(node.id) ?? 0) === 0) {
+        node.end = true;
+        hasEndNode = true;
+      }
+    }
+  }
+
   const legend: EditorialLegendItem[] = [];
   if (hasStartNode) {
     legend.push({ label: "Initial state", tone: "default", kind: "start" });
+  }
+  if (hasEndNode) {
+    legend.push({ label: "Terminal state", tone: "default", kind: "end" });
   }
   for (const [groupName, pColor] of phaseLegend) {
     legend.push({ label: groupName, tone: "default", phaseColor: pColor });
