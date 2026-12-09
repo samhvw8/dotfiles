@@ -45,7 +45,7 @@ gcloud = "594.0.1"
 "npm:impeccable" = "latest"
 "github:colbymchenry/codegraph" = { version = "latest", minimum_release_age = "0s" }
 "pipx:fal" = "1.84.1"
-antigravity-cli = "latest"
+antigravity-cli = { version = "latest", minimum_release_age = "0s" }
 pandoc = "latest"
 pi = { version = "latest", minimum_release_age = "0s" }
 "npm:@companion-ai/feynman" = { version = "latest", trust_policy_excludes = ["pi-subagents@0.71.0"] }  # maintainer publishes manually since 0.37.2; 0.71.0 verified vs git tag 2026-09-25
@@ -94,6 +94,7 @@ fnox = "latest"
 age = "latest"
 "github:dwisiswant0/git-coworktree" = "0.1.1"  # git coworktree add: copy-on-write worktrees; pinned, verify a new release with gh attestation verify before bumping
 "github:mattzcarey/everystate" = "latest"
+codex = "latest"
 
 # Full install. Shared dotfiles and bootstrap entries are in conf.d/dotfiles.toml.
 [dotfiles]
