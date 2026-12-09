@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-09
+* 09:57 **Update**: Upgrade statechart TLA+ and Lean 4 editorial HTML backends (compact LR, label placement, rule badges, proof/statement ledgers)
 * 07:35 **Update**: Add direct editorial HTML backend (editorial-svg.ts, backends/html.ts, lean/backends/html.ts) emitting offline diagram-design-styled chart.html, lemmas.html, and proof.html from TLA+ and Lean 4 IR
 * 07:09 **Update**: Integrate diagram-design (/import-mermaid) as the default visual renderer in statechart for <=24-node charts with formal-mark recovery and Pele fallback.
 

@@ -148,6 +148,10 @@ export function compileLean(facts: Facts, options: LeanCompileOptions = {}): Com
       verdict,
       axioms: facts.axioms,
       hiddenByView: applied.hiddenCount,
+      facts,
+      graph: reduced,
+      budgetedLemmas,
+      trust,
     }),
   );
   if (proofMmd !== undefined && proofFlow !== undefined) {
@@ -161,6 +165,10 @@ export function compileLean(facts: Facts, options: LeanCompileOptions = {}): Com
         verdict,
         axioms: facts.axioms,
         hiddenByView: applied.hiddenCount,
+        facts,
+        graph: contracted,
+        budgetedProof,
+        trust,
       }),
     );
   }
