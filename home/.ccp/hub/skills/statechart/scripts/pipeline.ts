@@ -1,3 +1,4 @@
+import { renderTlaHtml } from "./backends/html.ts";
 import { mermaidLines } from "./backends/mermaid.ts";
 import { plainText } from "./backends/plain-text.ts";
 import { report } from "./backends/report.ts";
@@ -64,7 +65,10 @@ export function compile(result: CheckResult, view: CheckedView) {
       : { chart: undefined, stories: new Map<Bug, Story>() };
   const text = report(result, found, chart, stories);
   const files = new Map<string, Iterable<string | Uint8Array>>();
-  if (chart) files.set("chart.mmd", inParts(mermaidLines(chart)));
+  if (chart) {
+    files.set("chart.mmd", inParts(mermaidLines(chart)));
+    files.set("chart.html", [renderTlaHtml(result, found, chart, stories)]);
+  }
   files.set("report.md", [text]);
   files.set("tlc.out", plainText(result.messages));
   const drawn = new Set<string>();

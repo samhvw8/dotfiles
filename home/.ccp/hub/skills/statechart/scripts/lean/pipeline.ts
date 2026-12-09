@@ -1,3 +1,4 @@
+import { renderLeanHtml } from "./backends/html.ts";
 import { buildLemmaChart } from "./backends/lemma-chart.ts";
 import { renderFlow } from "./backends/mermaid.ts";
 import { buildProofChart } from "./backends/proof-chart.ts";
@@ -60,6 +61,7 @@ export function compileLean(facts: Facts, options: LeanCompileOptions = {}): Com
   let allBlocks: RootDrawn[] | undefined;
   let budgetedProof: BudgetedBlocks | undefined;
   let proofMmd: string | undefined;
+  let proofFlow: ReturnType<typeof buildProofChart> | undefined;
   let hasOpenGoals = false;
   let hasProofFindings = false;
 
@@ -93,7 +95,7 @@ export function compileLean(facts: Facts, options: LeanCompileOptions = {}): Com
     );
 
     const targetClean = !targetHasDoubt && !hasErrors && !hasOpenGoals && !hasProofFindings;
-    const proofFlow = buildProofChart({
+    proofFlow = buildProofChart({
       budgeted: budgetedProof,
       script: facts.script,
       facts,
@@ -137,7 +139,31 @@ export function compileLean(facts: Facts, options: LeanCompileOptions = {}): Com
   const files = new Map<string, string>();
   files.set("report.md", report);
   files.set("lemmas.mmd", lemmasMmd);
-  if (proofMmd !== undefined) files.set("proof.mmd", proofMmd);
+  files.set(
+    "lemmas.html",
+    renderLeanHtml(lemmaFlow, {
+      kind: "lemmas",
+      module: facts.module,
+      target: facts.target,
+      verdict,
+      axioms: facts.axioms,
+      hiddenByView: applied.hiddenCount,
+    }),
+  );
+  if (proofMmd !== undefined && proofFlow !== undefined) {
+    files.set("proof.mmd", proofMmd);
+    files.set(
+      "proof.html",
+      renderLeanHtml(proofFlow, {
+        kind: "proof",
+        module: facts.module,
+        target: facts.target,
+        verdict,
+        axioms: facts.axioms,
+        hiddenByView: applied.hiddenCount,
+      }),
+    );
+  }
   files.set("facts.json", JSON.stringify(facts, null, 2));
 
   return { report, files, exit };
