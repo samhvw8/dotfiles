@@ -23,7 +23,6 @@ jq = "latest"
 node = "26"
 python = "3.15"
 rust = { version = "latest", mr_boxington = true }
-shellcheck = "latest"
 uv = "latest"
 yt-dlp = { version = "latest", rename_exe = "yt-dlp" }
 yq = "latest"
@@ -48,10 +47,8 @@ gcloud = "594.0.1"
 antigravity-cli = { version = "latest", minimum_release_age = "0s" }
 pandoc = "latest"
 pi = { version = "latest", minimum_release_age = "0s" }
-"npm:@companion-ai/feynman" = { version = "latest", trust_policy_excludes = ["pi-subagents@0.71.0"] }  # maintainer publishes manually since 0.37.2; 0.71.0 verified vs git tag 2026-09-25
 "github:can1357/oh-my-pi" = { version = "latest", minimum_release_age = "0s" }
 "npm:@opencode/cli" = { version = "latest", allow_builds = ["@opencode/cli"] }  # postinstall copies the platform binary into bin/
-"npm:@rynfar/meridian" = "latest"
 "github:Tencent/BrowserSkill" = { version = "latest", version_prefix = "cli-v" }
 fzf = "latest"
 fd = "latest"
@@ -68,7 +65,6 @@ java = "temurin-21"
 "npm:rea-agents" = { version = "latest", minimum_release_age = "0s" }
 "github:gitleaks/gitleaks" = "latest"
 rclone = "latest"
-"aqua:rhysd/actionlint" = "latest"
 "pipx:vastai" = { version = "latest", uvx_args = "--python 3.14" }  # pillow has no cp315 wheel yet; drop when it does
 "pipx:samhvw8/mediasift" = { version = "latest", uvx_args = "--python 3.14" }   # onnxruntime has no cp315 wheel yet; agent media sensor (~/workspace/tools/mediasift); `mise install -f` moves to the newest commit
 "go:github.com/samhvw8/pastewise" = { version = "latest", minimum_release_age = "0s" }  # tables from any app -> Notes/Slack/chat/PNG (~/workspace/tools/pastewise); then `pastewise alfred install`
@@ -81,20 +77,20 @@ lima = "latest"
 podman = { version = "latest", os = ["macos"] }  # podman-remote; its VM runs on vfkit + gvproxy below (helper_binaries_dir in ~/.config/containers/containers.conf, per Mac)
 "github:containers/gvisor-tap-vsock" = { version = "latest", os = ["macos"] }  # gvproxy, podman machine networking
 "github:crc-org/vfkit" = { version = "latest", os = ["macos"] }  # applehv VM runner for podman machine
-"pipx:osxphotos" = { version = "latest", uvx_args = "--python 3.12" }
+"pipx:osxphotos" = { version = "latest", uvx_args = "--python 3.12" } # download icloud photos; cp312 wheel only, so pin to 3.12 until cp313 wheel is available
 "pipx:edge-tts" = "7.3.1"
 "npm:@larksuiteoapi/lark-mcp" = "latest"
 "github:larksuite/cli" = { version = "latest", minimum_release_age = "0s" }
 herdr = "latest"
-"github:bendlang/bend" = "2.0.40"
+"github:bendlang/bend" = { version = "latest", minimum_release_age = "0s" }
 "npm:firebase-tools" = "latest"
 tree-sitter = "latest"
 "github:samhvw8/okf" = { version = "latest", minimum_release_age = "0s" }
 fnox = "latest"
 age = "latest"
-"github:dwisiswant0/git-coworktree" = "0.1.1"  # git coworktree add: copy-on-write worktrees; pinned, verify a new release with gh attestation verify before bumping
+"github:dwisiswant0/git-coworktree" = { version = "latest" }
 "github:mattzcarey/everystate" = "latest"
-codex = "latest"
+codex= { version = "latest", minimum_release_age = "0s" }
 
 # Full install. Shared dotfiles and bootstrap entries are in conf.d/dotfiles.toml.
 [dotfiles]
