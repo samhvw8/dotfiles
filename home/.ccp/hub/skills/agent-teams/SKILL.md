@@ -60,9 +60,15 @@ Sending or modifying anything in Teams **always** requires explicit user approva
 
 Before running any write command:
 
-1. Show the account (`work` or `personal`), exact target chat or team/channel (and `--thread` ID if replying), and exact text, file path, or reaction.
-2. Wait for the user's explicit approval.
-3. Never auto-retry a failed send without reading chat or channel history first to confirm whether the prior attempt landed.
+- **If you are directly interacting with the user:**
+  1. Show the account (`work` or `personal`), exact target chat or team/channel (and `--thread` ID if replying), and exact text, file path, or reaction.
+  2. Wait for the user's explicit approval.
+- **If you are a lead, subagent, or worker not directly controlled by the user:**
+  1. Do **not** execute the write command directly or wait on a hidden approval prompt.
+  2. Return the proposed draft (account, target chat or team/channel, `--thread` ID if replying, exact text/file/reaction, and why) to your **reporter** so the reporter can ask the user for approval.
+  3. Only run the write after the reporter confirms the user approved that exact draft.
+
+Never auto-retry a failed send without reading chat or channel history first to confirm whether the prior attempt landed.
 
 ## Boundaries
 
