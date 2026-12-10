@@ -92,6 +92,8 @@ age = "latest"
 "github:mattzcarey/everystate" = "latest"
 codex= { version = "latest", minimum_release_age = "0s" }
 "npm:@antithesishq/bombadil" = "latest"
+"github:osodevops/ms-teams-cli" = "latest"
+"github:neoromantic/telegram-sync-cli" = { version = "latest", rename_exe = "tg" }
 
 # Full install. Shared dotfiles and bootstrap entries are in conf.d/dotfiles.toml.
 [dotfiles]
