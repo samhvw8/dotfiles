@@ -1,0 +1,41 @@
+{
+  "skill_name": "argument-audit",
+  "evals": [
+    {
+      "id": "vi-full-ai-juniors",
+      "prompt": "Hãy phân tích điểm yếu trong lập luận này, chỉ ra luận điểm nào đang mâu thuẫn, hiểu sai hoặc đơn giản hóa quá mức, và từ góc nhìn nhà triết học khoa học thì lập luận này còn thiếu gì và đang dựa trên giả định nào chưa có bằng chứng thuyết phục:\n\n\"Trong vòng 2 năm tới, AI coding agents sẽ thay thế ít nhất 80% lập trình viên junior. Bằng chứng rất rõ ràng: các nhóm sử dụng AI agent hiện nay đã merge số lượng pull request gấp đôi so với nhóm truyền thống, và chi phí tạo một dòng code gần như bằng 0. Do đó, các trường đại học nên cắt bỏ phần lớn môn thuật toán và cấu trúc dữ liệu cơ bản để tập trung dạy prompt engineering và điều phối AI agent. Tuy nhiên, kỹ sư senior vẫn sẽ hoàn toàn không thể thay thế, vì chất lượng hệ thống phần mềm luôn đòi hỏi tư duy nền tảng sâu về thuật toán, kiến trúc hệ thống và khả năng kiểm soát rủi ro phức tạp.\"",
+      "expected_output": "Charitable reconstruction followed by severity-ranked structural weaknesses, explicit contradiction/misreading/oversimplification analysis, and a philosophy-of-science audit with falsification conditions, underdetermination/rival explanations, unproven assumptions ledger, and repair priorities.",
+      "assertions": [
+        "Reconstructs the argument charitably before critiquing",
+        "Identifies the direct contradiction between cutting algorithms/data structures for juniors and claiming future seniors require deep algorithmic foundations",
+        "Flags PR count and cost-per-line-of-code as flawed proxies (Goodhart/construct gap) that omit verification, debugging, maintenance, and net value",
+        "Identifies oversimplifications such as linear 2-year extrapolation, ignoring Jevons/demand elasticity, and ignoring the junior-to-senior talent pipeline",
+        "Provides philosophy-of-science critique: falsification criteria for 'replace 80% in 2 years', rival explanations for 2x PRs (selection/novelty/trivial PRs), and an unproven assumptions ledger with concrete evidence needed"
+      ]
+    },
+    {
+      "id": "en-full-microservices-conway",
+      "prompt": "Audit this engineering memo for weaknesses in the reasoning, internal contradictions, misunderstandings or oversimplifications, and what a philosopher of science would say is missing plus which assumptions lack convincing evidence:\n\n\"Last quarter our 10-person startup split our monolith into 14 microservices and our feature delivery velocity dropped by 40%. This proves that any 10-person engineering team must stay on a monolith without exception. Conway's Law states that architecture strictly dictates team size, so small teams cannot sustain distributed boundaries. Meanwhile, Google and Netflix run hundreds of microservices with 1,000+ engineers and ship reliably every day, which shows that microservices only pay off once an organization exceeds 1,000 engineers.\"",
+      "expected_output": "Full 3-lens audit in English exposing causal confounders, misreading of Conway's Law, false dichotomy between 10 and 1000+, N=1 and survivorship bias, unoperationalized velocity/payoff metrics, underdetermination, and prioritized repairs.",
+      "assertions": [
+        "Reconstructs the memo charitably first",
+        "Exposes the causal leap from one 10-person team's 14-service split to 'any 10-person team without exception' (confounders: migration overhead, wrong boundaries, premature 14-way split)",
+        "Identifies the misreading of Conway's Law (communication structure vs strict org-size determinism, and reversed/overstated causal direction)",
+        "Exposes the false dichotomy / omitted middle regime between 10 and 1,000+ engineers (modular monolith, 2-3 services for compliance/scaling/isolation)",
+        "Applies philosophy-of-science lens: underdetermination of the 40% drop, survivorship bias on Google/Netflix, unoperationalized 'velocity' and 'pay off', and specific comparative evidence needed"
+      ]
+    },
+    {
+      "id": "vi-single-lens-philsci-dopamine",
+      "prompt": "Nếu là một nhà triết học khoa học, bạn sẽ cho rằng lập luận sau còn thiếu điều gì? Tôi đang dựa trên những giả định nào mà chưa đưa ra được bằng chứng thuyết phục?\n\n\"Giới trẻ ngày nay mất khả năng tập trung sâu hoàn toàn vì mạng xã hội làm cạn kiệt dopamine trong não. Khi não liên tục nhận các kích thích ngắn như TikTok hay Reels, ngưỡng dopamine bị đẩy lên quá cao nên mọi hoạt động chậm rãi như đọc sách trở nên bất khả thi. Chỉ cần làm một đợt 'dopamine detox' — cai điện thoại hoàn toàn trong 7 ngày — hệ thống dopamine sẽ tự reset về mức bình thường và khôi phục hoàn toàn khả năng tập trung.\"",
+      "expected_output": "Respects single-lens scope (brief charitable reconstruction + deep philosophy-of-science audit without padding Lens 1 and Lens 2 sections), critiques folk-neuroscience construct invalidity, exposes auxiliary hypotheses and rival explanations (underdetermination), sets falsification criteria, and provides a ranked Unproven Assumptions Ledger.",
+      "assertions": [
+        "Respects single-lens scope: focuses deeply on the philosophy-of-science audit without bloating into full Lens 1 and Lens 2 sections",
+        "Exposes unoperationalized folk-neuroscience constructs ('dopamine depletion', 'threshold pushed too high', '7-day reset') and measurement gap",
+        "Identifies hidden auxiliary hypotheses (7-day timescale, complete reversibility, mono-causal attribution to social media)",
+        "Lists plausible rival explanations / underdetermination for lost focus (sleep debt, notification interruption, chronic stress, conditioned habit loops, selection/reverse causality)",
+        "Defines falsification conditions and specifies concrete empirical tests/metrics needed to support the causal and intervention claims"
+      ]
+    }
+  ]
+}
