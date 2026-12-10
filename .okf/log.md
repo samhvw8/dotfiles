@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-10
+* 14:31 **Update**: Add agent-teams skill, proactive-read/approval-gate rule, and PreToolUse send-gate hook to hub and link to growtrics profile only. Runs: PreToolUse hook on Bash calls in growtrics sessions.
 * 14:07 **Update**: Replace github:osodevops/ms-teams-cli with npm:agent-messenger (agent-teams) in mise/config.toml to avoid Entra third-party app admin consent. Runs: nothing new.
 * 12:37 **Update**: Install osodevops/ms-teams-cli (teams) and neoromantic/telegram-sync-cli (tg) globally in mise/config.toml. Runs: nothing new.
 
