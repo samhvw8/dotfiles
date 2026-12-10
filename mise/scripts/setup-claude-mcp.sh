@@ -52,6 +52,16 @@ setup_claude_mcp() {
         log_success "Claude Notion MCP setup completed"
     fi
 
+    # Setup Voxtract MCP
+    if claude mcp get voxtract >/dev/null 2>&1; then
+        log_info "Claude Voxtract MCP already configured, skipping"
+    elif ! claude mcp add -s user --transport http voxtract https://voxtract.app/api/mcp; then
+        log_error "Failed to add Claude Voxtract MCP server"
+        return 1
+    else
+        log_success "Claude Voxtract MCP setup completed"
+    fi
+
     # Setup REA MCP (npm:rea-agents, run from its mise shim)
     local rea_bin="$HOME/.local/share/mise/shims/rea-agents"
     local java_home="$HOME/.local/share/mise/installs/java/temurin-21"

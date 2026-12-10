@@ -24,6 +24,9 @@
     "grep": {
       "url": "https://mcp.grep.app"
     },
+    "voxtract": {
+      "url": "https://voxtract.app/api/mcp"
+    },
     "rea": {
       "command": "/Users/samhv/.local/share/mise/shims/rea-agents",
       "args": [
