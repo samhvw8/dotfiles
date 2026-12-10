@@ -1,0 +1,6 @@
+name: agent-teams-send-gate
+type: PreToolUse
+matcher: "Bash"
+timeout: 5
+command: agent-teams-send-gate.sh
+interpreter: bash
