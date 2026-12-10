@@ -36,6 +36,42 @@
         "Lists plausible rival explanations / underdetermination for lost focus (sleep debt, notification interruption, chronic stress, conditioned habit loops, selection/reverse causality)",
         "Defines falsification conditions and specifies concrete empirical tests/metrics needed to support the causal and intervention claims"
       ]
+    },
+    {
+      "id": "en-business-b2b-pricing-gtm",
+      "prompt": "Audit this startup GTM strategy memo for weaknesses in the reasoning, internal contradictions/misreadings/oversimplifications, and what a philosopher of science would say is missing plus which assumptions lack convincing evidence:\n\n\"We have 500 waitlist signups for our B2B compliance SaaS and 12 enthusiastic design-partner calls praising our prototype. That proves strong product-market fit, so we will launch at $99/month self-serve and hit $1M ARR within 9 months with zero sales team. Slack and Notion scaled to billions via product-led growth without outbound sales, so compliance software can follow the exact same playbook. To close regulated fintech buyers quickly, every $99/month plan will also include custom SOC 2 security questionnaires and dedicated live data-migration onboarding.\"",
+      "expected_output": "Full 3-lens audit exposing the unit-economics clash ($99/mo self-serve vs custom SOC 2 questionnaires and live migration onboarding), stated vs revealed preference (waitlist/praise vs paid conversion), false analogy to Slack/Notion horizontal PLG, omitted churn/CAC/payback math, and a falsifiable cold-traffic paid-pilot test.",
+      "assertions": [
+        "Identifies the contradiction between $99/month self-serve with zero sales/support headcount and promising custom SOC 2 questionnaires plus dedicated live migration onboarding",
+        "Flags waitlist signups and verbal praise as stated preference rather than revealed willingness to pay (Goodhart/proxy gap)",
+        "Exposes the false analogy / survivorship bias comparing regulated B2B compliance SaaS to Slack and Notion horizontal PLG",
+        "Highlights missing unit economics and constraints (gross margin after support/onboarding, churn, payback, CAC saturation, procurement gates)",
+        "Specifies falsification/kill criteria and a decisive cold-traffic paid-pilot + support-hours test"
+      ]
+    },
+    {
+      "id": "vi-vlog-storyline-quit-job",
+      "prompt": "Hãy audit kịch bản/storyline vlog dưới đây theo 3 góc độ (điểm yếu cấu trúc, mâu thuẫn/hiểu sai/đơn giản hóa quá mức, và góc nhìn triết học khoa học về những phần còn thiếu và giả định chưa có bằng chứng):\n\n\"Tập vlog này có tiêu đề 'Tôi bỏ việc lương 80 triệu để sống tối giản'. Mở đầu 30 giây sẽ nói thẳng nỗi sợ hụt thu nhập và kiệt sức của dân văn phòng để kéo người xem ở lại. Phần giữa (8 phút) là chuỗi cảnh quay theo trình tự trong ngày: sáng pha cà phê specialty tại căn hộ sáng sủa, quay góc làm việc tối giản, rồi chuyển sang chuyến đi Đà Lạt một mình, ngồi ngắm hoàng hôn và suy ngẫm nhẹ nhàng. Đoạn kết 30 giây nhìn thẳng ống kính kết luận: 'Tiền không mua được tự do, bạn chỉ cần dám buông bỏ là sẽ tìm lại được chính mình.' Với cấu trúc chân thực và chữa lành này, video chắc chắn giữ retention trên 60% và truyền cảm hứng cho dân văn phòng trẻ dám nghỉ việc.\"",
+      "expected_output": "Full 3-lens director audit identifying the hook-to-middle promise breach, 'and then' diary montage replacing 'but/therefore' causal conflict, contradiction between anti-money minimalism message and privileged visual cues, curse of knowledge / unearned epiphany, rival viewer interpretations, and concrete cold-viewer pause/deletion tests.",
+      "assertions": [
+        "Exposes the promise-to-payoff contract breach between the opening hook (financial fear/burnout) and the middle (calm aesthetic travel/lifestyle montage)",
+        "Identifies chronological 'and then' diary pacing lacking 'but/therefore' causal resistance, stakes, or turning point",
+        "Flags the contradiction between concluding 'money cannot buy freedom, just let go' and visual cues signaling high financial cushion (80M salary buffer, specialty coffee, solo Da Lat trip)",
+        "Spots curse-of-knowledge / unearned epiphany and oversimplifying a complex career/financial decision into 'just dare to let go'",
+        "Provides rival viewer interpretations (preachy, privileged, clickbait) and concrete pre-edit tests (cold-viewer 30s pause test, beat deletion test)"
+      ]
+    },
+    {
+      "id": "vi-social-interaction-cofounder-ghosting",
+      "prompt": "Hãy phân tích điểm yếu trong suy luận, mâu thuẫn hoặc hiểu sai/đơn giản hóa quá mức, và những giả định thiếu bằng chứng (theo góc nhìn triết học khoa học) trong tình huống tương tác xã hội sau:\n\n\"Người bạn đồng sáng lập tiềm năng của mình chắc chắn không còn tôn trọng mình và đang cố tình né tránh. Bằng chứng là trong 3 ngày qua, họ chỉ trả lời tin nhắn của mình bằng 2 câu ngắn gọn, tối qua lại hủy lịch ăn tối với lý do kẹt deadline với khách hàng, nhưng tối nay mình thấy họ đăng story đi cà phê cùng vài đồng nghiệp khác. Vì họ đã thay đổi thái độ rõ ràng như vậy, cách tốt nhất là mình im lặng hoàn toàn và giữ thái độ lạnh nhạt lại để xem họ có thực sự coi trọng mình hay không.\"",
+      "expected_output": "Full 3-lens social-interaction audit separating observable facts from Ladder-of-Inference mind-reading, flagging the double standard and backfire risk of silent cold-shoulder testing, listing non-malicious rival hypotheses underdetermining the exact same events, and proposing a low-stakes clarifying probe.",
+      "assertions": [
+        "Separates raw observables (2 short replies in 3 days, cancelled dinner citing client deadline, cafe story with teammates) from inferred intent ('no longer respects me', 'deliberately avoiding')",
+        "Identifies Fundamental Attribution Error / mind-reading and the double standard of demanding transparent respect while running a covert cold-shoulder loyalty test",
+        "Exposes the second-order backfire of going silent/cold (signals disinterest or hostility and creates a self-fulfilling withdrawal)",
+        "Lists 3+ plausible non-malicious rival hypotheses underdetermining the same observations (genuine client sprint + quick coffee with those teammates, communication-style mismatch, personal stress)",
+        "Proposes a concrete, low-stakes, falsifiable social probe (observation + open check-in question) instead of silent testing"
+      ]
     }
   ]
 }
