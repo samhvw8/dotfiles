@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-10
+* 16:18 **Update**: Restrict agent-teams rule and skill explicitly to Growtrics-related work only. Runs: nothing new.
 * 15:12 **Update**: Added global eleganchart hub skill and linked it into default profile.
 * 14:55 **Update**: Require unattended/delegated agents in growtrics to route agent-teams write approval drafts back to their reporter so the reporter asks the user. Runs: nothing new.
 * 14:31 **Update**: Add agent-teams skill, proactive-read/approval-gate rule, and PreToolUse send-gate hook to hub and link to growtrics profile only. Runs: PreToolUse hook on Bash calls in growtrics sessions.
