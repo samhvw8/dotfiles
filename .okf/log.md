@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-10
+* 12:37 **Update**: Install osodevops/ms-teams-cli (teams) and neoromantic/telegram-sync-cli (tg) globally in mise/config.toml. Runs: nothing new.
+
 ## 2026-12-09
 * 21:38 **Update**: Upgraded statechart renderer with direct top/bottom 2-bend bus ports, zero pill-edge collision invariant, taller self-loops, terminal state markers, dashed back-edges, and interactive HTML toolbar
 * 20:22 **Update**: Iterated editorial-svg statechart renderer 3 passes across local-span bus routing, opposing-port alignment, parallel label spacing, inline rule badge chips/phase pills/baseline calibration, and CSS-variable light/dark theming
