@@ -89,7 +89,7 @@ tree-sitter = "latest"
 fnox = "latest"
 age = "latest"
 "github:dwisiswant0/git-coworktree" = { version = "latest" }
-"github:mattzcarey/everystate" = "latest"
+"github:mattzcarey/everystate" = { version = "latest", minimum_release_age = "0s" }
 codex= { version = "latest", minimum_release_age = "0s" }
 "npm:@antithesishq/bombadil" = "latest"
 "npm:agent-messenger" = { version = "latest", minimum_release_age = "0s" }
