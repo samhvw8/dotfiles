@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-10
+* 18:59 **Addition**: Added remote Streamable HTTP MCP server `voxtract` (`https://voxtract.app/api/mcp`) to `home/.gemini/config/mcp_config.json` and `mise/scripts/setup-claude-mcp.sh` (plus registered locally across Claude profiles/accounts and `~/.omp/agent/mcp.json`). Runs: nothing new.
 * 18:54 **Update**: Updated statechart skill wrapper and docs to delegate to eleganchart (supporting layout modes, edge styles, presets, and profiles) and refreshed eleganchart skill.
 * 16:18 **Update**: Restrict agent-teams rule and skill explicitly to Growtrics-related work only. Runs: nothing new.
 * 15:12 **Update**: Added global eleganchart hub skill and linked it into default profile.
