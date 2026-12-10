@@ -10,14 +10,14 @@ Draw how a TLA+ system moves between states or how a Lean 4 proof works, in the 
 
 ## Run
 
-`scripts/statechart` runs `scripts/statechart.ts` with Node 22.18 to 22.x, Node 23.6 or later, Bun 1.1.5 or later, or Deno 2.0 or later. On native Windows, run `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` with Node 22.18 to 22.x, or Node 23.6 or later. The first positional argument picks TLA+ or Lean 4 mode. `--out DIR` must be new or empty in both modes.
+`scripts/statechart` delegates directly to **`eleganchart`** (`eleganchart tla` / `eleganchart lean`) when `eleganchart` is installed on `PATH` (or at `~/workspace/tools/eleganchart/bin/eleganchart`), adding `--preset`, `--layout`, `--edge-style`, `--density`, `--theme`, and `--profile` support on top of the editorial SVG/HTML renderer. Set `STATECHART_FORCE_BUNDLED=1` or run when `eleganchart` is absent to fall back to bundled `scripts/statechart.ts` with Node 22.18–22.x / 23.6+, Bun 1.1.5+, or Deno 2.0+. The first positional argument picks TLA+ or Lean 4 mode. `--out DIR` must be new or empty in both modes.
 
 ### TLA+ models
 
 Work in a scratch folder outside the repo, write a TLA+ spec and its config, and run:
 
 ```sh
-<skill dir>/scripts/statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]
+<skill dir>/scripts/statechart SPEC.tla [--config FILE] [--view FILE] [--preset NAME] [--layout flow|bands|columns] [--edge-style rounded|sharp|curved] [--density compact|balanced|spacious] [--theme auto|light|dark] [--profile NAME] [--out DIR]
 ```
 
 TLA+ mode uses **`everystate`** (Rust TLC-compatible model checker, no Java required). Check if it is installed (`command -v everystate`); if not, install it globally with `mise use -g github:mattzcarey/everystate` (the first run also auto-installs it via `mise` when missing). To cross-check against reference Java TLC, set `TLA2TOOLS=/path/to/tla2tools.jar` (and optionally `JAVA=/path/to/java`). `--tactics` applies only to `.lean` files and exits 2 on `.tla` inputs.
@@ -27,8 +27,10 @@ TLA+ mode uses **`everystate`** (Rust TLC-compatible model checker, no Java requ
 Run against a `.lean` file pinned to Lean `v4.34.1`, or a standalone `.lean` file with no `lean-toolchain`:
 
 ```sh
-<skill dir>/scripts/statechart FILE.lean THEOREM [--view FILE] [--tactics] [--out DIR]
+<skill dir>/scripts/statechart FILE.lean THEOREM [--view FILE] [--tactics] [--preset NAME] [--layout flow|bands|columns] [--edge-style rounded|sharp|curved] [--density compact|balanced|spacious] [--theme auto|light|dark] [--profile NAME] [--out DIR]
 ```
+
+- Presentation flags work on both modes: `--preset` (`formal`, `spec-bands`, `spec-columns`, `circuit`, `print`, `c4`, `c4-dark`), `--layout` (`flow`, `bands`, `columns`), `--edge-style` (`rounded`, `sharp`, `curved`), `--density` (`compact`, `balanced`, `spacious`), `--theme` (`auto`, `light`, `dark`), and `--profile` (`default`, `editorial-warm`, `blueprint`, `c4-classic`, `paper-mono`, `nord-frost`, `forest-sage`, `midnight-neon`, or custom `.json`).
 
 - `THEOREM` takes a full declaration name or a unique dotted suffix in `FILE.lean`. Unsafe declarations and non-theorem definitions exit 2.
 - Point `--out` at a scratch folder outside the repo so charts stay out of your checkout. Without `--out`, output goes to `<short-theorem>-proof` beside `FILE.lean`.
@@ -128,8 +130,8 @@ For TLA+, the chart budget is 500 states counted by TLC on the config as written
 
 When rendering visually (on request, or when an HTML/SVG diagram helps):
 
-- **Charts up to 24 states or nodes (default):** the command directly compiles `chart.svg` + `chart.html` (or `lemmas.svg` + `lemmas.html` / `proof.svg` + `proof.html`) from the verified IR with full phase colors, formal marks, and collision-free pill labels. If an additional `/import-mermaid` editorial pass is explicitly requested, follow `references/render.md` and pair `.mmd` with `report.md` and raw `class` lines so formal marks are preserved.
-- **Large charts (more than 24 states or nodes):** render with Pele per `references/render.md`, or split into an overview plus bug-path diagrams.
+- **Default (`eleganchart`, up to 24 states or nodes):** `scripts/statechart` directly compiles `chart.svg` + `chart.html` (or `lemmas.svg` + `lemmas.html` / `proof.svg` + `proof.html`) from the verified IR with opaque stage/zone headers, aligned `0`-bend ports, phase colors, formal marks, and collision-free pill labels. Pick `--preset spec-bands` or `--preset circuit` when graphs get wide (`bands + sharp`), `--preset spec-columns` for widescreen stage comparison, `--layout flow --edge-style curved` for small narrative statecharts, or `--preset formal` (`balanced` editorial layout). Run `eleganchart compare <chart.mmd> --target report --out picker.html` when you want an interactive multi-variant selector.
+- **Fallback renderers:** Use `/import-mermaid` (pairing `.mmd` + `report.md` + raw `class` lines so formal marks stay intact) or Pele per `references/render.md` only when charts exceed 24 nodes/states or custom post-processing is requested.
 
 ## Hand off
 

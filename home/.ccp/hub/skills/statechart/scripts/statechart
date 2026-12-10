@@ -1,4 +1,20 @@
 #!/bin/sh
+if [ "${STATECHART_FORCE_BUNDLED:-0}" != "1" ]; then
+  eleganchart_bin=$(command -v eleganchart 2>/dev/null || true)
+  if [ -z "$eleganchart_bin" ] && [ -x "$HOME/workspace/tools/eleganchart/bin/eleganchart" ]; then
+    eleganchart_bin="$HOME/workspace/tools/eleganchart/bin/eleganchart"
+  fi
+  if [ -n "$eleganchart_bin" ]; then
+    mode=tla
+    for arg in "$@"; do
+      case "$arg" in
+        *.lean) mode=lean; break ;;
+      esac
+    done
+    exec "$eleganchart_bin" "$mode" "$@"
+  fi
+fi
+
 self=$0
 while [ -L "$self" ]; do
   link=$(readlink "$self")

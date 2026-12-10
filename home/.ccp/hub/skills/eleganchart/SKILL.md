@@ -35,7 +35,7 @@ Use `eleganchart` (installed on `PATH` from `/Users/samhv/workspace/tools/elegan
 |------|----------|-----------|------------|
 | `auto` | Analyzes width, ranks, and nested zones (`--target`) | Default when unsure | You already know exact viewport |
 | `flow` | 2D Sugiyama LR/TD with nested `L1`/`L2`/`L3` C4 envelopes | Compact graphs (`<=1450px`), nested C4 containers, wide posters | Wide 10+ rank DAGs embedded in narrow docs/READMEs |
-| `bands` | Stacked horizontal stage bands (`uniformW`) + horizontal corridors | Wide pipelines needing `<=1400px` single-screen width (`-55%` width) | Very tall portrait budget isn't available or nested L3 C4 wrappers are required |
+| `bands` | Stacked horizontal 2D stage bands (`LR`/`TD` grids, `uniformW`) + horizontal corridors | Wide pipelines needing `<=1400px` single-screen width (`-68.7%` C4 width to `928px`), aligned `0`-bend ports | Very tall portrait budget isn't available or nested L3 C4 wrappers are required |
 | `columns` | Uniform-height vertical stage columns + sharp vertical corridors | Widescreen 16:9 decks and phase-by-phase side-by-side comparison | Narrow mobile/doc columns |
 
 ### Edge Elbow Styles (`--edge-style`)
@@ -66,5 +66,11 @@ eleganchart lean File.lean TheoremName --tactics --out proof-dir
 
 - **Flow / C4 / Editorial presets**: `c4`, `c4-dark`, `compact`, `report`, `slides`, `print`, `formal`, `executive`, `neon`
 - **Stage / Schematic presets**: `spec-bands` (`bands + sharp`), `spec-columns` (`columns + sharp`), `circuit` (`blueprint` dark + `bands + sharp`)
+
+### Library & Binary Reuse
+
+- **Browser-pure ESM entrypoint (`eleganchart/core` -> `src/core.ts`)**: Exposes all Mermaid/JSON parsers, renderers, `recommend`, `renderCompareHtml`, and `parseThemeProfileJson` with zero `node:*` imports for docs sites, editors, and web apps.
+- **Node entrypoint (`src/index.ts`)**: Adds filesystem `.json` profile loading (`src/node/profile-loader.ts`) and formal pipelines.
+- **Standalone CLI binary**: Run `bun run build:bin` in `/Users/samhv/workspace/tools/eleganchart` to compile `src/cli.ts` to `dist/eleganchart`.
 
 Always verify rendered SVGs/HTML visually via headless Chrome PNG screenshots (`--headless=new --screenshot`) when building reports or tuning visual output.
