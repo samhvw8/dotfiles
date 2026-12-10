@@ -31,7 +31,7 @@ printf '%s' "$input" | jq -c --arg sq "'" '
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
         permissionDecision: "ask",
-        permissionDecisionReason: "Microsoft Teams write command detected. Sending, replying, editing, deleting, reacting, or uploading in Teams always requires explicit user approval. Verify account, target chat/channel, and exact content before approving."
+        permissionDecisionReason: "Microsoft Teams write command requires explicit human approval. Verify account, target chat/channel, and exact content before approving. If you are an unattended lead or delegated worker not directly controlled by the user, do not wait on this prompt — send the draft (account, target, thread ID, exact content) back to your reporter so the reporter asks the user for approval."
       }
     }
 ' 2>/dev/null
