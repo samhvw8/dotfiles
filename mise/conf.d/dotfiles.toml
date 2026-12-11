@@ -145,19 +145,7 @@ run = [
 [tasks."dot:up"]
 description = "Upgrade mise itself, every mise tool within its pin, ccp sources, GitHub-installed hub items and cua-driver, then check the result"
 tools = { python = "3.11" }
-run = [
-  "mise self-update --yes",
-  "mise up",
-  # Sources first, so hub items read the newest source checkouts. Both are needed:
-  # sources and GitHub-installed hub items update separately.
-  "if command -v ccp >/dev/null; then ccp source update && ccp hub update --all; else echo 'ccp not installed; skipped ccp updates'; fi",
-  # okf owns its opencode, omp and pi adapters: written from the binary, so they match its version.
-  "if command -v okf >/dev/null; then okf install --harness opencode,omp,pi --yes --force; else echo 'okf not installed; skipped the okf adapters'; fi",
-  # cua-driver is a cask, which mise up does not touch, and its hub skill is a copy that must match
-  # the binary. Only where the app is installed; a failure is reported and dot:check still runs.
-  "if [ -d /Applications/CuaDriver.app ]; then bash $HOME/.dotfiles/mise/scripts/cua-driver.sh || echo 'ERROR: cua-driver update failed; run: mise run cua:update' >&2; fi",
-  "python3 $HOME/.dotfiles/mise/scripts/dot-check.py",
-]
+run = "bash $HOME/.dotfiles/mise/scripts/dot-up.sh"
 
 [tasks."dot:local"]
 description = "Scaffold ~/.config/mise/config.local.toml from the template, add missing keys, list what to fill in"
