@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-11
+* 23:14 **Update**: Addition: hub skill concept-atlas (with references/source-ladder.md and references/atlas-views.md) for cross-disciplinary concept learning, taxonomy/ontology mapping, Wikipedia-last verified source ladders, idea-forge/idea-mine handoff, and multi-level HTML+SVG/Canvas atlases; linked to default and growtrics and synced across Claude Code, agy, omp, opencode, codex, and pi. Runs: ~0.9 KB skill frontmatter per session.
 * 22:38 **Update**: Addition: installed cursor/plugins skill in-your-own-words, linked to default and growtrics profiles, and synced across Claude Code, agy, omp, opencode, codex, and pi. Runs: nothing new.
 * 22:36 **Update**: Replacement: removed custom hub skills enforce-in-code (with scripts/inventory.py) and ablation-eval (with scripts/ablate.py); installed cursor/plugins skills no-prose and principle-encode-lessons-in-structure, linked to default and growtrics profiles, and synced across Claude Code, agy, omp, opencode, codex, and pi. Runs: nothing new.
 * 15:11 **Update**: Extract dot:up into mise/scripts/dot-up.sh so a failed step reports an error at the end without skipping later independent steps.
