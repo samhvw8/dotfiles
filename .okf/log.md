@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-12
+* 00:26 **Update**: Refinement: updated concept-atlas/references/atlas-views.md with box-width and edge-corridor geometry rules from visual E2E testing.
+
 ## 2026-12-11
 * 23:14 **Update**: Addition: hub skill concept-atlas (with references/source-ladder.md and references/atlas-views.md) for cross-disciplinary concept learning, taxonomy/ontology mapping, Wikipedia-last verified source ladders, idea-forge/idea-mine handoff, and multi-level HTML+SVG/Canvas atlases; linked to default and growtrics and synced across Claude Code, agy, omp, opencode, codex, and pi. Runs: ~0.9 KB skill frontmatter per session.
 * 22:38 **Update**: Addition: installed cursor/plugins skill in-your-own-words, linked to default and growtrics profiles, and synced across Claude Code, agy, omp, opencode, codex, and pi. Runs: nothing new.
