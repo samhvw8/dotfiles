@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-11
+* 15:06 **Update**: Add postinstall hook on npm:impeccable (mise/scripts/impeccable-postinstall.sh) to run ccp source update pbakaus/impeccable automatically on CLI install/upgrade.
 * 09:13 **Update**: Switched the prismantis mod back to upstream (NahumLitvin/prismantis, plugin prismantis@prismantis, 0.54.0) across default, vlog, and growtrics profiles and accounts default, gt1, gt2, gt3 after all fork patches (#662, #676, #675, #661, #643, #590) merged into v0.54.0. Removed prismantis@samhvw8-prismantis and its marketplace; preserved options (codeStyle: plain, highlightOutput: true, proseStyle: shaped, replyStyle: auto, theme: dracula). Runs: nothing new.
 
 ## 2026-12-10

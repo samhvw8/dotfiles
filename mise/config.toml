@@ -41,7 +41,7 @@ wrangler = "latest"
 "npm:cf" = { version = "latest", minimum_release_age = "0s" }
 claude = { version = "latest", minimum_release_age = "0s" }
 gcloud = "594.0.1"
-"npm:impeccable" = { version = "latest", minimum_release_age = "0s" }
+"npm:impeccable" = { version = "latest", minimum_release_age = "0s", depends = ["github:samhvw8/claude-code-profile"], postinstall = "bash $HOME/.dotfiles/mise/scripts/impeccable-postinstall.sh" }
 "github:colbymchenry/codegraph" = { version = "latest", minimum_release_age = "0s" }
 "pipx:fal" = "1.84.1"
 antigravity-cli = { version = "latest", minimum_release_age = "0s" }
