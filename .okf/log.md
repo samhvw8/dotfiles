@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-11
+* 09:13 **Update**: Switched the prismantis mod back to upstream (NahumLitvin/prismantis, plugin prismantis@prismantis, 0.54.0) across default, vlog, and growtrics profiles and accounts default, gt1, gt2, gt3 after all fork patches (#662, #676, #675, #661, #643, #590) merged into v0.54.0. Removed prismantis@samhvw8-prismantis and its marketplace; preserved options (codeStyle: plain, highlightOutput: true, proseStyle: shaped, replyStyle: auto, theme: dracula). Runs: nothing new.
+
 ## 2026-12-10
 * 18:59 **Addition**: Added remote Streamable HTTP MCP server `voxtract` (`https://voxtract.app/api/mcp`) to `home/.gemini/config/mcp_config.json` and `mise/scripts/setup-claude-mcp.sh` (plus registered locally across Claude profiles/accounts and `~/.omp/agent/mcp.json`). Runs: nothing new.
 * 18:54 **Update**: Updated statechart skill wrapper and docs to delegate to eleganchart (supporting layout modes, edge styles, presets, and profiles) and refreshed eleganchart skill.
