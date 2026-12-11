@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-11
+* 22:36 **Update**: Replacement: removed custom hub skills enforce-in-code (with scripts/inventory.py) and ablation-eval (with scripts/ablate.py); installed cursor/plugins skills no-prose and principle-encode-lessons-in-structure, linked to default and growtrics profiles, and synced across Claude Code, agy, omp, opencode, codex, and pi. Runs: nothing new.
 * 15:11 **Update**: Extract dot:up into mise/scripts/dot-up.sh so a failed step reports an error at the end without skipping later independent steps.
 * 15:06 **Update**: Add postinstall hook on npm:impeccable (mise/scripts/impeccable-postinstall.sh) to run ccp source update pbakaus/impeccable automatically on CLI install/upgrade.
 * 09:13 **Update**: Switched the prismantis mod back to upstream (NahumLitvin/prismantis, plugin prismantis@prismantis, 0.54.0) across default, vlog, and growtrics profiles and accounts default, gt1, gt2, gt3 after all fork patches (#662, #676, #675, #661, #643, #590) merged into v0.54.0. Removed prismantis@samhvw8-prismantis and its marketplace; preserved options (codeStyle: plain, highlightOutput: true, proseStyle: shaped, replyStyle: auto, theme: dracula). Runs: nothing new.
