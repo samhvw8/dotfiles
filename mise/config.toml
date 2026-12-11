@@ -41,7 +41,7 @@ wrangler = "latest"
 "npm:cf" = { version = "latest", minimum_release_age = "0s" }
 claude = { version = "latest", minimum_release_age = "0s" }
 gcloud = "594.0.1"
-"npm:impeccable" = "latest"
+"npm:impeccable" = { version = "latest", minimum_release_age = "0s" }
 "github:colbymchenry/codegraph" = { version = "latest", minimum_release_age = "0s" }
 "pipx:fal" = "1.84.1"
 antigravity-cli = { version = "latest", minimum_release_age = "0s" }
@@ -56,7 +56,7 @@ bat = "latest"
 atuin = "latest"
 "pipx:nvitop" = { version = "latest", os = ["linux"] }
 "pipx:huggingface_hub" = "latest"
-gh = "latest"
+gh = { version = "latest", minimum_release_age = "0s" }
 "github:sharkdp/hyperfine" = "latest"
 "pipx:cua" = { version = "latest", uvx_args = "--python 3.13" }
 mr-boxington = "latest"
