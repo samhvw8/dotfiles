@@ -42,6 +42,7 @@ Keep `skills/impeccable/scripts/impeccable" hook` in that command: the engine ma
 the hook as wired. Without the match, `impeccable context` can write a second hook entry.
 
 Do not run `npx impeccable install` or `impeccable hooks on` for this: they write hook entries outside ccp.
+`"npm:impeccable"` in `mise/config.toml` runs `mise/scripts/impeccable-postinstall.sh` as its `postinstall` hook so `ccp source update pbakaus/impeccable` stays in sync on bare `mise up` or `mise install`.
 After `ccp source update` changes the pinned engine, run the launcher once with `engine-probe` and with
 `npm:impeccable` off `PATH` to fill the pinned cache. Otherwise the launcher uses the older or newer engine on `PATH`.
 
