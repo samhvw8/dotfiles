@@ -31,6 +31,9 @@ sources:
   - id: check
     resource: https://github.com/samhvw8/dotfiles/blob/main/mise/scripts/dot-check.py
     title: dot-check.py
+  - id: up
+    resource: https://github.com/samhvw8/dotfiles/blob/main/mise/scripts/dot-up.sh
+    title: dot-up.sh
 ---
 
 # Tasks
@@ -47,7 +50,7 @@ Defined in `mise/conf.d/dotfiles.toml`, so they run from any directory.[^conf]
 | `mise run dot:status` | Lists dotfiles whose `mise dot status` state is not `applied`, then `git status --short`; prints nothing when both are clean[^status] |
 | `mise run dot:diff [git args]` | `mise dot diff`, then `git diff HEAD` in the repository; extra arguments go to git[^conf] |
 | `mise run dot:update` | `dot:pull`, pulls `~/.dotfiles-private` when present, `mise dot apply --yes`, `dot:local`, `mise install`, `ccp bootstrap`, then `dot:check`: files added on another machine get linked, tools added to the config get installed (never upgraded; that stays a deliberate `mise up`; one exception: an `okf` without the `install` subcommand is upgraded, because the task runs `okf install`), and skills installed from ccp sources are fetched (a pull only brings `ccp.toml`, not the skills)[^conf] |
-| `mise run dot:up` | The deliberate upgrade that `dot:update` never does: `mise self-update --yes`, `mise up` (newest version within each pin; pins are not bumped), `ccp source update`, `ccp hub update --all`, the cua-driver script (below) where `/Applications/CuaDriver.app` exists, then `dot:check`. Both ccp steps are needed: sources and GitHub-installed hub items update separately, and sources go first. A failed cua-driver step prints an error and `dot:check` still runs. Run `mise cache clear` by hand only when an upgrade fails[^conf] |
+| `mise run dot:up` | The deliberate upgrade that `dot:update` never does, implemented in `mise/scripts/dot-up.sh`: `mise self-update --yes`, `mise up` (newest version within each pin; pins are not bumped), `ccp source update`, `ccp hub update --all`, `okf install --harness opencode,omp,pi --yes --force`, the cua-driver script (below) where `/Applications/CuaDriver.app` exists, then `dot:check`. Both ccp steps are needed: sources and GitHub-installed hub items update separately, and sources go first. If any step fails, the script still runs the remaining independent steps and exits non-zero at the end with the failed steps listed. Run `mise cache clear` by hand only when an upgrade fails[^up] |
 | `mise run dot:rm <path>…` | Stops managing each path: links in `~` that point into `home/<path>` become real copies, `home/<path>` is deleted and the deletion staged, and a `[dotfiles]` entry named `~/<path>` is removed[^rm] |
 | `mise run dot:destroy <path>…` | Like `dot:rm`, but deletes the links from `~` instead of copying them. It asks first, and needs `--yes` without a terminal. Files in `~` that are not links into the repository are kept[^rm] |
 | `mise run dot:check` | **Fails** on committed `home/` files that no `[dotfiles]` entry links; **warns** about ccp hub items that are neither source-installed nor in the repository[^check] |
@@ -125,3 +128,4 @@ Related: [everyday changes](/workflows/everyday-changes.md),
 [^status]: dot-status.py
 [^add]: dot-add.sh
 [^check]: dot-check.py
+[^up]: dot-up.sh
