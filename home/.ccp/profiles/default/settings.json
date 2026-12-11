@@ -30,8 +30,7 @@
     "code-modernization@claude-plugins-official": true,
     "gopls-lsp@claude-plugins-official": true,
     "image-view@claude-image-view": true,
-    "prismantis@prismantis": false,
-    "prismantis@samhvw8-prismantis": true,
+    "prismantis@prismantis": true,
     "prompt-rail@oikon48": true,
     "rust-analyzer-lsp@claude-plugins-official": true
   },
@@ -59,13 +58,6 @@
       "source": {
         "repo": "NahumLitvin/prismantis",
         "source": "github"
-      }
-    },
-    "samhvw8-prismantis": {
-      "source": {
-        "ref": "local",
-        "source": "git",
-        "url": "https://github.com/samhvw8/prismantis.git"
       }
     }
   },
@@ -239,13 +231,10 @@
   "pluginConfigs": {
     "prismantis@prismantis": {
       "options": {
+        "codeStyle": "plain",
         "highlightOutput": true,
-        "theme": "dracula"
-      }
-    },
-    "prismantis@samhvw8-prismantis": {
-      "options": {
-        "highlightOutput": true,
+        "proseStyle": "shaped",
+        "replyStyle": "auto",
         "theme": "dracula"
       }
     },
