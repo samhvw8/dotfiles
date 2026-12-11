@@ -39,6 +39,7 @@ Clicking any node in Macro Graph, Cluster Subgraph, Taxonomy Tree, or Matrix ope
 - **Deterministic zoned/layered placement (no chaotic force hairballs):** assign explicit `(x, y)` coordinates or deterministic column/zone lanes (e.g., Core Problem Center, Upstream Causes, Competing Solutions, Distant Field Twins, Boundary Peers) with generous spacing (`>= 180px` horizontal, `>= 105px` vertical between box centers) so boxes never overlap.
 - **Curved edges with label pills:** route directed edges with smooth quadratic/cubic Bezier arcs (`<path>` + `<marker>` arrowheads, bidirectional arrows where mutual like `Decorator <-> Strategy`), and render every edge label inside an opaque/soft-tinted pill `<rect>` matching the canvas background so crossing lines never cut through text.
 - **Keep labels tight:** node titles 1–3 words (+ tiny field subtitle pill); edge labels 2–4 words (`saving state of iteration`, `trades off against`, `avoids hysteresis`). Put full prose in the Drawer, never inside graph boxes.
+- **Box sizing & edge corridors:** size node boxes wide enough for full titles (`>= 196px`), widen zone boxes past uppercase headers, and route edges through open corridors so no edge passes behind an unrelated node box.
 - **Download SVG:** serialize the active `<svg>` (`XMLSerializer`), inject explicit font-family and inline CSS rules into `<defs><style>...</style></defs>`, and trigger `<a download="<slug>-<view>.svg">`.
 
 ## 5. Visual Verification Gate
