@@ -5,25 +5,25 @@ version = 1
 
 [sources]
 [sources.'alchaincyf/huashu-design']
-commit = 'a57cad3f11bbe0e6e32fc2900675c3cab9b1634a'
+commit = '43dc901889c24750a5661fd8defdd98695c57155'
 
 [sources.'anthropics/skills']
 commit = 'c82f95bc9d46711013adb11f692bcd915f559ce0'
 
 [sources.'cathrynlavery/diagram-design']
-commit = 'b24d8b1db9202cd0603350b0da429053bf9e7310'
+commit = '65ed6104138fe07f21a5dd044241b81fa58d91a3'
 
 [sources.'cursor/plugins']
-commit = '86f7cdeff476dad1196e2edc7137488e68b97788'
+commit = 'c6a1d764ee9eb0308ee099e17c04e566c76128b9'
 
 [sources.'elayadesign/ai-design-skills']
 commit = '456d9e0d3e2d84c748bb143c6ca3d90c45e16213'
 
 [sources.'morluto/rea']
-commit = '8bc6dfbe2a88b905e41d0519a937d609a0ff1e81'
+commit = '9c48bad022afbdd3180667480499451b75c93caf'
 
 [sources.'pbakaus/impeccable']
-commit = 'ea6c368455ab63a77ae59aabe933fa560691c019'
+commit = '66b4191885c0b9bbda07247e85fc13d55e624470'
 
 [sources.'samhvw8/claude-code-profile']
 commit = '2ef440d591506f2e6291e0d2bf5376c2c9f1ba9f'
@@ -35,7 +35,7 @@ commit = 'd5a1ef4b67762f359bfe96c752e55267af1d786b'
 commit = 'd69a918edb1e5c6715541ed48a05f59077a3c2e8'
 
 [sources.'samhvw8/thinking-skills']
-commit = 'f857a6edb3a5634188baaf5ccac05e1ddb0caece'
+commit = '40e2d1a841ff2845cb3faea9ed5872949f009e6e'
 
 [sources.'scaccogatto/okf-skills']
 commit = '939e9c172391c28dbb1502e21716b3297903d9ed'

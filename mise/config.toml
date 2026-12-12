@@ -26,7 +26,7 @@ rust = { version = "latest", mr_boxington = true }
 uv = "latest"
 yt-dlp = { version = "latest", rename_exe = "yt-dlp" }
 yq = "latest"
-neovim = "0.12"
+neovim = { version = "latest" }
 rg = "latest"
 starship = "latest"
 zoxide = "latest"
