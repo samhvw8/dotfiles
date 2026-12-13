@@ -5,7 +5,7 @@ description: "Which parts of ~/.config/opencode live in this repository, which c
 resource: https://github.com/samhvw8/dotfiles/tree/main/home/.config/opencode
 tags: [opencode, ccp, agents]
 status: stable
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-23T07:30:00Z }
+generated: { by: antigravity/gemini-4-neon, at: 2026-12-13T05:24:00Z }
 sources:
   - id: ccp-opencode
     resource: https://github.com/samhvw8/claude-code-profile/blob/main/.okf/features/opencode.md
@@ -19,7 +19,6 @@ sources:
 | `opencode.json` | This repository — the model, the `instructions` list (hub rules, the overlay, the output style) and the `rea` MCP server, run from its mise shim (`npm:rea-agents`) and off by default (`"enabled": false`): it has 263 tools and 352 KB of tool schema, so turn it on only for reverse-engineering work. It holds no secrets |
 | `opencode-overlay.md` | This repository — what differs from Claude Code: the `task` tool, the tool table, skills and OKF. It names only what `opencode.json` configures |
 | `plugins/surgical-changes.ts` | This repository — opencode 2 port of the Claude Code `surgical-changes` hook (`tool.hook("execute.after")`, no imports) |
-| `skills/playwriter/` | This repository |
 | `agent/architect.md`, `debug.md`, `research.md`, `review.md` | This repository — opencode-only primary modes |
 | `agent/go-expert.md`, `cloudflare-workers-expert.md`, `mcp-server-engineer.md`, `run-cost-auditor.md` | This repository — opencode-only subagents |
 | Other `agent/*.md`, `command/*.md` | ccp: converted copies of the active profile's agents and commands, written by `ccp opencode sync`[^ccp-opencode] — do not edit or store them here |

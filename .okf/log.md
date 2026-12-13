@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-13
+* 12:24 **Removal**: Removed the opencode playwriter skill from home/.config/opencode/skills/playwriter/ and its row from [opencode configuration](/tools/opencode.md); the playwriter binary was already removed from mise/config.toml. Runs: nothing new.
+
 ## 2026-12-12
 * 15:50 **Update**: Migration: moved concept-atlas from local hub to samhvw8/thinking-skills and installed brick-cut from samhvw8/thinking-skills; linked both to default and growtrics profiles and synced across Claude Code, agy, omp, opencode, codex, and pi. Runs: ~0.4 KB brick-cut frontmatter per session.
 * 00:26 **Update**: Refinement: updated concept-atlas/references/atlas-views.md with box-width and edge-corridor geometry rules from visual E2E testing.
