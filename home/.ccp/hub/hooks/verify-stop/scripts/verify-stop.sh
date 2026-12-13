@@ -80,8 +80,8 @@ if [ -f "$transcript" ]; then
     jq -rn '
       def ep: if type == "string" then (try (sub("\\.[0-9]+"; "") | fromdateiso8601) catch null) else null end;
       def is_ui($n; $c):
-        ($n | test("bsk|cua|browser|playwright|playwriter|screenshot|phone[-_]?harness"; "i")) or
-        ($c | test("(^|[^a-zA-Z0-9])(bsk|cua|browser|playwright|playwriter|screenshot|phone[-_]?harness|xcrun[[:space:]]+simctl|adb|maestro|appium)([^a-zA-Z0-9]|$)"; "i"));
+        ($n | test("bsk|kagemusha|cua|browser|playwright|screenshot|phone[-_]?harness"; "i")) or
+        ($c | test("(^|[^a-zA-Z0-9])(bsk|kagemusha|cua|browser|playwright|screenshot|phone[-_]?harness|xcrun[[:space:]]+simctl|adb|maestro|appium)([^a-zA-Z0-9]|$)"; "i"));
       def is_verify($n; $c):
         is_ui($n; $c) or
         ($n | test("bombadil"; "i")) or
@@ -234,7 +234,7 @@ while IFS= read -r r; do
   fi
   if [ -n "$unverified_ui" ]; then
     ufiles=$(format_files "$(printf '%s\n' "$unverified_ui" | sed 's/^[0-9]* //' | sort -u)")
-    report="$report"$'\n'"$r — UI changed without a real UI check (bsk/cua/browser/playwright/phone-harness/screenshot):"$'\n'"$ufiles"
+    report="$report"$'\n'"$r — UI changed without a real UI check (bsk/kagemusha/cua/browser/playwright/phone-harness/screenshot):"$'\n'"$ufiles"
   fi
 done <<< "$roots"
 

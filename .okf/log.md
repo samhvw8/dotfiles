@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-13
+* 12:44 **Update**: Replaced playwriter with kagemusha (alongside existing bsk) in the verify-stop hook UI-check detector and hint, with regression tests. Runs: nothing new.
 * 12:24 **Removal**: Removed the opencode playwriter skill from home/.config/opencode/skills/playwriter/ and its row from [opencode configuration](/tools/opencode.md); the playwriter binary was already removed from mise/config.toml. Runs: nothing new.
 
 ## 2026-12-12

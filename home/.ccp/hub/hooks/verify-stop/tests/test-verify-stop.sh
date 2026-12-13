@@ -79,6 +79,24 @@ r="$tmp/r5"; mkrepo "$r"; t="$tmp/t5.jsonl"
 echo "export function App() { return <h1>hi</h1>; }" > "$r/src/App.tsx"; age $((now-999)) "$r/src/App.tsx"
 expect_pass "5. UI file with bsk screenshot after edit allows stop" "$(run s5 "$t" "$r")"
 
+# 5b. UI file (.tsx) changed, kagemusha ran after edit -> allow.
+r="$tmp/r5b"; mkrepo "$r"; t="$tmp/t5b.jsonl"
+{ start $((now-3600))
+  call $((now-1000)) c1 Edit "{\"file_path\":\"$r/src/App.tsx\"}"; result $((now-998)) c1
+  call $((now-900)) c2 Bash '{"command":"kagemusha profiles --table"}'; result $((now-895)) c2; } > "$t"
+echo "export function App() { return <h1>hi</h1>; }" > "$r/src/App.tsx"; age $((now-999)) "$r/src/App.tsx"
+expect_pass "5b. UI file with kagemusha after edit allows stop" "$(run s5b "$t" "$r")"
+
+# 5c. UI file (.tsx) changed, legacy playwriter ran after edit -> block.
+r="$tmp/r5c"; mkrepo "$r"; t="$tmp/t5c.jsonl"
+{ start $((now-3600))
+  call $((now-1000)) c1 Edit "{\"file_path\":\"$r/src/App.tsx\"}"; result $((now-998)) c1
+  call $((now-900)) c2 Bash '{"command":"playwriter -s 1 -e \"await page.goto('\''http://localhost:3000'\'')\""}'; result $((now-895)) c2; } > "$t"
+echo "export function App() { return <h1>hi</h1>; }" > "$r/src/App.tsx"; age $((now-999)) "$r/src/App.tsx"
+out5c=$(run s5c "$t" "$r")
+expect_block "5c. UI file with legacy playwriter blocks stop" "$out5c"
+expect_contains "5d. block hint names bsk/kagemusha" "$out5c" "bsk/kagemusha/"
+
 # 6. Code changed, no test, but last assistant reply has `Not tested: ... — risk: ...` -> allow.
 r="$tmp/r6"; mkrepo "$r"; t="$tmp/t6.jsonl"
 { start $((now-3600))
