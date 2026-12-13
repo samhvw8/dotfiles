@@ -5,7 +5,7 @@ description: "The ordered phases of mise bootstrap in this repository and the ho
 resource: https://github.com/samhvw8/dotfiles/blob/main/mise/conf.d/dotfiles.toml
 tags: [mise, bootstrap, hooks]
 status: stable
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-08T15:00:00Z }
+generated: { by: antigravity/gemini-4-neon, at: 2026-12-13T14:12:00Z }
 stale_after: 2027-03-24
 sources:
   - id: conf
@@ -32,7 +32,7 @@ it is safe to re-run.[^mise-bootstrap]
 | 4 | repos | `~/.tmux/plugins/tpm` on full installs[^full] |
 | 5 | dotfiles | Links and managed blocks ([linking model](/architecture/linking-model.md)) |
 | 6 | tools | Everything in `[tools]` |
-| 7 | post-tools hook (full) | `setup-ccp.sh` (creates `~/.claude` only if missing), `setup-claude-mcp.sh` (adds MCP servers found missing with `claude mcp get` and syncs `rea` into `~/.omp/agent/mcp.json` and `~/.gemini/config/mcp_config.json`), `setup-claude-trust.sh` (sets `projects[$HOME].hasTrustDialogAccepted` in `~/.claude.json` and in every ccp profile or account `.claude.json`, because Claude Code never saves trust for the home folder; a new profile or account gets it on the next full bootstrap, when the script is run by hand, or when the zsh `claude` function starts it under that profile; a file it cannot update is reported and skipped, and the script then exits 1), `setup-font-linux.sh` |
+| 7 | post-tools hook (full) | `setup-ccp.sh` (creates `~/.claude` only if missing), `setup-claude-mcp.sh` (adds MCP servers found missing with `claude mcp get` and syncs `rea` and `iphone` into `~/.omp/agent/mcp.json` and `~/.gemini/config/mcp_config.json`), `setup-claude-trust.sh` (sets `projects[$HOME].hasTrustDialogAccepted` in `~/.claude.json` and in every ccp profile or account `.claude.json`, because Claude Code never saves trust for the home folder; a new profile or account gets it on the next full bootstrap, when the script is run by hand, or when the zsh `claude` function starts it under that profile; a file it cannot update is reported and skipped, and the script then exits 1), `setup-font-linux.sh` |
 
 # Notes
 

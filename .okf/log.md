@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-13
+* 21:10 **Update**: Addition: installed github:Derrors/iphone-control in mise/config.toml, linked skills/iphone-control from Derrors/iphone-control via ccp, and registered the iphone stdio MCP server in setup-claude-mcp.sh across Claude Code, omp, and agy. Runs: launchd daemon io.github.derrors.iphone-control and on-demand stdio MCP server iphone.
 * 15:40 **Update**: Added ccp codex sync and ccp pi sync to the ccp sync command in global CLAUDE.md and synced all five harnesses (omp, opencode, agy, codex, pi). Runs: nothing new.
 * 13:43 **Update**: Added browser-tool preference (prefer bsk over kagemusha; use kagemusha only for fresh-profile testing or when bsk is unavailable) to global CLAUDE.md and the verify-stop UI-check hint, synced via ccp. Runs: nothing new.
 * 12:44 **Update**: Replaced playwriter with kagemusha (alongside existing bsk) in the verify-stop hook UI-check detector and hint, with regression tests. Runs: nothing new.

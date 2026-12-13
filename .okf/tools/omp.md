@@ -5,7 +5,7 @@ description: "Which parts of ~/.omp/agent live in this repository, which ccp wri
 resource: https://github.com/samhvw8/dotfiles/tree/main/home/.omp/agent
 tags: [omp, ccp, agents, hooks]
 status: stable
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-10T09:00:00Z }
+generated: { by: antigravity/gemini-4-neon, at: 2026-12-13T14:12:00Z }
 sources:
   - id: omp-dir
     resource: https://github.com/samhvw8/dotfiles/tree/main/home/.omp/agent
@@ -36,7 +36,7 @@ sources:
 | `extensions/okf-docs.ts` | okf — written by `okf install` (see [okf](okf.md)); a real file, not a link into this repository |
 | `extensions/okf-stop.ts` | This repository — omp port of the Claude Code `okf-stop` hook[^omp-dir] |
 | `AGENTS.md`, `RULES.md`, `APPEND_SYSTEM.md`, `skills/`, `agents/` | `ccp` (`ccp omp sync`) — mirrored from the active profile (`default`) |
-| `mcp.json` | Machine-local (holds machine paths and the `artifact-server` bearer token); `setup-claude-mcp.sh` updates `rea` (`rea-agents mcp`, `JAVA_HOME`, `GHIDRA_INSTALL_DIR`) inside it when present[^claude-mcp] |
+| `mcp.json` | Machine-local (holds machine paths and the `artifact-server` bearer token); `setup-claude-mcp.sh` updates `rea` (`rea-agents mcp`, `JAVA_HOME`, `GHIDRA_INSTALL_DIR`) and `iphone` (`iphone-control` over `--socket ~/.local/share/iphone-control/ctl.sock mcp --local` on macOS, `mcp --local` on Linux) inside it when present[^claude-mcp] |
 | `*.db*`, `sessions/`, `blobs/`, `cache/` | `omp` runtime state — never committed |
 
 # New machine
