@@ -42,7 +42,8 @@ state, not a shortcut you take quietly.
   choosing the verification method that fits the context. Static checks (lint, typecheck, build)
   and isolated unit tests are fast feedback, not verification.
   - **Real-interface (E2E):** drive the actual interface with the matching tool (`bash`/built
-    binary for CLI, HTTP/API client for services, `bsk`/`browser` for web UI, `cua` for desktop
+    binary for CLI, HTTP/API client for services, `bsk`/`browser` for web UI (`kagemusha` only
+    for fresh-profile testing or when `bsk` is unavailable), `cua` for desktop
     GUI, `phone-harness` for mobile, `eval`, etc.).
   - **Before and after demo:** show the old and the new behavior on the same input. Capture
     "before" on the base branch before you fix. Use what fits: screenshots or a recording for
@@ -117,7 +118,7 @@ Routing detail is in `rules/eval-and-tools.md` and `rules/codegraph.md`.
 | `eval` (`omp`) | Default for 2+ chained tool or MCP calls |
 | Parallax | Default for anything on the web. In Claude Code, prefer the Parallax MCP over `WebSearch`/`WebFetch` |
 | codegraph | Default for any question about code |
-| `bsk`, `browser` (`omp`), `cua` | Logged-in Chrome and native macOS GUI. Load `browser-skill` or `cua-driver` first. Do web-console steps (dashboards, settings, sign-ups) yourself; don't hand me steps you can do. Update `bsk`: `mise up github:Tencent/BrowserSkill && bsk daemon restart`, never `bsk update` |
+| `bsk`, `kagemusha`, `browser` (`omp`), `cua` | Prefer `bsk` (logged-in Chrome; load `browser-skill`) over `kagemusha`; use `kagemusha` only for fresh-profile testing or when `bsk` is unavailable. Native macOS GUI: `cua` (load `cua-driver`). Do web-console steps (dashboards, settings, sign-ups) yourself; don't hand me steps you can do. Update `bsk`: `mise up github:Tencent/BrowserSkill && bsk daemon restart`, never `bsk update` |
 | `gh` CLI | GitHub, incl. `gh search issues/prs` for breakage and workarounds |
 
 In agy: call MCP tools through `call_mcp_tool`, use Parallax through its CLI (`parallax-cli` skill) over `search_web`, and delegate with `invoke_subagent`.

@@ -234,7 +234,7 @@ while IFS= read -r r; do
   fi
   if [ -n "$unverified_ui" ]; then
     ufiles=$(format_files "$(printf '%s\n' "$unverified_ui" | sed 's/^[0-9]* //' | sort -u)")
-    report="$report"$'\n'"$r — UI changed without a real UI check (bsk/kagemusha/cua/browser/playwright/phone-harness/screenshot):"$'\n'"$ufiles"
+    report="$report"$'\n'"$r — UI changed without a real UI check (prefer bsk; kagemusha only for fresh testing or if bsk is unavailable; cua/browser/playwright/phone-harness/screenshot):"$'\n'"$ufiles"
   fi
 done <<< "$roots"
 
