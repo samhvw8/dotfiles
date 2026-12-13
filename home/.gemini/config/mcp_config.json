@@ -33,8 +33,19 @@
         "mcp"
       ],
       "env": {
-        "JAVA_HOME": "/Users/samhv/.local/share/mise/installs/java/temurin-21",
-        "GHIDRA_INSTALL_DIR": "/Users/samhv/.local/share/ghidra/ghidra_12.1.4_PUBLIC"
+        "JAVA_HOME": "/Users/samhv/.local/share/mise/installs/java/temurin-21"
+      }
+    },
+    "iphone": {
+      "command": "/Users/samhv/.local/share/mise/shims/iphone-control",
+      "args": [
+        "--socket",
+        "/Users/samhv/.local/share/iphone-control/ctl.sock",
+        "mcp",
+        "--local"
+      ],
+      "env": {
+        "IPHONE_CONTROL_LANG": "en"
       }
     }
   }

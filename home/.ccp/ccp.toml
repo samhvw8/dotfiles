@@ -10,6 +10,14 @@ base_url = 'https://skills.sh'
 limit = 10
 
 [sources]
+[sources.'Derrors/iphone-control']
+registry = 'github'
+provider = 'git'
+url = 'https://github.com/Derrors/iphone-control.git'
+path = 'sources/Derrors--iphone-control'
+ref = 'main'
+installed = ['skills/iphone-control']
+
 [sources.'alchaincyf/huashu-design']
 registry = 'github'
 provider = 'git'

@@ -4,6 +4,9 @@
 version = 1
 
 [sources]
+[sources.'Derrors/iphone-control']
+commit = '48d5a798c95386adeec12d38d7de85bf19141a47'
+
 [sources.'alchaincyf/huashu-design']
 commit = '43dc901889c24750a5661fd8defdd98695c57155'
 
