@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-13
+* 15:40 **Update**: Added ccp codex sync and ccp pi sync to the ccp sync command in global CLAUDE.md and synced all five harnesses (omp, opencode, agy, codex, pi). Runs: nothing new.
 * 13:43 **Update**: Added browser-tool preference (prefer bsk over kagemusha; use kagemusha only for fresh-profile testing or when bsk is unavailable) to global CLAUDE.md and the verify-stop UI-check hint, synced via ccp. Runs: nothing new.
 * 12:44 **Update**: Replaced playwriter with kagemusha (alongside existing bsk) in the verify-stop hook UI-check detector and hint, with regression tests. Runs: nothing new.
 * 12:24 **Removal**: Removed the opencode playwriter skill from home/.config/opencode/skills/playwriter/ and its row from [opencode configuration](/tools/opencode.md); the playwriter binary was already removed from mise/config.toml. Runs: nothing new.

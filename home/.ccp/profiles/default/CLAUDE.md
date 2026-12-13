@@ -149,7 +149,7 @@ over to `lead-researcher` when the decision is big.
   the shim: `~/.local/share/mise/shims/<bin>`.
 - **ccp:** `~/.claude` holds symlinks into `~/.dotfiles/home/.ccp/` (`hub/` and
   `profiles/default/`). Edit the real file (`readlink -f`); it's git. After changing
-  hub items, run `ccp omp sync && ccp opencode sync && ccp agy sync`.
+  hub items, run `ccp omp sync && ccp opencode sync && ccp agy sync && ccp codex sync && ccp pi sync`.
 - **An install is done when it's in dotfiles:** tools and MCP servers via
   `mise use -g`, skills via `ccp install … --link .`, then `mise run dot:check`.
   Commit and push dotfiles (`mise run dot:push`) without asking; this standing
