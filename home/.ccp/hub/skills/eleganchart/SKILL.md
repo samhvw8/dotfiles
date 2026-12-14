@@ -1,6 +1,6 @@
 ---
 name: eleganchart
-description: "Generate, inspect, and choose presentation-ready diagrams from Mermaid, typed JSON IR, D2, Graphviz DOT, PlantUML, Excalidraw, TLA+ specs, or Lean 4 proofs using eleganchart. Use when creating architecture diagrams, C4 container boundaries, statecharts, concept atlases, mindmaps, sequence diagrams, ER/UML class schemas, timelines, layered stacks, Gantt schedules, Sankey flows, Quadrant matrices, Git graphs, architecture deltas, swimlanes, wire packets, XY/pie charts, or exporting to SVG, HTML, PNG, Excalidraw, Drafft.ink, Draw.io, or ASCII."
+description: "Generate, inspect, and choose presentation-ready diagrams from Mermaid, typed JSON IR, D2, Graphviz DOT, PlantUML, Excalidraw, TLA+ specs, or Lean 4 proofs using eleganchart. Use when creating architecture diagrams, C4 container boundaries, statecharts, concept atlases, mindmaps, sequence diagrams, ER/UML class schemas, timelines, layered stacks, Gantt schedules, Sankey flows, Quadrant matrices, Git graphs, architecture deltas, swimlanes, wire packets, XY/pie charts, Wardley maps, Event Models, Deployment topologies, PERT schedules, Service Blueprints, Fishbone root-cause trees, Traceability or Security/RBAC matrices, Kanban WIP boards, Loop/Flywheels, Waterfalls, Radars, Heatmaps/Unit Grids, Treemaps, or Funnels/Pyramids across SVG, HTML, PNG, Excalidraw, Drafft.ink, Draw.io, or ASCII."
 ---
 
 # Eleganchart Diagram & Presentation Selector
@@ -46,7 +46,7 @@ Use the native Rust `eleganchart` CLI (installed on `PATH` from `/Users/samhv/wo
 |------|--------|-------|
 | `--edge-style` | `rounded` *(default, 10px arcs)*, `sharp` *(90° corners)*, `curved` *(splines)* | Use `sharp` for `bands`/`columns`/`circuit`, `curved` for narrative FSMs/atlases |
 | `--motion` | `off` *(default)*, `hover` *(CSS path trace)*, `flow` *(hover + dash animation)* | **SVG output only** (`--preset live` enables `flow`) |
-| `--format` | `svg` *(default)*, `html` *(self-contained inspector)*, `png` *(resvg)*, `excalidraw`, `drafftink`, `drawio`, `text` / `ascii` | CLI supports all `8` formats across all `15` families; Node WASM CLI omits `png` |
+| `--format` | `svg` *(default)*, `html` *(self-contained inspector)*, `png` *(resvg)*, `excalidraw`, `drafftink`, `drawio`, `text` / `ascii` | CLI supports all `8` formats across all `29` families; Node WASM CLI omits `png` |
 | `--from` | `auto` *(default)*, `mermaid`, `json`, `dot`, `d2`, `puml`, `excalidraw` | Override auto-detection when piping `-` or non-standard file extensions |
 
 ### Presentation Targets (`--target`)
@@ -59,20 +59,21 @@ Use the native Rust `eleganchart` CLI (installed on `PATH` from `/Users/samhv/wo
 - `wide`: Preserves horizontal `flow` poster regardless of width.
 - `dark`: Selects `circuit` (`blueprint` dark `bands`) on wide graphs or `c4-dark`/`neon` on compact graphs.
 
-### Presets, Formats & Examples (`15` Presets, `15` Families, `8` Outputs)
+### Presets, Formats & Examples (`19` Presets, `29` Families, `8` Outputs)
 
 ```bash
-eleganchart presets --json                # Lists all 15 presets, 8 profiles, layouts & targets
-eleganchart formats                       # Lists all 7 inputs, 15 families, 8 outputs & example keys
-eleganchart formats swimlane              # Prints copy-pasteable starter source to stdout
-eleganchart formats delta | eleganchart render - --out delta.svg
+eleganchart presets --json                # Lists all 19 presets, 11 profiles, layouts & targets
+eleganchart formats                       # Lists all 7 inputs, 29 families, 8 outputs & 28 example keys
+eleganchart formats wardley               # Prints copy-pasteable starter source to stdout
+eleganchart formats deployment | eleganchart render - --preset terminal --out deploy.svg
 eleganchart tla Spec.tla --config Spec.cfg --view view.json --out chart-dir
 eleganchart lean File.lean TheoremName --tactics --out proof-dir
 ```
 
-- **Presets (`15`)**: `c4`, `c4-dark`, `compact`, `report`, `slides`, `print`, `formal`, `executive`, `neon`, `spec-bands`, `spec-columns`, `circuit`, `live` *(SVG motion)*, `pattern`, `pattern-ink`.
-- **Mermaid / DSL headers**: `stateDiagram-v2`, `flowchart LR|TD` (`<-->`, `&`), `patternmap [TD|LR]`, `mindmap` (with cross-links), `sequenceDiagram`, `erDiagram`, `classDiagram`, `timeline`, `gantt`, `sankey-beta` (`sankey`), `quadrantChart`, `gitGraph`, `deltaDiagram` (or `%% diff:`), `swimlane [LR|TD]`, `packet-beta`, `xychart-beta`, `pie`.
-- **Additional input formats (`--from`)**: `json` (`kind`: `section`, `page`, `sequence`, `er`, `class`, `timeline`, `layers`, `gantt`, `sankey`, `quadrant`, `gitgraph`, `delta`, `swimlane`, `packet`, `xychart`, `pie`), `d2` (`.d2`), `dot` (`.dot`/`.gv`), `puml` (`.puml`), `excalidraw` (`.excalidraw`).
+- **Presets (`19`)**: `c4`, `c4-dark`, `compact`, `report`, `slides`, `print`, `formal`, `executive`, `neon`, `spec-bands`, `spec-columns`, `circuit`, `live` *(SVG motion)*, `pattern`, `pattern-ink`, `terminal`, `graphite`, `editorial-cool`, `editorial-focus` *(single coral focal accent)*.
+- **Profiles (`11`)**: `default`, `editorial-warm`, `blueprint`, `c4-classic`, `paper-mono`, `nord-frost`, `forest-sage`, `midnight-neon`, `terminal`, `graphite`, `editorial-cool`.
+- **Mermaid / DSL headers**: `stateDiagram-v2`, `flowchart LR|TD` (`<-->`, `&`), `patternmap [TD|LR]`, `mindmap` (with cross-links), `sequenceDiagram`, `erDiagram`, `classDiagram`, `timeline`, `gantt`, `sankey-beta` (`sankey`), `quadrantChart`, `gitGraph`, `deltaDiagram` (or `%% diff:`), `swimlane [LR|TD]`, `packet-beta`, `xychart-beta`, `pie`, `wardleyMap`, `eventModel`, `deployment`, `pert`, `serviceBlueprint`, `ishikawa`/`fishbone`, `traceability`, `securityMatrix`, `kanban`, `flywheel`, `waterfall`, `radarChart`, `heatmap`, `unitGrid`, `treemap`, `funnel`/`pyramid`.
+- **Additional input formats (`--from`)**: `json` (`kind`: `section`, `page`, `sequence`, `er`, `class`, `timeline`, `layers`, `gantt`, `sankey`, `quadrant`, `gitgraph`, `delta`, `swimlane`, `packet`, `xychart`, `pie`, `wardley`, `eventmodel`, `deployment`, `pert`, `blueprint`, `fishbone`, `traceability`, `matrix`, `kanban`, `loop`, `waterfall`, `radar`, `heatmap`, `unitgrid`, `treemap`, `funnel`, `pyramid`), `d2` (`.d2`), `dot` (`.dot`/`.gv`), `puml` (`.puml`), `excalidraw` (`.excalidraw`).
 - Read [`references/formats-and-examples.md`](references/formats-and-examples.md) for complete starter syntax examples and commands for every newly added format.
 
 ### WebAssembly Library Reuse (`pkg/`)

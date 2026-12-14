@@ -3,19 +3,21 @@
 Inspect all supported inputs, diagram families, outputs, and starter examples straight from the installed binary:
 
 ```bash
-eleganchart formats              # List inputs, 15 families, 8 outputs & starter keys
-eleganchart formats --json       # Structured catalog + all copy-paste starter snippets
+eleganchart formats              # List inputs, 29 families, 8 outputs & 28 starter keys
+eleganchart formats --json       # Structured catalog + all 28 copy-paste starter snippets
 eleganchart formats <name>       # Print raw source to stdout (pipes directly into render)
 ```
 
 ---
 
-## 1. Input Formats (`--from`) & Output Formats (`--format`)
+## 1. Input Formats (`--from`), Output Formats (`--format`), Profiles & Presets
 
 | Surface | Values | Notes |
 |---|---|---|
 | **Inputs (`--from`)** | `auto` *(default)*, `mermaid`, `json`, `dot`, `d2`, `puml`, `excalidraw` | Also `eleganchart tla` (`.tla` + `.cfg` + `.view.json\|.mjs`) and `eleganchart lean` |
 | **Outputs (`--format`)** | `svg` *(default)*, `html`, `png`, `excalidraw`, `drafftink`, `drawio`, `text`, `ascii` | Node WASM CLI (`npx eleganchart`) supports all outputs except `png` |
+| **Theme Profiles (11)** | `default`, `editorial-warm`, `blueprint`, `c4-classic`, `paper-mono`, `nord-frost`, `forest-sage`, `midnight-neon`, `terminal`, `graphite`, `editorial-cool` | Pass via `--profile <name>` or `--profile path/to/profile.json` |
+| **Presets (19)** | `report`, `compact`, `executive`, `slides`, `c4`, `c4-dark`, `formal`, `circuit`, `spec-bands`, `neon`, `live`, `pattern`, `pattern-ink`, `editorial-light`, `editorial-dark`, `terminal`, `graphite`, `editorial-cool`, `editorial-focus` | `editorial-focus` pairs neutral ink with one red-coral focal accent |
 
 ---
 
@@ -234,3 +236,208 @@ eleganchart render examples/checkout.mmd --format drawio --out checkout.drawio
 eleganchart render examples/checkout.mmd --format ascii --out checkout.txt
 eleganchart render examples/checkout.mmd --format png --out checkout.png
 ```
+
+---
+
+## 3. Systems & Strategy Diagrams (`wardley`, `eventmodel`, `deployment`, `pert`, `blueprint`)
+
+### Wardley Map (`wardleyMap`, `wardley`, or JSON `kind: "wardley"`)
+
+Plots value-chain visibility (`0.0` invisible .. `1.0` visible) against evolution (`0.0` Genesis .. `1.0` Commodity), with `inertia` barriers and `evolve` arrows.
+
+```text
+wardleyMap
+  title Cloud Platform Strategy
+  anchor "End User" [0.95]
+  component "Web Portal" [0.82, 0.60]
+  component "Auth Engine" [0.65, 0.35] inertia
+  component Compute [0.30, 0.72]
+  evolve "Auth Engine" -> 0.68
+  End User -> Web Portal
+  Web Portal -> Auth Engine
+  Auth Engine -.-> Compute : hosts
+```
+
+### Event Modeling (`eventModel`, `event-model`, or JSON `kind: "eventmodel"`)
+
+Horizontal vertical-slice swimlanes across UI/Screen, Commands, Domain Events, Read Models, and Automation.
+
+```text
+eventModel
+  title Order Checkout Event Model
+  slice "Place Order" {
+    ui cart[Cart Screen]
+    cmd place[PlaceOrder]
+    event placed[OrderPlaced]
+    view summary[Order Summary]
+    auto notify[Send Receipt]
+    cart -> place : submit
+    place -> placed : emit
+    placed -> summary : project
+    placed -> notify : trigger
+  }
+```
+
+### Deployment Topology (`deployment LR|TD` or JSON `kind: "deployment"`)
+
+Nested zones (`zone "..."`), execution hosts (`host "..."`), artifact replica badges (`[replicas:3]`), and exposed ports (`[port:443]`). Best in `--preset terminal` or `--preset graphite`.
+
+```text
+deployment LR
+  title Multi-Region Checkout Deployment
+  zone "AWS VPC" {
+    host "Edge Cluster" {
+      artifact gw "API Gateway" [replicas:3] [port:443]
+      api[Core API x2 :8080]
+    }
+    host "Data Tier" {
+      pg[(Postgres x2 :5432)]
+    }
+  }
+  gw --> api : gRPC :8080
+  api --> pg : TLS :5432
+```
+
+### PERT / Schedule Network (`pert LR|TD` or JSON `kind: "pert"`)
+
+Computes earliest start/finish (`ES`/`EF`), total float/slack, and highlights the zero-float critical path (`CRIT`).
+
+```text
+pert LR
+  title Launch Schedule
+  task A "API Spec" 3d
+  task B "Backend" 4d after A
+  task C "Docs" 2d after A
+  task D "Launch" 1d after B, C
+```
+
+### Service Blueprint (`serviceBlueprint` or JSON `kind: "blueprint"`)
+
+Splits service delivery across Physical Evidence, Customer Actions, Frontstage, Backstage, and Support Processes with explicit **Line of Interaction**, **Line of Visibility**, and **Line of Internal Interaction** dividers plus `fail <id>` markers.
+
+```text
+serviceBlueprint
+  title Clinic Visit Experience
+  stage "Check-in" {
+    evidence "Lobby Kiosk"
+    customer c1 "Scan QR Code"
+    frontstage f1 "Greet & Verify ID"
+    backstage b1 "Pull Patient Record"
+    support s1 "EHR Database"
+    fail f1
+  }
+  stage "Consult" {
+    evidence "Exam Room"
+    customer c2 "Describe Symptoms"
+    frontstage f2 "Run Exam"
+    backstage b2 "Update Chart"
+    support s2 "Lab Gateway"
+  }
+  c1 -> c2 : walk in
+  f1 -> b1 : lookup
+```
+
+---
+
+## 4. Process, Root-Cause & Governance Diagrams (`fishbone`, `traceability`, `matrix`, `kanban`, `loop`)
+
+### Fishbone / Ishikawa (`ishikawa`, `fishbone`, or JSON `kind: "fishbone"`)
+
+```text
+ishikawa
+  title Checkout Latency Investigation
+  effect "High P99 Latency"
+  category "Database" { "Lock contention", "Missing composite index" }
+  category "Network": Cross-AZ hops, TLS handshake overhead
+  category "Application"
+    - N+1 ORM queries
+    - GC pause spikes
+  category "Infrastructure" { "CPU throttling on pods" }
+```
+
+### Traceability Matrix (`traceability` or JSON `kind: "traceability"`)
+
+Multi-column dependency graph linking Requirements -> Design -> Implementation -> Tests.
+
+```text
+traceability
+  title Auth & Rate-Limit Traceability
+  column "Requirements" {
+    REQ-1 "Rate Limit"
+    REQ-2 "Audit Trail"
+  }
+  column "Design" {
+    DES-1 "Token Bucket"
+    DES-2 "Event Sink"
+  }
+  column "Tests" {
+    TST-1 "Burst E2E"
+  }
+  REQ-1 -> DES-1
+  REQ-2 -> DES-2
+  DES-1 -> TST-1
+```
+
+### Security / RBAC Matrix (`securityMatrix`, `rbacMatrix`, or JSON `kind: "matrix"`)
+
+```text
+securityMatrix
+  title Platform RBAC Matrix
+  roles: Viewer, Operator, Security, Admin
+  group "Edge"
+  Component "API Gateway": R, RW, AUDIT, ADMIN
+  Component "WAF Rules": R, -, RW, ADMIN
+  group "Data"
+  Component "Secrets Vault": DENY, R, AUDIT, RWX
+```
+
+### Kanban Board (`kanban` or JSON `kind: "kanban"`)
+
+Columns with optional `[wip:N]` limits, horizontal swimlane dividers (`--- Divider ---`), `[tag:x]`, `[owner:y]`, and `[blocked]` badges.
+
+```text
+kanban
+  title Q3 Platform Delivery
+  column "Todo" [wip:3] {
+    K-1 "Schema migration" [tag:db] [owner:sam]
+    --- Release v1.0 ---
+    K-2 "Multi-region failover" [tag:infra] [blocked]
+  }
+  column "Doing" [wip:1] {
+    K-3 "Rate limiter" [tag:edge] [owner:lin]
+  }
+  column "Done" {
+    K-4 "Canary rollback" [tag:ops]
+  }
+```
+
+### Loop / Flywheel (`flywheel`, `loopDiagram`, or JSON `kind: "loop"`)
+
+```text
+flywheel
+  title Product Growth Flywheel
+  hub "Compounding Value" | "Self-reinforcing"
+  1 "Acquire" ->|converts| "Activate"
+  "Activate" ->|delivers| "Retain"
+  "Retain" ->|refers| "Acquire"
+```
+
+---
+
+## 5. Analytical Data Charts (`waterfall`, `radar`, `heatmap`, `unitgrid`, `treemap`, `funnel`)
+
+```bash
+eleganchart formats waterfall | eleganchart render - --preset slides --out bridge.svg
+eleganchart formats radar     | eleganchart render - --preset editorial-cool --out benchmark.svg
+eleganchart formats heatmap   | eleganchart render - --out errors.svg
+eleganchart formats unitgrid  | eleganchart render - --preset editorial-focus --out progress.svg
+eleganchart formats treemap   | eleganchart render - --preset c4 --out storage.svg
+eleganchart formats funnel    | eleganchart render - --preset executive --out funnel.svg
+```
+
+- **Waterfall (`waterfall`, JSON `kind: "waterfall"`):** `unit: "$M"`, `start`, `add` / `+`, `sub` / `-`, `total`.
+- **Radar / Spider (`radarChart`, JSON `kind: "radar"`):** `axis [...]`, `max: 10`, `series "Name" [...]`.
+- **Heatmap (`heatmap`, JSON `kind: "heatmap"`):** `x: [...]`, `min`/`max`, `row "Label" [...]`.
+- **10x10 Unit Grid (`unitGrid`, `waffle`, JSON `kind: "unitgrid"`):** `total: 100`, `item "Label" <count>`.
+- **Treemap (`treemap`, JSON `kind: "treemap"`):** `unit: "TB"`, `group "Name" { "Leaf" N, ... }`, or top-level `"Leaf" N`.
+- **Funnel / Pyramid (`funnel`, `pyramid`, JSON `kind: "funnel"|"pyramid"`):** `"Stage Label" <value>`.
