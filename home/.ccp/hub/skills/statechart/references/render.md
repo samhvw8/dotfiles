@@ -1,28 +1,30 @@
 # Render a chart
 
-`scripts/statechart` already compiles `chart.svg` + `chart.html` (TLA+) and `lemmas.svg` + `proof.svg` + `proof.html` (Lean 4) via **`eleganchart`** for graphs up to 24 states/nodes. Use **`diagram-design` (`/import-mermaid`)** only as an optional fallback, or **Pele** when the graph has more than 24 states/nodes.
+`scripts/statechart` compiles `chart.svg` + `chart.html` (TLA+) and `lemmas.svg` + `proof.svg` + `proof.html` (Lean 4) automatically via **`eleganchart`** across small and large verified graphs. Use **`diagram-design` (`/import-mermaid`)** whenever you want bespoke editorial beauty, custom client skins, callouts, or tailored presentation polish (best up to ~24 states/nodes), and **Pele** only as a legacy fallback when `eleganchart` is unavailable.
 
-## 0. Eleganchart (built-in default)
+## 0. Eleganchart (built-in default, all graph sizes)
 
-Pass presentation flags directly to `scripts/statechart` (or `eleganchart tla` / `eleganchart lean`):
+Pass presentation flags directly to `scripts/statechart` (or `eleganchart tla` / `eleganchart lean`), or re-export the generated `.mmd` to `svg`, `html`, `png`, `excalidraw`, `drafftink`, `drawio`, or `ascii` via `eleganchart render`:
 
 ```sh
 scripts/statechart SPEC.tla --preset spec-bands --out /tmp/tla-bands
 scripts/statechart FILE.lean THEOREM --preset circuit --tactics --out /tmp/lean-circuit
+eleganchart render /tmp/tla-bands/chart.mmd --preset live --format svg --out /tmp/tla-bands/chart-live.svg
 ```
 
-- Pick `--preset formal` (default editorial layout), `spec-bands` (`bands + sharp`, folds wide graphs into 2D `LR`/`TD` stage grids), `spec-columns` (`columns + sharp`), `circuit` (`blueprint` dark `bands + sharp`), `print` (`paper-mono`), or `--layout flow --edge-style curved` for compact narrative models.
+- Pick `--preset formal` (default editorial layout), `spec-bands` (`bands + sharp`, folds wide graphs into 2D `LR`/`TD` stage grids), `spec-columns` (`columns + sharp`), `circuit` (`blueprint` dark `bands + sharp`), `print` (`paper-mono`), `live` (hover/flow SVG motion), or `--layout flow --edge-style curved` for compact narrative models.
+- Declarative TLA+ views also work directly with `eleganchart tla` via v2 `.view.json` rules (`when`/`whenAny`/`unless`) or zero-config phase inference when `--view` is omitted.
 - To inspect tradeoffs visually or hand a variant chooser to the user, run `eleganchart compare chart.mmd --target report --out picker.html`.
 
-## 1. Diagram Design (`/import-mermaid`) — optional fallback for <= 24 states
+## 1. Diagram Design (`/import-mermaid`) — bespoke editorial polish & custom branding
 
-Locate the installed `diagram-design` skill directory (`~/.claude/skills/diagram-design`, `~/.gemini/config/skills/diagram-design`, or `~/.omp/agent/skills/diagram-design`). If it is not installed, install it with:
+Use this path whenever bespoke aesthetics, branded palettes/typography, rich narrative callouts, or custom presentation layouts matter (best for charts up to ~24 states/nodes; keep strict soundness guardrails below). Locate the installed `diagram-design` skill directory (`~/.claude/skills/diagram-design`, `~/.gemini/config/skills/diagram-design`, or `~/.omp/agent/skills/diagram-design`). If it is not installed, install it with:
 
 ```sh
 ccp install cathrynlavery/diagram-design --link .
 ```
 
-Or skip straight to Section 2 (Pele).
+If `eleganchart` is unavailable on a huge graph and custom polish isn't practical, skip to Section 2 (Pele).
 
 ### Procedure
 
@@ -46,7 +48,7 @@ Or skip straight to Section 2 (Pele).
    python3 <diagram-design>/scripts/export_png.py <base>.html <base>.png
    ```
 
-## 2. Pele fallback — large graphs (> 24 states)
+## 2. Pele fallback — when `eleganchart` is unavailable
 
 Install the npm package `pele@1.9.0` once outside the repo. Use Pele to render each `.mmd` file you show, and write each SVG beside its `.mmd` file with the same base name. Give each SVG to the operator. See the [Pele API](https://pele.run/api). Pass `{ limit: 1_000_000, outputLimit: 8_000_000, maxEdges: 10_000 }` to `render`, because Pele's defaults are too small for a 500-state chart. When Pele throws a `PeleError`, show the operator the Mermaid text and the error.
 

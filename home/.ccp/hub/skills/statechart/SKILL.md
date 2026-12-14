@@ -50,7 +50,7 @@ Run against a `.lean` file pinned to Lean `v4.34.1`, or a standalone `.lean` fil
 
 ### Pick the TLA+ chart
 
-Put the operator's state labels, arrow labels, phases, colors, and title in a `--view FILE` module. Its `state(vars)` export picks the chart shape:
+Put the operator's state labels, arrow labels, phases, colors, and title in a `--view FILE` module. When running through `eleganchart tla`, you can also supply a declarative v2 `.view.json` rule file (with `when`/`whenAny`/`unless`, expressions, and sidecar auto-discovery) or omit `--view` for zero-config phase inference. Its `state(vars)` export picks the chart shape:
 
 - A string draws a flat chart: `export const state = (v) => (v.paid ? "Paid" : "Paying");`
 - An array draws parent states: `export const state = (v) => v.main.split(".");`
@@ -130,8 +130,9 @@ For TLA+, the chart budget is 500 states counted by TLC on the config as written
 
 When rendering visually (on request, or when an HTML/SVG diagram helps):
 
-- **Default (`eleganchart`, up to 24 states or nodes):** `scripts/statechart` directly compiles `chart.svg` + `chart.html` (or `lemmas.svg` + `lemmas.html` / `proof.svg` + `proof.html`) from the verified IR with opaque stage/zone headers, aligned `0`-bend ports, phase colors, formal marks, and collision-free pill labels. Pick `--preset spec-bands` or `--preset circuit` when graphs get wide (`bands + sharp`), `--preset spec-columns` for widescreen stage comparison, `--layout flow --edge-style curved` for small narrative statecharts, or `--preset formal` (`balanced` editorial layout). Run `eleganchart compare <chart.mmd> --target report --out picker.html` when you want an interactive multi-variant selector.
-- **Fallback renderers:** Use `/import-mermaid` (pairing `.mmd` + `report.md` + raw `class` lines so formal marks stay intact) or Pele per `references/render.md` only when charts exceed 24 nodes/states or custom post-processing is requested.
+- **Default deterministic engine (`eleganchart`, small through large graphs):** `scripts/statechart` compiles `chart.svg` + `chart.html` (or `lemmas.svg` + `lemmas.html` / `proof.svg` + `proof.html`) directly from verified TLC/Lean facts with zero redraw drift, opaque stage/zone headers, aligned `0`-bend ports, phase colors, formal marks, and collision-free pill labels. Pick `--preset spec-bands` or `--preset circuit` when graphs get wide (`bands + sharp`), `--preset spec-columns` for widescreen stage comparison, `--layout flow --edge-style curved` for narrative statecharts, or `--preset formal` (`balanced` editorial layout). Export any chart via `eleganchart render` to `svg`, `html`, `png`, `excalidraw`, `drafftink`, `drawio`, or `ascii`, or run `eleganchart compare <chart.mmd> --target report --out picker.html` for an interactive variant chooser.
+- **Bespoke editorial & custom styling (`diagram-design` / `/import-mermaid`):** Use `diagram-design` as a first-class option *(not just fallback)* whenever the user wants custom brand skins, richer editorial beauty, hand-crafted callouts, story annotations, or tailored presentation polish (best up to ~24 states/nodes). Follow [`references/render.md`](references/render.md#1-diagram-design-import-mermaid--bespoke-editorial-polish--custom-branding) strictly so all `breaks`, `mayBreak`, `bugPath`, `repeats`, `sorry`, `error`, `axiom`, and `native` marks and transition guards stay intact.
+- **Legacy fallback (`Pele`):** Use Pele per [`references/render.md`](references/render.md#2-pele-fallback--when-eleganchart-is-unavailable) only when `eleganchart` is unavailable.
 
 ## Hand off
 
