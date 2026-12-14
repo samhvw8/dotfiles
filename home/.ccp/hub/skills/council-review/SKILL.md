@@ -31,6 +31,7 @@ Run executable proof **before** asking LLMs to read code. Static checks and isol
 
 ## Stage 2: Right-Sized Run-Proven Review
 - **Panel size:** use the count and model the user named; otherwise **1–2** fresh reviewers for standard changes and **3** for high-risk, architectural, or multi-repo changes. State count and model up front.
+- **Transport in `agy`:** run `council-review` reviewers inside `agy` using `invoke_subagent` or `agy`'s native `swarm` tool (use `swarm` when pinning a specific model ID such as `gemini-4-hydrogen-medium` or running a shared-board panel) — **never** via `agent-ops` / `harness-ops` panes.
 - **Isolation:** give each reviewer only the goal, scope, diff command, and test command. Never pass this session's reasoning. Tell each reviewer it is a subagent and must never run `harness-ops`.
 - **Distinct lenses:** assign non-overlapping lenses (e.g., correctness & edge cases; security, scope & FR drift; UX, design-system tokens & runtime perf).
 - **Blast radius:** on risky, cross-boundary, or shared-format/wire/DB diffs, run the `blast-radius` skill to check what static symbol graphs miss and prove safety by running real code.
