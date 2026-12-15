@@ -17,7 +17,7 @@ eleganchart formats <name>       # Print raw source to stdout (pipes directly in
 | **Inputs (`--from`)** | `auto` *(default)*, `mermaid`, `json`, `dot`, `d2`, `puml`, `excalidraw` | Also `eleganchart tla` (`.tla` + `.cfg` + `.view.json\|.mjs`) and `eleganchart lean` |
 | **Outputs (`--format`)** | `svg` *(default)*, `html`, `png`, `excalidraw`, `drafftink`, `drawio`, `text`, `ascii` | Node WASM CLI (`npx eleganchart`) supports all outputs except `png` |
 | **Theme Profiles (11)** | `default`, `editorial-warm`, `blueprint`, `c4-classic`, `paper-mono`, `nord-frost`, `forest-sage`, `midnight-neon`, `terminal`, `graphite`, `editorial-cool` | Pass via `--profile <name>` or `--profile path/to/profile.json` |
-| **Presets (19)** | `report`, `compact`, `executive`, `slides`, `c4`, `c4-dark`, `formal`, `circuit`, `spec-bands`, `neon`, `live`, `pattern`, `pattern-ink`, `editorial-light`, `editorial-dark`, `terminal`, `graphite`, `editorial-cool`, `editorial-focus` | `editorial-focus` pairs neutral ink with one red-coral focal accent |
+| **Presets (19)** | `report`, `compact`, `executive`, `slides`, `c4`, `c4-dark`, `formal`, `circuit`, `spec-bands`, `spec-columns`, `print`, `neon`, `live`, `pattern`, `pattern-ink`, `terminal`, `graphite`, `editorial-cool`, `editorial-focus` | `editorial-focus` pairs neutral ink with one red-coral focal accent |
 
 ---
 

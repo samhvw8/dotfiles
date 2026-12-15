@@ -76,9 +76,12 @@ eleganchart lean File.lean TheoremName --tactics --out proof-dir
 - **Additional input formats (`--from`)**: `json` (`kind`: `section`, `page`, `sequence`, `er`, `class`, `timeline`, `layers`, `gantt`, `sankey`, `quadrant`, `gitgraph`, `delta`, `swimlane`, `packet`, `xychart`, `pie`, `wardley`, `eventmodel`, `deployment`, `pert`, `blueprint`, `fishbone`, `traceability`, `matrix`, `kanban`, `loop`, `waterfall`, `radar`, `heatmap`, `unitgrid`, `treemap`, `funnel`, `pyramid`), `d2` (`.d2`), `dot` (`.dot`/`.gv`), `puml` (`.puml`), `excalidraw` (`.excalidraw`).
 - Read [`references/formats-and-examples.md`](references/formats-and-examples.md) for complete starter syntax examples and commands for every newly added format.
 
-### WebAssembly Library Reuse (`pkg/`)
+### Library Reuse (JS/WASM, Python & Web Workbench)
 
-- Import `"eleganchart"` (`./pkg/eleganchart_wasm.js`) in web/ESM apps for `render_mermaid_svg`, `render_mermaid_html`, `render_mermaid_excalidraw`, `render_json_svg`, `render_json_html`, `render_json_excalidraw`, `recommend_mermaid_json`, `recommend_json_json`, `render_compare_mermaid_html`, `render_compare_json_html`, and `list_presets_json`.
+- **JS / ESM (`"eleganchart"`)**: `import { init, render, renderSvg, renderHtml, renderResilient, recommend, compareHtml, listPresets, createIncrementalRenderer } from "eleganchart"`.
+- **Low-level WASM (`"eleganchart/wasm"` / `./pkg/eleganchart_wasm.js`)**: `render_diagram`, `render_auto_svg`, `render_resilient_json`, `IncrementalRenderer`, `render_mermaid_*` / `render_json_*` (`svg`, `html`, `excalidraw`, `drafftink`), `recommend_mermaid_json`, `recommend_json_json`, `render_compare_mermaid_html`, `render_compare_json_html`, and `list_presets_json`.
+- **Python (`eleganchart`)**: `from eleganchart import render, render_svg, render_html, render_resilient, recommend, compare_html, list_presets`.
+- **Live Web Workbench**: `https://samhvw8.github.io/eleganchart/` (43 specimen plates, drag-and-drop SVG node editing with live edge origin/chevron/label tracking, 2× PNG export, offline HTML export).
 - Rebuild native + WASM after engine edits: `cargo build --release --workspace && mise run build:wasm`.
 
-Always verify rendered SVGs/HTML visually via headless Chrome PNG screenshots (`--headless=new --screenshot`) when building reports or tuning visual output.
+Use native PNG rendering (`eleganchart render <file> --format png --out preview.png`, powered by `resvg`) for fast visual checks, and headless Chrome (`--headless=new --screenshot`) when verifying interactive HTML output or web fonts.

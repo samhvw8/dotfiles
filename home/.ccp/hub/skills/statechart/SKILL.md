@@ -30,7 +30,7 @@ Run against a `.lean` file pinned to Lean `v4.34.1`, or a standalone `.lean` fil
 <skill dir>/scripts/statechart FILE.lean THEOREM [--view FILE] [--tactics] [--preset NAME] [--layout flow|bands|columns] [--edge-style rounded|sharp|curved] [--density compact|balanced|spacious] [--theme auto|light|dark] [--profile NAME] [--out DIR]
 ```
 
-- Presentation flags work on both modes: `--preset` (`formal`, `spec-bands`, `spec-columns`, `circuit`, `print`, `c4`, `c4-dark`), `--layout` (`flow`, `bands`, `columns`), `--edge-style` (`rounded`, `sharp`, `curved`), `--density` (`compact`, `balanced`, `spacious`), `--theme` (`auto`, `light`, `dark`), and `--profile` (`default`, `editorial-warm`, `blueprint`, `c4-classic`, `paper-mono`, `nord-frost`, `forest-sage`, `midnight-neon`, or custom `.json`).
+- Presentation flags work on both modes: `--preset` (`formal`, `spec-bands`, `spec-columns`, `circuit`, `print`, `c4`, `c4-dark`, `terminal`, `graphite`, `editorial-cool`, `editorial-focus`), `--layout` (`flow`, `bands`, `columns`), `--edge-style` (`rounded`, `sharp`, `curved`), `--density` (`compact`, `balanced`, `spacious`), `--theme` (`auto`, `light`, `dark`), and `--profile` (`default`, `editorial-warm`, `blueprint`, `c4-classic`, `paper-mono`, `nord-frost`, `forest-sage`, `midnight-neon`, `terminal`, `graphite`, `editorial-cool`, or custom `.json`).
 
 - `THEOREM` takes a full declaration name or a unique dotted suffix in `FILE.lean`. Unsafe declarations and non-theorem definitions exit 2.
 - Point `--out` at a scratch folder outside the repo so charts stay out of your checkout. Without `--out`, output goes to `<short-theorem>-proof` beside `FILE.lean`.
