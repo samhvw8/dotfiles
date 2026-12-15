@@ -30,6 +30,15 @@ file:
   browser. Do not publish it with `artifact-server` unless the user asks.
 - **Self-contained page.** Give it `<!doctype html>`, `<meta charset="utf-8">`
   and a viewport meta. Inline the CSS and SVG. Load nothing from the network.
+- **Left sidebar TOC & diff highlights.** For multi-section reports, include a
+  sticky left sidebar TOC (plus a mobile `<details>` TOC). Keep drafts at `v1`
+  until published; on revisions (`v2`, `v3`, ...), add a top `#version-history`
+  table and highlight **only** the latest version's differences in **both** the
+  left sidebar (legend + tinted row + `NEW`/`UPD` pill) and changed headings
+  (`NEW IN V2` / `UPDATED IN V2`), clearing stale pills from older versions.
+- **One option per line in decision tables.** Format multi-option choices and
+  sub-questions as stacked option cards or bullets, never dense inline
+  `(a)/(b)/(A)/(B)` paragraphs.
 - **Before and after section.** Put it near the top. Show each pair side by
   side on the same input, with a caption that says what changed.
 - **State chart.** When the work touches state (a lifecycle, a state machine,
