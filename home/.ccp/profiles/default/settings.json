@@ -84,18 +84,39 @@
           }
         ],
         "matcher": "Grep|Bash"
-      }
-    ],
-    "SessionStart": [
+      },
       {
         "hooks": [
           {
-            "command": "bash $HOME/.ccp/profiles/default/hooks/okf-docs/scripts/okf-docs.sh",
+            "command": "bash $HOME/.ccp/profiles/default/hooks/verify-remind/scripts/verify-remind.sh",
             "timeout": 5,
             "type": "command"
           }
-        ]
+        ],
+        "matcher": "Bash"
       },
+      {
+        "hooks": [
+          {
+            "command": "bash $HOME/.ccp/profiles/default/hooks/coworktree-add/scripts/coworktree-add.sh",
+            "timeout": 5,
+            "type": "command"
+          }
+        ],
+        "matcher": "Bash"
+      },
+      {
+        "hooks": [
+          {
+            "command": "okf hook pre-tool",
+            "timeout": 5,
+            "type": "command"
+          }
+        ],
+        "matcher": "Bash|Grep|Edit|Write"
+      }
+    ],
+    "SessionStart": [
       {
         "hooks": [
           {
@@ -123,6 +144,15 @@
           }
         ],
         "matcher": "^(startup|resume|clear|compact|fork)$"
+      },
+      {
+        "hooks": [
+          {
+            "command": "okf hook session-start",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
       }
     ],
     "Stop": [
@@ -158,7 +188,7 @@
       {
         "hooks": [
           {
-            "command": "bash $HOME/.ccp/profiles/default/hooks/okf-prompt/scripts/okf-prompt.sh",
+            "command": "okf hook prompt",
             "timeout": 5,
             "type": "command"
           }
@@ -167,24 +197,42 @@
     ]
   },
   "inputNeededNotifEnabled": true,
-  "model": "fable",
+  "model": "opus",
   "modelSettings": {
     "claude-fable-5": {
+      "autoCompactWindow": 1000000,
       "effortLevel": "xhigh"
     },
     "claude-fable-5-1": {
+      "autoCompactWindow": 1000000,
       "effortLevel": "high"
     },
     "claude-fable-5-2": {
+      "autoCompactWindow": 1000000,
       "effortLevel": "medium"
     },
     "claude-haiku-5-5": {
+      "autoCompactWindow": 1000000,
       "effortLevel": "high"
     },
+    "claude-opus-4-7": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-5": {
+      "autoCompactWindow": 1000000
+    },
     "claude-opus-5-5": {
+      "autoCompactWindow": "auto",
       "effortLevel": "medium"
     },
+    "claude-sonnet-5": {
+      "autoCompactWindow": 1000000
+    },
     "claude-sonnet-5-5": {
+      "autoCompactWindow": 1000000,
       "effortLevel": "high"
     }
   },
