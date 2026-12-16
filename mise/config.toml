@@ -102,6 +102,8 @@ codex= { version = "latest", minimum_release_age = "0s" }
 # agy (antigravity-cli above): only the files committed here are linked; ccp
 # writes AGENTS.md, GEMINI.md, agents/, rules/ and skills/ beside them.
 "~/.gemini/config" = { source = "~/.dotfiles/home/.gemini/config", mode = "symlink-each", manifest = "git" }
+# Keep agy free of custom subagent .md files: ccp agy sync refuses to write through a symlinked agents/ dir.
+"~/.gemini/config/agents" = { source = "~/.dotfiles/mise/empty-dir", mode = "symlink" }
 "~/.gemini/antigravity-cli" = { source = "~/.dotfiles/home/.gemini/antigravity-cli", mode = "symlink-each", manifest = "git" }
 
 [bootstrap.packages]

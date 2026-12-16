@@ -27,9 +27,10 @@ agy (`antigravity-cli` in `mise/config.toml`) reads its global customizations fr
 |------|-------|
 | `~/.gemini/antigravity-cli/settings.json` | This repository. `agentMode: auto` with `enableTerminalSandbox`, notifications on, tips and surveys off, and a small `permissions.allow` list |
 | `~/.gemini/config/mcp_config.json` | This repository. Stdio and HTTP MCP servers without secrets |
-| `~/.gemini/config/AGENTS.md`, `GEMINI.md`, `agents/`, `rules/`, `skills/` | ccp: written by `ccp agy sync` from the active profile[^ccp-agy] (`CLAUDE.md` link, output style, converted agents and rules, skill links). Do not store them here |
+| `~/.gemini/config/AGENTS.md`, `GEMINI.md`, `rules/`, `skills/` | ccp: written by `ccp agy sync` from the active profile[^ccp-agy] (`CLAUDE.md` link, output style, converted rules, skill links). Do not store them here |
+| `~/.gemini/config/agents` | This repository: symlink to `mise/empty-dir` (contains only `.gitkeep`). `ccp agy sync` refuses to write through a symlinked `agents/` dir, keeping agy free of custom subagent `.md` files |
 | `~/.gemini/config/plugins/local-secrets/` | Machine-local, never stored: an agy plugin whose `mcp_config.json` holds MCP servers with tokens (`artifact-server`, copied from `~/.claude.json`) |
-| `~/.gemini/config/hooks.json`, `hooks/` | Machine-local: written by herdr's agent-state installer |
+| `~/.gemini/config/hooks.json`, `hooks/` | `hooks.json` is machine-local (written by herdr's agent-state installer, plus the local `no-custom-agents` entry). `home/.gemini/config/hooks/` scripts are stored in this repository, including `agy-no-custom-agents.sh` which denies `define_subagent` and non-built-in `invoke_subagent` calls |
 | `~/.gemini/config/config.json`, `projects/` | Machine-local: written by agy (remote-control hostname, project IDs) |
 
 Both stored files use absolute `/Users/samhv` paths, because agy's global config does not expand

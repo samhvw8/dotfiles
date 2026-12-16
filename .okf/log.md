@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-17
+* 00:26 **Update**: Disabled custom subagents in agy by symlinking ~/.gemini/config/agents to mise/empty-dir and adding fail-closed PreToolUse hook agy-no-custom-agents.sh (registered in machine-local ~/.gemini/config/hooks.json) plus agy-tools.md rule guidance.
+
 ## 2026-12-16
 * 21:21 **Fix**: Also prune ccp hub symlinks pointing to a superseded source in dot-pre-apply.py so cross-source migrations (like okf from scaccogatto/okf-skills to samhvw8/okf) heal on dot:update.
 * 21:20 **Update**: Remove scaccogatto/okf-skills (backfill, visualize, validate) in favor of samhvw8/okf, and generalize dot-pre-apply.py to prune any stale ccp source symlink dropped from ccp.toml.
