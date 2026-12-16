@@ -11,9 +11,12 @@ descriptions. PR text also follows [writing-tone.md](writing-tone.md).
 - **Before and after.** Show the old and the new behavior on the same input.
   For UI, use a screenshot, GIF or video. For CLI and API, use the output or the
   request and response. For data or performance, use numbers.
-- **Diagrams.** Make a diagram for a report file or PR with the
-  `diagram-design` skill. Export it to PNG or SVG. In a terminal reply, a small
-  inline diagram is enough.
+- **Diagrams.** Generate every diagram or chart for a report file or PR with
+  `eleganchart` / `/statechart` (default deterministic layout) or the
+  `diagram-design` skill — never hand-write raw `<svg>` layout coordinates.
+  Export to SVG or PNG, and visually inspect a rendered PNG (`eleganchart render
+  --format png`) or browser screenshot before handoff. In a terminal reply, a
+  small inline diagram is enough.
 - **Images in a PR.** Host each image or video with `artifact-server` and link
   it, or commit it to the PR branch. Never leave a local path in the PR.
 - **PR length.** The PR description is under 100 words, not counting images,

@@ -5,7 +5,7 @@ version = 1
 
 [sources]
 [sources.'Derrors/iphone-control']
-commit = '48d5a798c95386adeec12d38d7de85bf19141a47'
+commit = 'd66e47ecd97b110338269a4f1e1f356aac25b5c4'
 
 [sources.'alchaincyf/huashu-design']
 commit = '43dc901889c24750a5661fd8defdd98695c57155'
@@ -14,19 +14,19 @@ commit = '43dc901889c24750a5661fd8defdd98695c57155'
 commit = 'c82f95bc9d46711013adb11f692bcd915f559ce0'
 
 [sources.'cathrynlavery/diagram-design']
-commit = '649625125295c9befca4151a6c06838d2f735fd4'
+commit = 'f2013f5efdaedc65706aaf4fecedce7687c1223e'
 
 [sources.'cursor/plugins']
-commit = '4d99b0d5c119e2fed3ae9bc64f5430d3653328a1'
+commit = 'ddb8f8d2a0ba1b73f23431b5f03c80a3dfc6a108'
 
 [sources.'elayadesign/ai-design-skills']
 commit = '456d9e0d3e2d84c748bb143c6ca3d90c45e16213'
 
 [sources.'morluto/rea']
-commit = 'c40ebb5785fe28941905ac9d14d6b84482a15c78'
+commit = '83ebdb91905d5f70ca758ea9b91af0d1307701b0'
 
 [sources.'pbakaus/impeccable']
-commit = '41a6f566f600a2519f80bb26ae4c17b4ce04693e'
+commit = '637e3adaa1adc72a38bbb80c82e1f200f239ceec'
 
 [sources.'samhvw8/claude-code-profile']
 commit = '2ef440d591506f2e6291e0d2bf5376c2c9f1ba9f'
