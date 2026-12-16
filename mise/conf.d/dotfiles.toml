@@ -129,6 +129,8 @@ run = [
   "bash $HOME/.dotfiles/mise/scripts/dot-pull.sh",
   # Pull optional private overlay repository when cloned on this machine.
   "if [ -d \"$HOME/.dotfiles-private/.git\" ]; then if [ \"$(git -C \"$HOME/.dotfiles-private\" symbolic-ref --short -q HEAD || true)\" = \"main\" ]; then git -C \"$HOME/.dotfiles-private\" pull --rebase --autostash origin main; else git -C \"$HOME/.dotfiles-private\" fetch origin main:main; fi; fi",
+  # Unlink stale ccp source directory symlinks for items that moved into home/.ccp/hub/ so apply can replace them.
+  "python3 $HOME/.dotfiles/mise/scripts/dot-pre-apply.py",
   "mise dot apply --yes",
   # A pull may bring new keys to the template; add them, commented, to the local file.
   "bash $HOME/.dotfiles/mise/scripts/local-config.sh",
