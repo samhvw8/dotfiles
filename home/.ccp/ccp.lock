@@ -40,8 +40,5 @@ commit = 'd69a918edb1e5c6715541ed48a05f59077a3c2e8'
 [sources.'samhvw8/thinking-skills']
 commit = 'c4356ebe75fc8ca186b642ddc50d16f646816fe2'
 
-[sources.'scaccogatto/okf-skills']
-commit = '939e9c172391c28dbb1502e21716b3297903d9ed'
-
 [sources.'typesafe-ai/skills']
 commit = '302eea662c54bca6730873fe245bec1d69ebc23d'

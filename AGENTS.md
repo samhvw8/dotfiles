@@ -10,7 +10,7 @@ The knowledge bundle in `.okf/` holds the how and the why. Start at
 `.okf/index.md`, then follow links only into what the task touches. If you
 change behavior, update the concept that describes it and add an entry to
 `.okf/log.md` in the same change. Before finishing, validate the bundle with the
-`okf` or `validate` skill.
+`okf` skill (`okf validate .okf --strict`).
 
 ## Layout
 

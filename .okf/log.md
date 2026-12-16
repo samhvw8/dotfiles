@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-16
+* 21:20 **Update**: Remove scaccogatto/okf-skills (backfill, visualize, validate) in favor of samhvw8/okf, and generalize dot-pre-apply.py to prune any stale ccp source symlink dropped from ccp.toml.
 * 21:00 **Fix**: Unlink stale ccp source directory symlinks in ~/.ccp/hub/ before mise dot apply in dot:update via mise/scripts/dot-pre-apply.py.
 * 20:50 **Fix**: Handle force-pushed origin/main cleanly in dot-pull.sh without replaying rewritten commits or dropping local commits.
 * 20:17 **Fix**: Clear folder-local git identity and GitHub credential overrides in dot:save, dot:pull, and dot:push via mise/scripts/dot-git.sh so dotfiles always uses the main account.

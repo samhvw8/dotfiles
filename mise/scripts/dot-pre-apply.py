@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Remove stale ccp source symlinks in ~/.ccp/hub/ that dotfiles now owns.
+"""Remove stale ccp source symlinks in ~/.ccp/hub/ no longer in ccp.toml.
 
-When a hub item moves from a ccp source (directory symlink into ~/.ccp/sources/)
-into ~/.dotfiles/home/.ccp/hub/ (managed by mise symlink-each), `mise dot apply`
-refuses to replace the existing directory symlink. Unlink it first when:
-  1. ~/.ccp/hub/<kind>/<name> is a symlink whose target lies inside ~/.ccp/sources/,
-  2. <kind>/<name> is no longer listed under [sources.*.installed] in ccp.toml, and
-  3. ~/.dotfiles/home/.ccp/hub/<kind>/<name> exists in this repository.
+When a hub item is dropped from a ccp source or moved into
+~/.dotfiles/home/.ccp/hub/ (managed by mise symlink-each), the old directory
+symlink into ~/.ccp/sources/ stays behind and blocks `mise dot apply`. Unlink
+it first when:
+  1. ~/.ccp/hub/<kind>/<name> is a symlink whose target lies inside ~/.ccp/sources/, and
+  2. <kind>/<name> is no longer listed under [sources.*.installed] in ccp.toml.
 """
 import os
 import tomllib
@@ -18,10 +18,9 @@ REPO = os.environ.get("DOTFILES_REPO") or os.path.join(HOME, ".dotfiles")
 def main():
     hub = os.path.join(HOME, ".ccp", "hub")
     sources_root = os.path.normpath(os.path.join(HOME, ".ccp", "sources"))
-    repo_hub = os.path.join(REPO, "home", ".ccp", "hub")
     ccp_toml = os.path.join(REPO, "home", ".ccp", "ccp.toml")
 
-    if not os.path.isdir(hub) or not os.path.isdir(repo_hub) or not os.path.isfile(ccp_toml):
+    if not os.path.isdir(hub) or not os.path.isfile(ccp_toml):
         return
 
     with open(ccp_toml, "rb") as f:
@@ -45,10 +44,8 @@ def main():
             rel = f"{kind}/{name}"
             if rel in installed:
                 continue
-            if not os.path.exists(os.path.join(repo_hub, rel)):
-                continue
             os.unlink(path)
-            print(f"Removed stale ccp source link ~/.ccp/hub/{rel} (now managed by dotfiles)")
+            print(f"Removed stale ccp source link ~/.ccp/hub/{rel}")
 
 
 if __name__ == "__main__":
