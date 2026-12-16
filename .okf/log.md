@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-16
+* 19:47 **Update**: agent-teams-send-gate (growtrics profile): chat send and message send pass without a question when the text in the command starts with "Sam's Agent:" (Sam, 16 Dec 2026). A send without that prefix, or with text the command does not show, still asks, and so do edit, delete, reaction and upload. Quote detection now strips whole quoted strings, so the apostrophe in "Sam's" cannot hide a second send. rules/agent-teams.md and the agent-teams skill still ask for approval on every write; that edit waits for Sam. Runs: nothing new.
+
 ## 2026-12-13
 * 21:10 **Update**: Addition: installed github:Derrors/iphone-control in mise/config.toml, linked skills/iphone-control from Derrors/iphone-control via ccp, and registered the iphone stdio MCP server in setup-claude-mcp.sh across Claude Code, omp, and agy. Runs: launchd daemon io.github.derrors.iphone-control and on-demand stdio MCP server iphone.
 * 15:40 **Update**: Added ccp codex sync and ccp pi sync to the ccp sync command in global CLAUDE.md and synced all five harnesses (omp, opencode, agy, codex, pi). Runs: nothing new.

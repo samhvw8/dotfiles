@@ -1,8 +1,8 @@
 # Writing Tone
 
 **Scope:** text a human reads as if the user wrote it — Upwork proposals, client
-emails, DMs, PR descriptions, landing copy, README intros. Not code comments,
-not internal docs, not these rule files.
+emails, DMs, PR descriptions, landing copy, README intros, presentation slides,
+speaker notes. Not code comments, not internal docs, not these rule files.
 
 The goal isn't evading detectors. It's that polished-LLM cadence reads as
 low-effort to the person receiving it.

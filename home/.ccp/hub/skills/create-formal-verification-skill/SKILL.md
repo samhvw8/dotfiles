@@ -30,6 +30,12 @@ Pick the tool that answers the question at the lowest cost: a model checker, a p
 - **Cheap to rerun.** One command, a reproducible tool version, and a run short enough that the next agent will use it on every relevant change.
 - **Kept in step with the code.** Record which files and functions each check covers, and the commit at which you last confirmed that the verification describes them. When the covered code changes after that commit, the next agent can see that the verification needs another look.
 
+### TLA+ (`everystate`) modeling notes
+
+- Split orthogonal sub-protocols into separate `.tla` modules (`SyncLease.tla`, `SyncBinding.tla`) instead of one cartesian product when exhaustive BFS exceeds ~15s.
+- Track safety history with scalar boolean latches rather than growing sequences, and use set literals (`OverwriteDesks = {"d1"}`) instead of inline function comprehensions in `.cfg` files (exit `151`).
+- When current code fails one or more invariants, keep them in the main `.cfg` as findings and add a `*_Holding.cfg` for the currently passing properties as an `exit 0` regression gate.
+
 ## Generate the verify skill
 
 Write a project-local skill with frontmatter that names the area and says when to use it. Without frontmatter, the skill never registers. From the skill alone, the next agent must be able to tell whether a change touches the verified code, run the check, tell a real bug from a modeling error, and update the verification when a change is intended. Put the coverage record and the sync commit in the skill, and tell the next agent to move the sync commit forward only after it confirms that the verification describes the code at the new commit. Use this repo's real commands, paths, and nouns, and leave no placeholders.

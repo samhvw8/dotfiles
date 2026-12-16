@@ -85,3 +85,9 @@ eleganchart lean File.lean TheoremName --tactics --out proof-dir
 - Rebuild native + WASM after engine edits: `cargo build --release --workspace && mise run build:wasm`.
 
 Use native PNG rendering (`eleganchart render <file> --format png --out preview.png`, powered by `resvg`) for fast visual checks, and headless Chrome (`--headless=new --screenshot`) when verifying interactive HTML output or web fonts.
+
+### Mermaid Authoring Gotchas
+
+- Write plain single-line node labels using ASCII `&`, `>`, or `—`; `eleganchart` renders `\n`, `<br/>`, `&amp;`, and `&gt;` as literal characters and wraps automatically on spaces.
+- Use directed edges (`-->`, `-.->`) rather than undirected labeled links (`---|"label"|`), which fail parsing in `flowchart`.
+- Keep `stateDiagram-v2` transition labels concise (under ~28 chars) so edge pills do not truncate with `...`, and inspect `--format png` with `read_file` after edits.
