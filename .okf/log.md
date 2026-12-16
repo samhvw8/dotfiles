@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-16
+* 21:21 **Fix**: Also prune ccp hub symlinks pointing to a superseded source in dot-pre-apply.py so cross-source migrations (like okf from scaccogatto/okf-skills to samhvw8/okf) heal on dot:update.
 * 21:20 **Update**: Remove scaccogatto/okf-skills (backfill, visualize, validate) in favor of samhvw8/okf, and generalize dot-pre-apply.py to prune any stale ccp source symlink dropped from ccp.toml.
 * 21:00 **Fix**: Unlink stale ccp source directory symlinks in ~/.ccp/hub/ before mise dot apply in dot:update via mise/scripts/dot-pre-apply.py.
 * 20:50 **Fix**: Handle force-pushed origin/main cleanly in dot-pull.sh without replaying rewritten commits or dropping local commits.

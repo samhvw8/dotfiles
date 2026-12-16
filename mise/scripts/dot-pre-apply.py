@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Remove stale ccp source symlinks in ~/.ccp/hub/ no longer in ccp.toml.
+"""Remove stale ccp source symlinks in ~/.ccp/hub/ no longer matching ccp.toml.
 
-When a hub item is dropped from a ccp source or moved into
-~/.dotfiles/home/.ccp/hub/ (managed by mise symlink-each), the old directory
-symlink into ~/.ccp/sources/ stays behind and blocks `mise dot apply`. Unlink
-it first when:
+When a hub item is dropped from a ccp source, moved to a different source, or
+moved into ~/.dotfiles/home/.ccp/hub/ (managed by mise symlink-each), the old
+directory symlink into ~/.ccp/sources/ stays behind and can block `mise dot
+apply` or shadow the new source. Unlink it first when:
   1. ~/.ccp/hub/<kind>/<name> is a symlink whose target lies inside ~/.ccp/sources/, and
-  2. <kind>/<name> is no longer listed under [sources.*.installed] in ccp.toml.
+  2. <kind>/<name> is not listed under [sources.*.installed] in ccp.toml, or its
+     symlink target does not lie inside that source's configured path.
 """
 import os
 import tomllib
@@ -16,8 +17,9 @@ REPO = os.environ.get("DOTFILES_REPO") or os.path.join(HOME, ".dotfiles")
 
 
 def main():
-    hub = os.path.join(HOME, ".ccp", "hub")
-    sources_root = os.path.normpath(os.path.join(HOME, ".ccp", "sources"))
+    ccp_dir = os.path.normpath(os.path.join(HOME, ".ccp"))
+    hub = os.path.join(ccp_dir, "hub")
+    sources_root = os.path.join(ccp_dir, "sources")
     ccp_toml = os.path.join(REPO, "home", ".ccp", "ccp.toml")
 
     if not os.path.isdir(hub) or not os.path.isfile(ccp_toml):
@@ -25,7 +27,13 @@ def main():
 
     with open(ccp_toml, "rb") as f:
         sources = tomllib.load(f).get("sources", {})
-    installed = {item for s in sources.values() for item in s.get("installed", [])}
+
+    expected_source = {}
+    for s in sources.values():
+        src_path = s.get("path")
+        src_dir = os.path.normpath(os.path.join(ccp_dir, src_path)) if src_path else None
+        for item in s.get("installed", []):
+            expected_source[item] = src_dir
 
     for kind in sorted(os.listdir(hub)):
         kind_dir = os.path.join(hub, kind)
@@ -42,8 +50,10 @@ def main():
             if not resolved.startswith(sources_root + os.sep):
                 continue
             rel = f"{kind}/{name}"
-            if rel in installed:
-                continue
+            if rel in expected_source:
+                want_dir = expected_source[rel]
+                if want_dir is None or resolved.startswith(want_dir + os.sep):
+                    continue
             os.unlink(path)
             print(f"Removed stale ccp source link ~/.ccp/hub/{rel}")
 
