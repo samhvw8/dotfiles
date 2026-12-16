@@ -46,7 +46,7 @@ Defined in `mise/conf.d/dotfiles.toml`, so they run from any directory.[^conf]
 | Task | Does |
 |------|------|
 | `mise run dot:save` | Runs `dot:check`, `git add -A`, commits with a chezmoi-style message (`Update .zshrc Add …`); never pushes[^save] |
-| `mise run dot:pull` | Pulls `main` from origin. On `main` it rebases local `dot:save` commits on top and autostashes uncommitted edits; on any other branch it fast-forwards `main` without switching, and refuses a non-fast-forward[^pull] |
+| `mise run dot:pull` | Pulls `main` from origin. On `main` it rebases only local `dot:save` commits on top (using `old_origin` or `--fork-point` so force-pushed upstream commits are dropped, not replayed) and autostashes uncommitted edits; on any other branch it updates `main` without switching when `main` has no unpushed commits, and refuses otherwise[^pull] |
 | `mise run dot:push` | Runs `dot:check` and `dot:pull`, lists the commits not yet on origin, then pushes `main`. Uncommitted edits stay local; it says so and points at `dot:save`[^push] |
 | `mise run dot:cd` | Starts `$SHELL` in `~/.dotfiles`; `exit` returns to the previous shell. A task runs in a child process and cannot change the calling shell's directory, so it opens a nested shell instead[^conf] |
 | `mise run dot:add <path>…` | Moves each path from `~` into `home/`, `git add`s it, runs `mise dot apply`, then `dot:check`[^add] |

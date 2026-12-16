@@ -23,7 +23,7 @@ commit = 'ddb8f8d2a0ba1b73f23431b5f03c80a3dfc6a108'
 commit = '456d9e0d3e2d84c748bb143c6ca3d90c45e16213'
 
 [sources.'morluto/rea']
-commit = '83ebdb91905d5f70ca758ea9b91af0d1307701b0'
+commit = 'cb74e31f6dd364a7b971ac908bba7fa30b4e1cbe'
 
 [sources.'pbakaus/impeccable']
 commit = '637e3adaa1adc72a38bbb80c82e1f200f239ceec'

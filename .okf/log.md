@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-16
+* 20:50 **Fix**: Handle force-pushed origin/main cleanly in dot-pull.sh without replaying rewritten commits or dropping local commits.
 * 20:17 **Fix**: Clear folder-local git identity and GitHub credential overrides in dot:save, dot:pull, and dot:push via mise/scripts/dot-git.sh so dotfiles always uses the main account.
 * 19:47 **Update**: agent-teams-send-gate (growtrics profile): chat send and message send pass without a question when the text in the command starts with "Sam's Agent:" (Sam, 16 Dec 2026). A send without that prefix, or with text the command does not show, still asks, and so do edit, delete, reaction and upload. Quote detection now strips whole quoted strings, so the apostrophe in "Sam's" cannot hide a second send. rules/agent-teams.md and the agent-teams skill still ask for approval on every write; that edit waits for Sam. Runs: nothing new.
 
