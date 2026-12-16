@@ -13,6 +13,9 @@ sources:
   - id: save
     resource: https://github.com/samhvw8/dotfiles/blob/main/mise/scripts/dot-save.sh
     title: dot-save.sh
+  - id: git-helper
+    resource: https://github.com/samhvw8/dotfiles/blob/main/mise/scripts/dot-git.sh
+    title: dot-git.sh
   - id: pull
     resource: https://github.com/samhvw8/dotfiles/blob/main/mise/scripts/dot-pull.sh
     title: dot-pull.sh
@@ -54,6 +57,8 @@ Defined in `mise/conf.d/dotfiles.toml`, so they run from any directory.[^conf]
 | `mise run dot:rm <path>…` | Stops managing each path: links in `~` that point into `home/<path>` become real copies, `home/<path>` is deleted and the deletion staged, and a `[dotfiles]` entry named `~/<path>` is removed[^rm] |
 | `mise run dot:destroy <path>…` | Like `dot:rm`, but deletes the links from `~` instead of copying them. It asks first, and needs `--yes` without a terminal. Files in `~` that are not links into the repository are kept[^rm] |
 | `mise run dot:check` | **Fails** on committed `home/` files that no `[dotfiles]` entry links; **warns** about ccp hub items that are neither source-installed nor in the repository[^check] |
+
+`dot:save`, `dot:pull`, and `dot:push` clear folder-local git identity (`GIT_AUTHOR_*`, `GIT_COMMITTER_*`, `EMAIL`) and GitHub auth (`GH_TOKEN`, `GITHUB_TOKEN`, `GH_HOST`, custom `gh` wrappers on `PATH`) via `mise/scripts/dot-git.sh`[^git-helper], so running them from a work directory still uses the main account.
 
 A path may be given as it lives in `~` or in `home/`; `-n` previews either
 removal. Both refuse `~/.zshrc` and the mise config links, which each install
@@ -122,6 +127,7 @@ Related: [everyday changes](/workflows/everyday-changes.md),
 
 [^conf]: Shared dotfiles config
 [^save]: dot-save.sh
+[^git-helper]: dot-git.sh
 [^pull]: dot-pull.sh
 [^push]: dot-push.sh
 [^rm]: dot-rm.py

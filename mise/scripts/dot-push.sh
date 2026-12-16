@@ -10,19 +10,20 @@ set -euo pipefail
 
 DOTFILES_DIR="$HOME/.dotfiles"
 BRANCH="main"
+source "$DOTFILES_DIR/mise/scripts/dot-git.sh"
 
 python3 "$DOTFILES_DIR/mise/scripts/dot-check.py"
 bash "$DOTFILES_DIR/mise/scripts/dot-pull.sh"
 
-ahead="$(git -C "$DOTFILES_DIR" log --oneline "origin/$BRANCH..$BRANCH")"
+ahead="$(dot_git log --oneline "origin/$BRANCH..$BRANCH")"
 if [ -z "$ahead" ]; then
     echo "Nothing to push: $BRANCH matches origin."
 else
     echo "Pushing to origin/$BRANCH:"
     echo "$ahead"
-    git -C "$DOTFILES_DIR" push origin "$BRANCH"
+    dot_git push origin "$BRANCH"
 fi
 
-if [ -n "$(git -C "$DOTFILES_DIR" status --porcelain)" ]; then
+if [ -n "$(dot_git status --porcelain)" ]; then
     echo "Uncommitted changes stay local; run mise run dot:save to commit them."
 fi

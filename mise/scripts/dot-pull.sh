@@ -10,13 +10,14 @@ set -euo pipefail
 
 DOTFILES_DIR="$HOME/.dotfiles"
 BRANCH="main"
+source "$DOTFILES_DIR/mise/scripts/dot-git.sh"
 
-current="$(git -C "$DOTFILES_DIR" symbolic-ref --short -q HEAD || true)"
+current="$(dot_git symbolic-ref --short -q HEAD || true)"
 if [ "$current" = "$BRANCH" ]; then
-    git -C "$DOTFILES_DIR" pull --rebase --autostash origin "$BRANCH"
+    dot_git pull --rebase --autostash origin "$BRANCH"
 else
     # Refuses a non-fast-forward rather than rewriting the local branch.
-    git -C "$DOTFILES_DIR" fetch origin "$BRANCH:$BRANCH"
+    dot_git fetch origin "$BRANCH:$BRANCH"
     echo "Updated $BRANCH; still on ${current:-a detached HEAD}."
 fi
-git -C "$DOTFILES_DIR" log --oneline -1 "$BRANCH"
+dot_git log --oneline -1 "$BRANCH"
