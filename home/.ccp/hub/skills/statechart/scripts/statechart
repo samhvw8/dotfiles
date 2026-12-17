@@ -1,8 +1,8 @@
 #!/bin/sh
 if [ "${STATECHART_FORCE_BUNDLED:-0}" != "1" ]; then
   eleganchart_bin=$(command -v eleganchart 2>/dev/null || true)
-  if [ -z "$eleganchart_bin" ] && [ -x "$HOME/workspace/tools/eleganchart/bin/eleganchart" ]; then
-    eleganchart_bin="$HOME/workspace/tools/eleganchart/bin/eleganchart"
+  if [ -z "$eleganchart_bin" ] && [ -x "$HOME/workspace/tools/eleganchart/target/release/eleganchart" ]; then
+    eleganchart_bin="$HOME/workspace/tools/eleganchart/target/release/eleganchart"
   fi
   if [ -n "$eleganchart_bin" ]; then
     mode=tla

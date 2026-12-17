@@ -10,7 +10,7 @@ Draw how a TLA+ system moves between states or how a Lean 4 proof works, in the 
 
 ## Run
 
-`scripts/statechart` delegates directly to **`eleganchart`** (`eleganchart tla` / `eleganchart lean`) when `eleganchart` is installed on `PATH` (or at `~/workspace/tools/eleganchart/bin/eleganchart`), adding `--preset`, `--layout`, `--edge-style`, `--density`, `--theme`, and `--profile` support on top of the editorial SVG/HTML renderer. Set `STATECHART_FORCE_BUNDLED=1` or run when `eleganchart` is absent to fall back to bundled `scripts/statechart.ts` with Node 22.18–22.x / 23.6+, Bun 1.1.5+, or Deno 2.0+. The first positional argument picks TLA+ or Lean 4 mode. `--out DIR` must be new or empty in both modes.
+`scripts/statechart` delegates directly to **`eleganchart`** (`eleganchart tla` / `eleganchart lean`) when `eleganchart` is installed on `PATH` (install with `mise use -g github:samhvw8/eleganchart`; fallback `~/workspace/tools/eleganchart/target/release/eleganchart`), adding `--preset`, `--layout`, `--edge-style`, `--density`, `--theme`, and `--profile` support on top of the editorial SVG/HTML renderer. Set `STATECHART_FORCE_BUNDLED=1` or run when `eleganchart` is absent to fall back to bundled `scripts/statechart.ts` with Node 22.18–22.x / 23.6+, Bun 1.1.5+, or Deno 2.0+. The first positional argument picks TLA+ or Lean 4 mode. `--out DIR` must be new or empty in both modes.
 
 ### TLA+ models
 

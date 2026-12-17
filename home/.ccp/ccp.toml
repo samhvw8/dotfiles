@@ -81,6 +81,14 @@ path = 'sources/samhvw8--claude-code-profile'
 ref = 'main'
 installed = ['skills/ccp']
 
+[sources.'samhvw8/eleganchart']
+registry = 'github'
+provider = 'git'
+url = 'https://github.com/samhvw8/eleganchart.git'
+path = 'sources/samhvw8--eleganchart'
+ref = 'main'
+installed = ['skills/eleganchart']
+
 [sources.'samhvw8/okf']
 registry = 'github'
 provider = 'git'

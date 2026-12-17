@@ -86,6 +86,7 @@ herdr = "latest"
 "npm:firebase-tools" = "latest"
 tree-sitter = "latest"
 "github:samhvw8/okf" = { version = "latest", minimum_release_age = "0s" }
+"github:samhvw8/eleganchart" = { version = "latest", minimum_release_age = "0s" }
 fnox = "latest"
 age = "latest"
 "github:dwisiswant0/git-coworktree" = { version = "latest" }
