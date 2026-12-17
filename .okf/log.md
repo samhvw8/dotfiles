@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-17
+* 15:55 **Update**: Made agy custom-agent blocking an opt-in local toggle (agy-custom-agents on|off|status) backed by ~/.gemini/config/.disable-custom-agents; removed global agents symlink from mise/config.toml.
 * 09:26 **Update**: Removed the hook agent-teams-send-gate from the growtrics profile and the hub (Sam, 17 Dec 2026). Teams reads and sends through agent-teams no longer stop for a question. The rule agent-teams.md and the skill still ask the agent to get approval.
 * 00:26 **Update**: Disabled custom subagents in agy by symlinking ~/.gemini/config/agents to mise/empty-dir and adding fail-closed PreToolUse hook agy-no-custom-agents.sh (registered in machine-local ~/.gemini/config/hooks.json) plus agy-tools.md rule guidance.
 

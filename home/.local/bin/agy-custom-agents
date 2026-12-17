@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Toggle custom subagents in Antigravity CLI (agy) on or off locally.
+set -euo pipefail
+
+FLAG="$HOME/.gemini/config/.disable-custom-agents"
+AGENTS_DIR="$HOME/.gemini/config/agents"
+EMPTY_DIR="$HOME/.dotfiles/mise/empty-dir"
+STATE_JSON="$HOME/.ccp/state/agy.json"
+HOOKS_JSON="$HOME/.gemini/config/hooks.json"
+
+usage() {
+  echo "Usage: agy-custom-agents [on|off|status]" >&2
+}
+
+is_hook_registered() {
+  [ -f "$HOOKS_JSON" ] && grep -q 'agy-no-custom-agents\.sh' "$HOOKS_JSON"
+}
+
+check_agents_dir_tracked() {
+  python3 - "$AGENTS_DIR" "$STATE_JSON" <<'PY'
+import json, os, sys
+
+agents_dir, state_json = sys.argv[1], sys.argv[2]
+entries = [e for e in os.listdir(agents_dir) if not e.startswith(".")]
+if not entries:
+    sys.exit(0)
+if not os.path.isfile(state_json):
+    print(f"error: {state_json} missing while {agents_dir} is non-empty ({entries[0]}...)", file=sys.stderr)
+    sys.exit(1)
+with open(state_json) as f:
+    files = json.load(f).get("files", {})
+untracked = [e for e in entries if f"agents/{e}" not in files]
+if untracked:
+    print(f"error: refusing to remove {agents_dir}; untracked files present: {', '.join(untracked)}", file=sys.stderr)
+    sys.exit(1)
+PY
+}
+
+cmd_status() {
+  if [ -f "$FLAG" ]; then
+    echo "Status: OFF (disabled locally)"
+  else
+    echo "Status: ON (enabled)"
+  fi
+  if [ -f "$FLAG" ]; then
+    echo "Flag file: present ($FLAG)"
+  else
+    echo "Flag file: absent ($FLAG)"
+  fi
+  if [ -L "$AGENTS_DIR" ]; then
+    echo "Agents dir: symlink -> $(readlink "$AGENTS_DIR")"
+  elif [ -d "$AGENTS_DIR" ]; then
+    count=$(find "$AGENTS_DIR" -maxdepth 1 -name '*.md' | wc -l | tr -d ' ')
+    echo "Agents dir: directory ($count .md files)"
+  elif [ -e "$AGENTS_DIR" ]; then
+    echo "Agents dir: non-directory file ($AGENTS_DIR)"
+  else
+    echo "Agents dir: missing ($AGENTS_DIR)"
+  fi
+  if is_hook_registered; then
+    echo "Hook registered: yes ($HOOKS_JSON)"
+  else
+    echo "Hook registered: no ($HOOKS_JSON)"
+  fi
+}
+
+cmd_off() {
+  if [ ! -d "$EMPTY_DIR" ]; then
+    echo "error: empty-dir missing at $EMPTY_DIR" >&2
+    exit 1
+  fi
+  mkdir -p "$HOME/.gemini/config"
+
+  if [ -L "$AGENTS_DIR" ]; then
+    target=$(readlink "$AGENTS_DIR")
+    if [ "$target" != "$EMPTY_DIR" ]; then
+      echo "error: $AGENTS_DIR is a symlink to unexpected target '$target'; refusing to overwrite" >&2
+      exit 1
+    fi
+  elif [ -d "$AGENTS_DIR" ]; then
+    check_agents_dir_tracked
+    rm -rf "$AGENTS_DIR"
+    ln -s "$EMPTY_DIR" "$AGENTS_DIR"
+  elif [ -e "$AGENTS_DIR" ]; then
+    echo "error: $AGENTS_DIR exists and is not a directory or symlink" >&2
+    exit 1
+  else
+    ln -s "$EMPTY_DIR" "$AGENTS_DIR"
+  fi
+
+  touch "$FLAG"
+  cmd_status
+  if ! is_hook_registered; then
+    echo "warning: agy-no-custom-agents.sh is not registered in $HOOKS_JSON" >&2
+  fi
+}
+
+cmd_on() {
+  rm -f "$FLAG"
+  if [ -L "$AGENTS_DIR" ]; then
+    target=$(readlink "$AGENTS_DIR")
+    if [ "$target" = "$EMPTY_DIR" ]; then
+      rm "$AGENTS_DIR"
+    else
+      echo "error: $AGENTS_DIR is a symlink to unexpected target '$target'; refusing to remove" >&2
+      exit 1
+    fi
+  fi
+  ccp agy sync
+  cmd_status
+}
+
+case "${1:-status}" in
+  on) cmd_on ;;
+  off) cmd_off ;;
+  status) cmd_status ;;
+  -h|--help) usage ;;
+  *) usage; exit 2 ;;
+esac

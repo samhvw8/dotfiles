@@ -2,6 +2,14 @@
 # Fail-closed agy PreToolUse gate: block define_subagent and any non-built-in invoke_subagent TypeName.
 set -euo pipefail
 
+FLAG_FILE="$HOME/.gemini/config/.disable-custom-agents"
+
+# Opt-in gate: allow everything unless disabled locally (or bypassed for one session).
+if [ "${AGY_ALLOW_CUSTOM_AGENTS:-0}" = "1" ] || [ ! -f "$FLAG_FILE" ]; then
+  echo '{"decision":"allow"}'
+  exit 0
+fi
+
 deny() {
   local msg="$1"
   if command -v jq >/dev/null 2>&1; then
