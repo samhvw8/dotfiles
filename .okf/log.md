@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-17
+* 22:08 **Update**: Fixed cross-platform zstat mtime check in home/.zshrc claude() and updated zi fork base from next to main in zsh-plugin-forks.md
 * 16:15 **Update**: Install github:samhvw8/eleganchart via mise and skills/eleganchart via ccp; sync statechart fallback and ~/AGENTS.md
 * 15:55 **Update**: Made agy custom-agent blocking an opt-in local toggle (agy-custom-agents on|off|status) backed by ~/.gemini/config/.disable-custom-agents; removed global agents symlink from mise/config.toml.
 * 09:26 **Update**: Removed the hook agent-teams-send-gate from the growtrics profile and the hub (Sam, 17 Dec 2026). Teams reads and sends through agent-teams no longer stop for a question. The rule agent-teams.md and the skill still ask the agent to get approval.

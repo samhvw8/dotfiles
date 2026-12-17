@@ -25,7 +25,7 @@ tested, upstream PR plan) are documented in the forks' own bundle.[^oss-bundle]
 | fzf-tab | Aloxaf/fzf-tab | samhvw8/fzf-tab, `perf` | `~/workspace/oss/zsh/fzf-tab` | zi: `ver"perf" samhvw8/fzf-tab` → `~/.zi/plugins/samhvw8---fzf-tab` |
 | F-Sy-H | z-shell/F-Sy-H | samhvw8/F-Sy-H, `perf` | `~/workspace/oss/zsh/F-Sy-H` | zi: `ver"perf" samhvw8/F-Sy-H` → `~/.zi/plugins/samhvw8---F-Sy-H` |
 | zsh-autosuggestions | zsh-users/zsh-autosuggestions | samhvw8/zsh-autosuggestions, `perf` | `~/workspace/oss/zsh/zsh-autosuggestions` | zi: `ver"perf" samhvw8/zsh-autosuggestions` |
-| zi | z-shell/zi | samhvw8/zi, `perf` (based on upstream `next`) | `~/workspace/oss/zsh/zi` | `~/.zi/bin` checked out on local branch `perf` tracking remote `sam` |
+| zi | z-shell/zi | samhvw8/zi, `perf` (based on upstream `main`) | `~/workspace/oss/zsh/zi` | `~/.zi/bin` checked out on local branch `perf` tracking remote `sam` |
 
 The three plugins are switched in `.zshrc` (the block marked `TEMP`).[^zshrc]
 zi is switched in its own git clone, because `.zshrc` only sources
