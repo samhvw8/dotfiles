@@ -1,6 +1,6 @@
 ---
 name: parallax-cli
-description: Call Parallax retrieval tools from the shell with `parallax call` — web search, bot-protected page fetch, forum and social search down to the comments, Reddit, X, trending, feeds, paper full text. Use in omp and agy (they have no Parallax MCP server) whenever a task needs web or social data, including inside omp's `eval`. In Claude Code, use the claude.ai Parallax connector (`mcp__claude_ai_Parallax__*`) instead.
+description: Call Parallax retrieval tools from the shell with `parallax call` — web search, bot-protected page fetch, 35+ forum and social platforms down to the comments (YouTube transcripts/channels, TikTok, Instagram, Threads, Reddit, X, Steam, custom XenForo/Discuz/Discourse forums), people search and LinkedIn/email enrichment, trending, feeds, and paper full text. Use in omp and agy (they have no Parallax MCP server) whenever a task needs web, people, or social data, including inside omp's `eval`. In Claude Code, use the claude.ai Parallax connector (`mcp__claude_ai_Parallax__*`) instead.
 ---
 
 # Parallax from the shell
@@ -14,7 +14,7 @@ If `parallax` is not on `PATH`, tell the user these steps. Don't edit their conf
 
 1. Install it with mise. Add this to `~/.config/mise/config.toml` under `[tools]`, then run `mise install`:
    ```toml
-   "http:parallax" = { version = "2026.11.12", url = 'https://dl.3cxo.work/parallax/{{ version }}/parallax-{{ version }}-{{ os() }}-{{ arch() }}.zip' }
+   "http:parallax" = { version = "2026.12.18.1", url = 'https://dl.3cxo.work/parallax/{{ version }}/parallax-{{ version }}-{{ os() }}-{{ arch() }}.zip' }
    ```
    Builds exist for macOS arm64, Linux x64 and Linux arm64.
 2. Point it at the hosted scraper with a personal key from the Parallax console (ask the owner for one):
@@ -53,6 +53,29 @@ Exit codes: `0` ok · `1` the tool answered with an error (text on stderr) · `2
   the source, don't retry the same call in a loop.
 - The binary reads its keys from the environment (mise global config). A "missing … key" error means
   the environment lacks that variable: report it, don't invent a value.
+
+## Tool & platform quick-reference
+
+Check exact schemas and valid names with `parallax resources parallax://social/platforms` and
+`parallax resources parallax://search/engines`.
+
+- **`people_search` / `people_enrich`:** `people_search` takes a plain-English `description` (~30–60s)
+  **or** structured LinkedIn filters (`title`, `company`, `location`, `keywords`) — pass one mode, not
+  both. `people_enrich` returns LinkedIn profile and/or verified work email from a LinkedIn `url` or
+  `first_name` + `last_name` + `company_domain`.
+- **`social_search` / `social_thread` (35+ platforms):**
+  - `youtube` — InnerTube video search, channel feeds via `author` (`@handle`, URL, or `UC…`), and
+    `social_thread` returning the video `[Transcript]` plus top comments.
+  - `tiktok` — search, `author` feeds, and `social_thread` with comments + transcript.
+  - `instagram` — keyword search, `author` feeds (async polling ~35s), and `social_thread` with
+    `images` carousel attachment.
+  - `steam` — game/app search works fast; `appreviews` (`social_thread`) may hit a bot wall from
+    datacenter IPs.
+  - Instance forums (`discourse`, `lemmy`, `mastodon`, `xenforo`, `discuz`) — **must** pass `base_url`
+    (some Cloudflare-walled threads or CN Discuz boards still challenge non-CN datacenter IPs).
+- **Zero-spend fallbacks:** `web_search` supports `engines: ["tinyfish"]` (and uses TinyFish automatically
+  when a tag fan-out returns 0 hits), `fetch_page` escalates to TinyFish when direct/stealth tiers fail,
+  and the Reddit tools fall back through Monid on upstream blocks.
 
 ## In omp: batch inside `eval`
 

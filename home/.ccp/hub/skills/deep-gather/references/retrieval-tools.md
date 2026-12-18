@@ -19,14 +19,15 @@ Knowledge base for web retrieval MCP servers and APIs. Use this to understand wh
 ## Parallax MCP: pass `focus`
 
 When Parallax tools are present (`mcp__claude_ai_Parallax__*` in Claude Code, `parallax call <tool>` in `omp` and agy), they reach comment-level discussion
-(Reddit, HN, 26 forum/social platforms incl. V2EX, Zhihu, Weibo, Dcard, PTT) that
+(Reddit, HN, 35+ forum/social platforms incl. YouTube channels/transcripts, TikTok, Instagram, Threads, V2EX, Zhihu, Weibo, Dcard, PTT, Steam, and XenForo/Discuz/Discourse forums via `base_url`) that
 the search tools above cannot. Their output is your context budget, so:
 
 | Call | Add |
 |------|-----|
-| `web_search`, `search_reddit`, `browse_subreddit`, `social_search`, `find_discussions`, `twitter_search`, `bluesky_search`, `get_feed_items` | `focus: "<the research question, one line>"` |
+| `web_search`, `search_reddit`, `browse_subreddit`, `social_search`, `twitter_search`, `get_feed_items`, `people_search` | `focus: "<the research question, one line>"` |
 | `get_comments`, `get_post`, `social_thread` | `focus` too — the thread comes back as the matching comments plus their parents |
 | `fetch_page`, `batch_fetch` | `query` instead (same judge, returns only the relevant passages) |
+| `people_enrich` | LinkedIn profile and/or verified work email from LinkedIn `url` or `first_name` + `last_name` + `company_domain` (no `focus`) |
 
 - `focus` is a topic in plain words, not the search keywords: `"real-world latency of X under load"`, not `"X benchmark"`.
 - With `focus`, `limit` means that many *relevant* items; the header says `kept N of M`.
@@ -38,7 +39,7 @@ the search tools above cannot. Their output is your context budget, so:
 
 ```
 Fetch MCP        — simple pages (built-in)
-TinyFish MCP     — search (5/min) + JS-rendered fetch (25/min)
+TinyFish MCP     — search (5/min) + JS-rendered fetch (25/min; already built into Parallax via `engines: ["tinyfish"]` and automatic `web_search`/`fetch_page` fallback)
 Playwright MCP   — browser automation (MIT)
 Exa              — 1K semantic searches/mo
 ```

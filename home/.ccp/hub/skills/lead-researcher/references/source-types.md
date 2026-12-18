@@ -31,6 +31,7 @@ Searchable sources beyond GitHub, by domain, with how to query each. Pick the st
 | Consultancies | McKinsey, BCG, Bain, Deloitte insights pages |
 | Market data | Statista, CB Insights, Crunchbase, PitchBook |
 | Filings | SEC EDGAR (10-K/10-Q), annual reports, investor decks |
+| People / Experts | Parallax `people_search` (plain-English description OR LinkedIn filters, not both) and `people_enrich` (profile / verified work email) |
 
 ## Product / Consumer / Reviews
 
@@ -39,6 +40,7 @@ Searchable sources beyond GitHub, by domain, with how to query each. Pick the st
 | Software reviews | G2, Capterra, TrustRadius, Trustpilot |
 | App stores | Apple App Store, Google Play (ratings + reviews) |
 | Launch / buzz | Product Hunt, Reddit (subreddit-specific), YouTube reviews |
+| Forums & video reviews | Parallax `social_search` + `social_thread` across `youtube` (channels + `[Transcript]`), `tiktok`, `steam` (game search), and `xenforo` / `discuz` / `discourse` forums (`base_url` required) |
 | Comparison | "X vs Y" sites — verify, often affiliate-biased |
 
 ## Data / Statistics

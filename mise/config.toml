@@ -71,7 +71,7 @@ rclone = "latest"
 "github:samhvw8/paperhunt" = { version = "latest", minimum_release_age = "0s" }
 "github:samhvw8/termctl" = { version = "latest", minimum_release_age = "0s" }  # termctl + harness-ops, used by the agent-ops skill (~/workspace/tools/termctl)  # multi-source paper search, downloader & replication bundler (~/workspace/tools/paperhunt)
 # Parallax CLI for omp and agy (parallax-cli skill), from dl.3cxo.work; bump the pin after `make release-cli` in ~/workspace/tools/parallax
-"http:parallax" = { version = "2026.11.12", url = 'https://dl.3cxo.work/parallax/{{ version }}/parallax-{{ version }}-{{ os() }}-{{ arch() }}.zip' }
+"http:parallax" = { version = "2026.12.18.1", url = 'https://dl.3cxo.work/parallax/{{ version }}/parallax-{{ version }}-{{ os() }}-{{ arch() }}.zip' }
 "aqua:ast-grep/ast-grep" = "latest"
 lima = "latest"
 podman = { version = "latest", os = ["macos"] }  # podman-remote; its VM runs on vfkit + gvproxy below (helper_binaries_dir in ~/.config/containers/containers.conf, per Mac)
