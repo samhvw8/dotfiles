@@ -49,7 +49,7 @@ One file holds the whole run: its rules, the state of each lead, and what waits 
 receptionist's agent note (`memory.md`), so it lives with the other notes:
 `~/.local/state/agent-ops/agents/<project>/receptionist.md`.
 
-- **One writer:** only the receptionist edits it. Leads report with `harness-ops report`; you copy
+- **One writer:** only the receptionist edits it. Leads report milestones with `harness-ops report "..." --notify`; you copy
   what matters into the note.
 - **A snapshot, not a log.** Replace a lead's section when its state changes. Delete it when its scope
   is detached and accepted. Stay under about 80 lines. History stays in the journal (`harness-ops log`).
@@ -141,7 +141,7 @@ termctl enforces the depth through `--sub-depth` (exit 6). Models come from `ros
 |---|---|---|---|---|
 | 0 | Receptionist: this session, in any harness | root | Never started | Only short reads and coordination (## Coordinators): intake, routing, `ls`/`scope ls`/`read`, attaching area leads, `answer`/`deny` on safe in-brief dialogs, a worker or verifier in the special case, `--accept-trust` on every `spawn`/`task new` (it only trusts folders under the user's trust roots) |
 | 1 | `advisor` (review and drift audits) | `1` | `attach` | Plans, specs, review, `progress.md` drift audits, spawning `deep` when truly blocked. Read-only unless the brief grants edits |
-| 1 | Area lead (one workstream) | `1` | `attach <pane> --name <area> --sub-depth 1` | Coordinates one area (## Coordinators): splits the request, starts tier 2 workers and verifiers by its worktype, keeps them going and checks them, reports milestones with `harness-ops report` |
+| 1 | Area lead (one workstream) | `1` | `attach <pane> --name <area> --sub-depth 1` | Coordinates one area (## Coordinators): splits the request, starts tier 2 workers and verifiers by its worktype, keeps them going and checks them, reports milestones with `harness-ops report "..." --notify` |
 | 2 | Worker (`builder` or `fast`) | `0` | `task new` | Works inside the brief's scope fence, keeps `progress.md` when required, reports with `task done` |
 | 2 | Verifier (`fast` or `builder`) | `0` | `task new` / `--reuse` | Runs the external check on its slice; reports pass or fail with the raw output |
 | 2 | `deep` (advisor only) | `0` | `task new` | Settles one narrowed deadlock, high-stakes trade-off, or second-family audit; closed after the verdict |

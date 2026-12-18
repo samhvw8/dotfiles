@@ -63,7 +63,7 @@ History: harness-ops log --scope <name>
 ## Mandate
 - Owns: <what this agent is responsible for>
 - Not mine: <what it must not touch or chase>
-- Report: harness-ops report "<one line>" at each milestone
+- Report: harness-ops report "<one line>" --notify at each milestone (omit --notify for silent progress)
 
 ## Standing rules
 - <conventions, commands, checks this area needs; learned the hard way>
