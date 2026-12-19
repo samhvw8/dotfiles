@@ -18,7 +18,7 @@
 # Every file committed under these home/ directories is linked to the same path
 # under ~. Each directory is its own entry: a single "~" entry makes mise walk
 # the whole home directory (minutes, with ~/workspace) on every status or apply.
-"~/.ccp" = { source = "~/.dotfiles/home/.ccp", mode = "symlink-each", manifest = "git" }
+"~/.hordo" = { source = "~/.dotfiles/home/.hordo", mode = "symlink-each", manifest = "git" }
 "~/.config" = { source = "~/.dotfiles/home/.config", mode = "symlink-each", manifest = "git" }
 "~/.local/bin" = { source = "~/.dotfiles/home/.local/bin", mode = "symlink-each", manifest = "git" }
 "~/.omp/agent" = { source = "~/.dotfiles/home/.omp/agent", mode = "symlink-each", manifest = "git" }
@@ -123,21 +123,21 @@ description = "Show uncommitted changes in ~/.dotfiles and dotfiles waiting to b
 run = ["mise dot diff", "git -C $HOME/.dotfiles diff HEAD"]
 
 [tasks."dot:update"]
-description = "Pull the latest main, link new dotfiles, install new tools, fetch ccp source skills and check the result"
+description = "Pull the latest main, link new dotfiles, install new tools, fetch hordo source skills and check the result"
 tools = { python = "3.11" }
 run = [
   "bash $HOME/.dotfiles/mise/scripts/dot-pull.sh",
   # Pull optional private overlay repository when cloned on this machine.
   "if [ -d \"$HOME/.dotfiles-private/.git\" ]; then if [ \"$(git -C \"$HOME/.dotfiles-private\" symbolic-ref --short -q HEAD || true)\" = \"main\" ]; then git -C \"$HOME/.dotfiles-private\" pull --rebase --autostash origin main; else git -C \"$HOME/.dotfiles-private\" fetch origin main:main; fi; fi",
-  # Unlink stale ccp source directory symlinks for items that moved into home/.ccp/hub/ so apply can replace them.
+  # Unlink stale hordo source directory symlinks for items that moved into home/.hordo/hub/ so apply can replace them.
   "python3 $HOME/.dotfiles/mise/scripts/dot-pre-apply.py",
   "mise dot apply --yes",
   # A pull may bring new keys to the template; add them, commented, to the local file.
   "bash $HOME/.dotfiles/mise/scripts/local-config.sh",
-  # Installs tools the pull added; never upgrades. Runs before ccp bootstrap, which may need a new ccp.
+  # Installs tools the pull added; never upgrades. Runs before hordo bootstrap, which may need a new hordo.
   "mise install",
-  # A pull only brings ccp.toml; skills installed from ccp sources are fetched here.
-  "if command -v ccp >/dev/null; then ccp bootstrap; else echo 'ccp not installed; skipped ccp bootstrap'; fi",
+  # A pull only brings hordo.toml; skills installed from hordo sources are fetched here.
+  "if command -v hordo >/dev/null; then hordo bootstrap; else echo 'hordo not installed; skipped hordo bootstrap'; fi",
   # okf owns its opencode, omp and pi adapters: written from the binary, so they match its version.
   # okf is pinned to latest, so mise install keeps an old binary; upgrade it only when it lacks okf install.
   "if command -v okf >/dev/null; then okf install --help >/dev/null 2>&1 || { echo 'okf has no install command; upgrading okf'; mise up github:samhvw8/okf; }; okf install --harness opencode,omp,pi --yes --force; else echo 'okf not installed; skipped the okf adapters'; fi",
@@ -145,7 +145,7 @@ run = [
 ]
 
 [tasks."dot:up"]
-description = "Upgrade mise itself, every mise tool within its pin, ccp sources, GitHub-installed hub items and cua-driver, then check the result"
+description = "Upgrade mise itself, every mise tool within its pin, hordo sources, GitHub-installed hub items and cua-driver, then check the result"
 tools = { python = "3.11" }
 run = "bash $HOME/.dotfiles/mise/scripts/dot-up.sh"
 
@@ -154,12 +154,12 @@ description = "Scaffold ~/.config/mise/config.local.toml from the template, add 
 run = "bash $HOME/.dotfiles/mise/scripts/local-config.sh"
 
 [tasks."dot:check"]
-description = "Check that every file in home/ is linked; list ccp hub items missing from the repository"
+description = "Check that every file in home/ is linked; list hordo hub items missing from the repository"
 tools = { python = "3.11" }
 run = "python3 $HOME/.dotfiles/mise/scripts/dot-check.py"
 
 # okf (github:samhvw8/okf): keep the search cache out of bundles, and point
-# okf init at the skill's templates (installed by ccp from samhvw8/okf).
+# okf init at the skill's templates (installed by hordo from samhvw8/okf).
 [env]
 OKF_CACHE_DIR = "{{env.HOME}}/.cache/okf"
-OKF_TEMPLATES = "{{env.HOME}}/.ccp/hub/skills/okf/templates"
+OKF_TEMPLATES = "{{env.HOME}}/.hordo/hub/skills/okf/templates"

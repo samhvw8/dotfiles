@@ -1,5 +1,5 @@
-# Written by ccp: the version each source in ccp.toml is locked to.
-# Do not edit by hand; 'ccp source update' (or 'ccp project update' for a project) moves it.
+# Written by hordo: the version each source in hordo.toml is locked to.
+# Do not edit by hand; 'hordo source update' (or 'hordo project update' for a project) moves it.
 
 version = 1
 
@@ -28,11 +28,11 @@ commit = '0434092f0ed5365db1a312439eb61d3d9ec790a1'
 [sources.'pbakaus/impeccable']
 commit = 'e27f603ee6259fd7a7bc1429b9006a1bb3f16bca'
 
-[sources.'samhvw8/claude-code-profile']
-commit = 'b5dc102c4c64e4d938c8fcb758cad958bec56122'
-
 [sources.'samhvw8/eleganchart']
 commit = '9d51b3edde84c4f5605547e1161974cdd06f66d6'
+
+[sources.'samhvw8/harness-ordo']
+commit = '074aa2325c50868300a122715e1e5bb075f1c2a1'
 
 [sources.'samhvw8/okf']
 commit = '055018e1660add99abd7d025ad92184809bd5b61'

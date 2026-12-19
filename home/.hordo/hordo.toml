@@ -73,14 +73,6 @@ path = 'sources/pbakaus--impeccable'
 ref = 'main'
 installed = ['skills/impeccable', 'agents/impeccable-manual-edit-applier.md', 'agents/impeccable-asset-producer.md', 'agents/impeccable-documenter.md', 'agents/impeccable-finish-reviewer.md']
 
-[sources.'samhvw8/claude-code-profile']
-registry = 'github'
-provider = 'git'
-url = 'https://github.com/samhvw8/claude-code-profile.git'
-path = 'sources/samhvw8--claude-code-profile'
-ref = 'main'
-installed = ['skills/ccp']
-
 [sources.'samhvw8/eleganchart']
 registry = 'github'
 provider = 'git'
@@ -88,6 +80,14 @@ url = 'https://github.com/samhvw8/eleganchart.git'
 path = 'sources/samhvw8--eleganchart'
 ref = 'main'
 installed = ['skills/eleganchart']
+
+[sources.'samhvw8/harness-ordo']
+registry = 'github'
+provider = 'git'
+url = 'https://github.com/samhvw8/harness-ordo.git'
+path = 'sources/samhvw8--harness-ordo'
+ref = 'main'
+installed = ['skills/hordo']
 
 [sources.'samhvw8/okf']
 registry = 'github'

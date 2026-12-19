@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$HOME/.ccp/hub/skills/impeccable/scripts/impeccable\" hook",
+            "command": "\"$HOME/.hordo/hub/skills/impeccable/scripts/impeccable\" hook",
             "timeout": 5
           }
         ]
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$HOME/.ccp/hub/skills/impeccable/scripts/impeccable\" hook",
+            "command": "\"$HOME/.hordo/hub/skills/impeccable/scripts/impeccable\" hook",
             "timeout": 5
           }
         ]
@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$HOME/.ccp/hub/skills/impeccable/scripts/impeccable\" hook",
+            "command": "\"$HOME/.hordo/hub/skills/impeccable/scripts/impeccable\" hook",
             "timeout": 30
           }
         ]

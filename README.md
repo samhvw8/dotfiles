@@ -32,8 +32,8 @@ curl -L https://raw.githubusercontent.com/samhvw8/dotfiles/main/setup.sh | bash 
    needs sudo) only when a package is missing, so an up-to-date machine needs no
    password.
 
-Then open a new shell. On a full install, run `ccp bootstrap` to fetch the
-Claude Code skills installed from ccp sources; only the ccp hub items created
+Then open a new shell. On a full install, run `hordo bootstrap` to fetch the
+agent skills installed from hordo sources; only the hordo hub items created
 by hand are stored here.
 
 ## Layout
@@ -72,15 +72,15 @@ done, so it is safe to run again at any time:
 
 Dotfiles are linked like this:
 
-- Files under `home/.ccp`, `home/.config` and `home/.local/bin` are linked one
+- Files under `home/.hordo`, `home/.config` and `home/.local/bin` are linked one
   by one. Other files in those directories on the machine are left alone.
 - Each file directly in `home/` has its own entry in `mise/conf.d/dotfiles.toml`.
 - `~/.zshrc` links to `.zshrc` on full installs and `.zshrc_minimal` on minimal
   ones.
-- `~/.claude` belongs to ccp, which repoints it on `ccp use -g <profile>`, so
+- `~/.claude` belongs to hordo, which repoints it on `hordo use -g <profile>`, so
   mise does not manage it. Bootstrap only creates it, with
-  `ccp use -g default`, when it does not exist. An existing `~/.claude`
-  directory is left alone; `ccp init` moves it into ccp.
+  `hordo use -g default`, when it does not exist. An existing `~/.claude`
+  directory is left alone; `hordo init` moves it into hordo.
 - `~/.gitconfig` is not linked, because git and `gh` write to it. mise manages
   two marked blocks inside it: your identity from `config.local.toml`, and an
   include of `~/.base.gitconfig`.
@@ -96,11 +96,11 @@ mise run dot:cd            # open a shell in ~/.dotfiles (exit to return)
 mise run dot:status        # unapplied dotfiles and uncommitted changes
 mise run dot:diff          # uncommitted changes and dotfiles waiting to be applied
 mise run dot:update        # dot:pull, link new dotfiles, install new tools
-mise run dot:up            # upgrade mise, its tools, ccp sources and hub items
+mise run dot:up            # upgrade mise, its tools, hordo sources and hub items
 mise run dot:rm <path>     # stop managing a path; ~ keeps a real copy
 mise run dot:destroy <path> # delete a path from ~ and the repository
 mise run dot:add <path>    # store a file or directory from ~ and link it
-mise run dot:check         # find unlinked files and unsaved ccp hub items
+mise run dot:check         # find unlinked files and unsaved hordo hub items
 mise bootstrap --dry-run   # preview the whole machine setup
 mise bootstrap             # packages, repos, dotfiles and tools
 ```
@@ -126,7 +126,7 @@ mise run dot:add ~/.config/foo/config.toml
 mise run dot:save
 ```
 
-Files inside `home/.ccp`, `home/.config` and `home/.local/bin` are picked up
+Files inside `home/.hordo`, `home/.config` and `home/.local/bin` are picked up
 automatically. A file directly in `home/`, or a new top-level directory, also
 needs an entry in `mise/conf.d/dotfiles.toml`; `dot:add` and the pre-commit
 hook fail until it has one.
@@ -155,17 +155,17 @@ mise gets its GitHub token by running `gh auth token` itself
 mise run dot:update   # pull, link, install new tools; `mise bootstrap` when packages or hooks changed
 ```
 
-### ccp hub items
+### hordo hub items
 
-The ccp hub and profiles live in `home/.ccp`. Skills installed from ccp sources
-are not stored here; `ccp bootstrap` fetches them. A hub item you create by
+The hordo hub and profiles live in `home/.hordo`. Skills installed from hordo sources
+are not stored here; `hordo bootstrap` fetches them. A hub item you create by
 hand is only on that machine until you store it; `dot:check` lists such items:
 
 ```bash
-mise run dot:add ~/.ccp/hub/skills/my-skill
+mise run dot:add ~/.hordo/hub/skills/my-skill
 ```
 
-`ccp bootstrap --push` wrote to chezmoi, which is no longer used; `dot:add`
+`hordo bootstrap --push` wrote to chezmoi, which is no longer used; `dot:add`
 replaces it.
 
 ### Migrate a machine that still uses chezmoi

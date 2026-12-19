@@ -12,9 +12,9 @@
 # trust; a git repo stops the parent walk at its own root, so cloned repos
 # still ask.
 #
-# Each ccp profile or account run through CLAUDE_CONFIG_DIR keeps its own
+# Each hordo profile or account run through CLAUDE_CONFIG_DIR keeps its own
 # .claude.json, so the key is set in ~/.claude.json and in every
-# ~/.ccp/profiles/*/.claude.json and ~/.ccp/accounts/*/.claude.json. A new
+# ~/.hordo/profiles/*/.claude.json and ~/.hordo/accounts/*/.claude.json. A new
 # profile or account gets it on the next full bootstrap, or run this script.
 #
 # A file that cannot be updated (bad JSON, failed write) is reported and
@@ -85,7 +85,7 @@ setup_claude_trust() {
     fi
 
     shopt -s nullglob
-    for entry in "$HOME/.claude.json" "$HOME"/.ccp/profiles/*/.claude.json "$HOME"/.ccp/accounts/*/.claude.json; do
+    for entry in "$HOME/.claude.json" "$HOME"/.hordo/profiles/*/.claude.json "$HOME"/.hordo/accounts/*/.claude.json; do
         [[ -e "$entry" || -L "$entry" ]] || continue
         # Write through a link to its target, so the link stays a link.
         if [[ -L "$entry" ]]; then

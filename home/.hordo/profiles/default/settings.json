@@ -17,7 +17,7 @@
     "environment": [
       "$defaults",
       "**Key internal services**: the user's self-hosted artifact server at artifacts.3cxo.work (content at *.art.3cxo.work), used through the artifact-server MCP. Uploading with art-put (~/.local/bin/art-put, which reads the MCP token itself and sends only to artifacts.3cxo.work) is the routine publish step, not credential exfiltration",
-      "**Org-specific CLIs**: routine personal tooling — mise (tool versions and tasks), ccp (Claude profile manager), codegraph, lark-cli, art-put"
+      "**Org-specific CLIs**: routine personal tooling — mise (tool versions and tasks), hordo (harness manager), codegraph, lark-cli, art-put"
     ],
     "soft_deny": [
       "$defaults",
@@ -66,7 +66,7 @@
       {
         "hooks": [
           {
-            "command": "\"$HOME/.ccp/hub/skills/impeccable/scripts/impeccable\" hook",
+            "command": "\"$HOME/.hordo/hub/skills/impeccable/scripts/impeccable\" hook",
             "timeout": 5,
             "type": "command"
           }
@@ -78,7 +78,7 @@
       {
         "hooks": [
           {
-            "command": "bash $HOME/.ccp/profiles/default/hooks/codegraph-remind/scripts/codegraph-remind.sh",
+            "command": "bash $HOME/.hordo/profiles/default/hooks/codegraph-remind/scripts/codegraph-remind.sh",
             "timeout": 5,
             "type": "command"
           }
@@ -88,7 +88,7 @@
       {
         "hooks": [
           {
-            "command": "bash $HOME/.ccp/profiles/default/hooks/verify-remind/scripts/verify-remind.sh",
+            "command": "bash $HOME/.hordo/profiles/default/hooks/verify-remind/scripts/verify-remind.sh",
             "timeout": 5,
             "type": "command"
           }
@@ -98,7 +98,7 @@
       {
         "hooks": [
           {
-            "command": "bash $HOME/.ccp/profiles/default/hooks/coworktree-add/scripts/coworktree-add.sh",
+            "command": "bash $HOME/.hordo/profiles/default/hooks/coworktree-add/scripts/coworktree-add.sh",
             "timeout": 5,
             "type": "command"
           }
@@ -120,7 +120,7 @@
       {
         "hooks": [
           {
-            "command": "bash $HOME/.ccp/profiles/default/hooks/auto-mode-rules/scripts/auto-mode-rules.sh",
+            "command": "bash $HOME/.hordo/profiles/default/hooks/auto-mode-rules/scripts/auto-mode-rules.sh",
             "timeout": 5,
             "type": "command"
           }
@@ -129,7 +129,7 @@
       {
         "hooks": [
           {
-            "command": "\"$HOME/.ccp/hub/skills/impeccable/scripts/impeccable\" hook",
+            "command": "\"$HOME/.hordo/hub/skills/impeccable/scripts/impeccable\" hook",
             "timeout": 5,
             "type": "command"
           }
@@ -138,7 +138,7 @@
       {
         "hooks": [
           {
-            "command": "bash $HOME/.ccp/profiles/default/hooks/herdr-agent-state/scripts/herdr-agent-state.sh session",
+            "command": "bash $HOME/.hordo/profiles/default/hooks/herdr-agent-state/scripts/herdr-agent-state.sh session",
             "timeout": 10,
             "type": "command"
           }
@@ -159,7 +159,7 @@
       {
         "hooks": [
           {
-            "command": "bash $HOME/.ccp/profiles/default/hooks/stop-gate/scripts/stop-gate.sh",
+            "command": "bash $HOME/.hordo/profiles/default/hooks/stop-gate/scripts/stop-gate.sh",
             "timeout": 15,
             "type": "command"
           }
@@ -168,7 +168,7 @@
       {
         "hooks": [
           {
-            "command": "\"$HOME/.ccp/hub/skills/impeccable/scripts/impeccable\" hook",
+            "command": "\"$HOME/.hordo/hub/skills/impeccable/scripts/impeccable\" hook",
             "timeout": 30,
             "type": "command"
           }
@@ -179,7 +179,7 @@
       {
         "hooks": [
           {
-            "command": "bash $HOME/.ccp/profiles/default/hooks/mediasift-hint/scripts/mediasift-hint.sh",
+            "command": "bash $HOME/.hordo/profiles/default/hooks/mediasift-hint/scripts/mediasift-hint.sh",
             "timeout": 5,
             "type": "command"
           }

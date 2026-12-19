@@ -38,9 +38,9 @@ change behavior, update the concept that describes it and add an entry to
   `~/.config/mise/config.local.toml`, which is never committed. A new
   `[env]` key also goes, commented out and without its value, into
   `mise/config.local.example.toml`, so `dot:local` offers it to other machines.
-- **Don't let mise manage `~/.claude`.** ccp owns that link.
-  `home/.ccp/hub/` holds only the hub items made by hand; items installed from
-  a source are fetched by `ccp bootstrap`.
+- **Don't let mise manage `~/.claude`.** hordo owns that link.
+  `home/.hordo/hub/` holds only the hub items made by hand; items installed from
+  a source are fetched by `hordo bootstrap`.
 - **Every bootstrap step must be safe to re-run.** Hook scripts skip work that
   is already done.
 - **Scripts run on both macOS (BSD) and Linux (GNU).** Avoid flags such as
@@ -49,7 +49,7 @@ change behavior, update the concept that describes it and add an entry to
 ## Tasks
 
 ```bash
-mise run dot:check         # unlinked files, unsaved ccp hub items
+mise run dot:check         # unlinked files, unsaved hordo hub items
 mise run dot:local         # scaffold config.local.toml, list keys still to fill in
 mise run dot:save          # commit everything with an "Update <file>" message (never pushes)
 mise run dot:pull          # pull main from origin, rebasing local commits
@@ -57,8 +57,8 @@ mise run dot:push          # dot:check, dot:pull, then push main to origin
 mise run dot:cd            # open a shell in ~/.dotfiles
 mise run dot:status        # unapplied dotfiles + uncommitted changes (like chezmoi status)
 mise run dot:diff          # git diff HEAD + mise dot diff
-mise run dot:update        # dot:pull, mise dot apply, dot:local, mise install, ccp bootstrap, okf install (adapters), dot:check
-mise run dot:up            # mise self-update, mise up, ccp source update, ccp hub update --all, okf install (adapters), dot:check
+mise run dot:update        # dot:pull, mise dot apply, dot:local, mise install, hordo bootstrap, okf install (adapters), dot:check
+mise run dot:up            # mise self-update, mise up, hordo source update, hordo hub update --all, okf install (adapters), dot:check
 mise run dot:rm <path>     # stop managing; ~ keeps a real copy (chezmoi forget)
 mise run dot:destroy <path> # delete from ~ and home/ (chezmoi destroy)
 mise run dot:add <path>    # move a path from ~ into home/ and link it back
@@ -67,4 +67,4 @@ mise bootstrap --dry-run   # preview the whole machine setup
 ```
 
 Commit and push without asking, with `mise run dot:push`. This is the standing approval in
-the global instructions (`home/.ccp/profiles/default/CLAUDE.md`); it covers this repository only.
+the global instructions (`home/.hordo/profiles/default/CLAUDE.md`); it covers this repository only.

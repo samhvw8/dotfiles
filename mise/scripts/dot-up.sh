@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # =============================================================================
-# Upgrade mise, mise tools, ccp sources/hub items, okf adapters, and cua-driver,
+# Upgrade mise, mise tools, hordo sources/hub items, okf adapters, and cua-driver,
 # then run dot:check. Runs every independent step so one failure does not skip
 # the rest, and exits non-zero at the end if any step failed.
 # =============================================================================
@@ -24,11 +24,11 @@ run_step "mise up" mise up
 
 # Sources first, so hub items read the newest source checkouts. Both are needed:
 # sources and GitHub-installed hub items update separately.
-if command -v ccp >/dev/null 2>&1; then
-    run_step "ccp source update" ccp source update
-    run_step "ccp hub update --all" ccp hub update --all
+if command -v hordo >/dev/null 2>&1; then
+    run_step "hordo source update" hordo source update
+    run_step "hordo hub update --all" hordo hub update --all
 else
-    echo "ccp not installed; skipped ccp updates"
+    echo "hordo not installed; skipped hordo updates"
 fi
 
 # okf owns its opencode, omp and pi adapters: written from the binary, so they match its version.

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Check that every dotfile in home/ is linked, and list ccp hub items that
+"""Check that every dotfile in home/ is linked, and list hordo hub items that
 exist only on this machine.
 
 Errors (exit 1): a file committed under home/ that no [dotfiles] entry links,
 so `mise dot apply` would silently ignore it.
-Warnings: ccp hub items that are neither installed from a ccp source nor
+Warnings: hordo hub items that are neither installed from a hordo source nor
 stored in this repository; `mise run dot:add <path>` stores one.
 """
 import os
@@ -52,14 +52,14 @@ def unlinked_files():
 
 
 def local_only_hub_items():
-    hub = os.path.join(HOME, ".ccp", "hub")
-    ccp_toml = os.path.join(HOME, ".ccp", "ccp.toml")
-    if not os.path.isdir(hub) or not os.path.isfile(ccp_toml):
+    hub = os.path.join(HOME, ".hordo", "hub")
+    hordo_toml = os.path.join(HOME, ".hordo", "hordo.toml")
+    if not os.path.isdir(hub) or not os.path.isfile(hordo_toml):
         return []
-    with open(ccp_toml, "rb") as f:
+    with open(hordo_toml, "rb") as f:
         sources = tomllib.load(f).get("sources", {})
     installed = {item for s in sources.values() for item in s.get("installed", [])}
-    repo_hub = os.path.join(REPO, "home", ".ccp", "hub")
+    repo_hub = os.path.join(REPO, "home", ".hordo", "hub")
     items = []
     for kind in sorted(os.listdir(hub)):
         kind_dir = os.path.join(hub, kind)
@@ -81,8 +81,8 @@ def main():
         print(f"error: home/{rel} is committed but no [dotfiles] entry links it; "
               f"add an entry to mise/conf.d/dotfiles.toml", file=sys.stderr)
     for rel in local_only_hub_items():
-        print(f"warning: ~/.ccp/hub/{rel} exists only on this machine; "
-              f"store it with: mise run dot:add ~/.ccp/hub/{rel}", file=sys.stderr)
+        print(f"warning: ~/.hordo/hub/{rel} exists only on this machine; "
+              f"store it with: mise run dot:add ~/.hordo/hub/{rel}", file=sys.stderr)
     sys.exit(1 if missing else 0)
 
 

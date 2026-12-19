@@ -359,7 +359,7 @@ backup_existing_targets() {
 }
 
 # A failed tool stops bootstrap at its tools step, so the post-tools hooks
-# (ccp, Claude MCP servers) and later steps have not run either. Its error line
+# (hordo, Claude MCP servers) and later steps have not run either. Its error line
 # is usually hundreds of lines up, so name what is still missing here.
 report_bootstrap_failure() {
     local missing
@@ -368,7 +368,7 @@ report_bootstrap_failure() {
     if [[ -n "$missing" ]]; then
         log_error "Tools that did not install (their error is above, marked with ✗):"
         printf '%s\n' "$missing" | sed 's/^/    /' >&2
-        log_error "Steps after tools (ccp, Claude MCP servers) did not run either."
+        log_error "Steps after tools (hordo, Claude MCP servers) did not run either."
         log_error "Fix the tool in ~/.dotfiles/mise/config.toml (a Python pin with"
         log_error "uvx_args = \"--python 3.x\" fixes most pipx failures), then re-run: mise bootstrap --yes"
     else

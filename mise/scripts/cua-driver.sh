@@ -7,7 +7,7 @@
 # expects it (it relaunches itself with `open -a CuaDriver`). Not a [tools]
 # entry: that would put the app in a mise folder whose path changes with every
 # version. This script upgrades the cask, then does what the cask does not:
-# the ~/.local/bin link, telemetry, the ccp hub skill, the MCP server.
+# the ~/.local/bin link, telemetry, the hordo hub skill, the MCP server.
 # =============================================================================
 
 set -euo pipefail
@@ -15,8 +15,8 @@ set -euo pipefail
 CASK="brew-cask:cuadriver"
 APP_BIN="/Applications/CuaDriver.app/Contents/MacOS/cua-driver"
 BIN="$HOME/.local/bin/cua-driver"
-HUB_SKILL="$HOME/.dotfiles/home/.ccp/hub/skills/cua-driver"
-HUB_LINKS="$HOME/.ccp/hub/skills/cua-driver"
+HUB_SKILL="$HOME/.dotfiles/home/.hordo/hub/skills/cua-driver"
+HUB_LINKS="$HOME/.hordo/hub/skills/cua-driver"
 
 log_info() {
     echo -e "\033[0;34m[INFO]\033[0m $1"
@@ -56,13 +56,13 @@ ln -sfn "$APP_BIN" "$BIN"
 version=$("$BIN" --version | awk '{print $2}')
 log_info "cua-driver $version"
 
-# The ccp hub skill is a copy of the release's skill pack, so it goes stale when
+# The hordo hub skill is a copy of the release's skill pack, so it goes stale when
 # the binary moves on. Replace it with the pack of the installed version. This
 # does not use `cua-driver skills update`: that command also writes links into
-# agent skill folders, which ccp owns.
+# agent skill folders, which hordo owns.
 hub_version=$(sed -n 's/^ *version: *\([0-9][0-9.]*\).*/\1/p' "$HUB_SKILL/SKILL.md" 2>/dev/null | head -n 1)
 if [[ -d "$HOME/.dotfiles/.git" && "$hub_version" != "$version" ]]; then
-    log_info "Updating the ccp hub skill: ${hub_version:-none} -> $version"
+    log_info "Updating the hordo hub skill: ${hub_version:-none} -> $version"
     tag="cua-driver-rs-v$version"
     pack="$tag-skills.tar.gz"
     tmp=$(mktemp -d)
@@ -83,7 +83,7 @@ if [[ -d "$HOME/.dotfiles/.git" && "$hub_version" != "$version" ]]; then
     rm -rf "$HUB_SKILL"
     mkdir -p "$HUB_SKILL"
     cp -R "$tmp/$tag-skills/." "$HUB_SKILL/"
-    # Link the pack into ~/.ccp the way the ~/.ccp entry does (a real folder, one
+    # Link the pack into ~/.hordo the way the ~/.hordo entry does (a real folder, one
     # link per file), and drop links to files the new pack no longer has. Not
     # `mise dot apply`: it covers every entry and stops on any unrelated conflict.
     mkdir -p "$HUB_LINKS"

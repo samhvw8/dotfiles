@@ -2,9 +2,9 @@
 
 # =============================================================================
 # Claude Code profile link (full install, mise bootstrap post-tools hook)
-# ccp owns ~/.claude: `ccp use -g <profile>` repoints it, so mise does not
+# hordo owns ~/.claude: `hordo use -g <profile>` repoints it, so mise does not
 # manage it. This only creates the link when ~/.claude does not exist yet, then
-# fetches the skills installed from ccp sources (listed in ~/.ccp/ccp.toml).
+# fetches the skills installed from hordo sources (listed in ~/.hordo/hordo.toml).
 # =============================================================================
 
 set -euo pipefail
@@ -15,15 +15,15 @@ log_info() {
 
 if [[ -e "$HOME/.claude" || -L "$HOME/.claude" ]]; then
     if [[ ! -L "$HOME/.claude" ]]; then
-        log_info "$HOME/.claude is an existing directory; left as is. Run 'ccp init' to move it into ccp."
+        log_info "$HOME/.claude is an existing directory; left as is. Run 'hordo init' to move it into hordo."
     fi
     exit 0
 fi
 
-if ! command -v ccp >/dev/null 2>&1; then
-    log_info "ccp not installed, skipping ~/.claude setup"
+if ! command -v hordo >/dev/null 2>&1; then
+    log_info "hordo not installed, skipping ~/.claude setup"
     exit 0
 fi
 
-ccp use -g default
-ccp bootstrap
+hordo use -g default
+hordo bootstrap

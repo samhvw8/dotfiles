@@ -374,10 +374,10 @@ rgv-show() {
 }
 
 # =============================================================================
-# ccp (Claude Code Profile Manager)
+# hordo (Harness Ordo)
 # =============================================================================
 
-if command -v ccp &> /dev/null; then
+if command -v hordo &> /dev/null; then
   claude() {
     if [[ $# -gt 0 && "$1" != -* ]]; then
       local _cc_mt=""
@@ -403,12 +403,13 @@ if command -v ccp &> /dev/null; then
 
   alias claude-reset='unset _CLAUDE_SUBCMDS _CLAUDE_BIN_MT'
 
-  ccp-use() {
-    ccp use "$@"
+  hordo-use() {
+    hordo use "$@"
     if command -v mise &> /dev/null && [[ -f mise.toml ]]; then
       eval "$(mise env)"
     fi
   }
+  ccp-use() { hordo-use "$@"; }
 else
   alias claude="claude --thinking-display summarized"
 fi

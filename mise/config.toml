@@ -35,13 +35,13 @@ usage = "latest"
 bun = "latest"
 kubectl = "latest"
 pnpm = "latest"
-"github:samhvw8/claude-code-profile" = { version = "latest", minimum_release_age = "0s" }
+"github:samhvw8/harness-ordo" = { version = "latest", minimum_release_age = "0s" }
 wrangler = "latest"
 "pipx:it2" = "0.2.3"   # pinned after code review; see .okf/tools/it2.md before bumping
 "npm:cf" = { version = "latest", minimum_release_age = "0s" }
 claude = { version = "latest", minimum_release_age = "0s" }
 gcloud = "594.0.1"
-"npm:impeccable" = { version = "latest", minimum_release_age = "0s", depends = ["github:samhvw8/claude-code-profile"], postinstall = "bash $HOME/.dotfiles/mise/scripts/impeccable-postinstall.sh" }
+"npm:impeccable" = { version = "latest", minimum_release_age = "0s", depends = ["github:samhvw8/harness-ordo"], postinstall = "bash $HOME/.dotfiles/mise/scripts/impeccable-postinstall.sh" }
 "github:colbymchenry/codegraph" = { version = "latest", minimum_release_age = "0s" }
 "pipx:fal" = "1.84.1"
 antigravity-cli = { version = "latest", minimum_release_age = "0s" }
@@ -101,7 +101,7 @@ codex= { version = "latest", minimum_release_age = "0s" }
 [dotfiles]
 "~/.config/mise/config.toml" = { source = "~/.dotfiles/mise/config.toml", mode = "symlink" }
 "~/.zshrc" = { source = "~/.dotfiles/home/.zshrc", mode = "symlink" }
-# agy (antigravity-cli above): only the files committed here are linked; ccp
+# agy (antigravity-cli above): only the files committed here are linked; hordo
 # writes AGENTS.md, GEMINI.md, agents/, rules/ and skills/ beside them.
 "~/.gemini/config" = { source = "~/.dotfiles/home/.gemini/config", mode = "symlink-each", manifest = "git" }
 "~/.gemini/antigravity-cli" = { source = "~/.dotfiles/home/.gemini/antigravity-cli", mode = "symlink-each", manifest = "git" }
@@ -132,9 +132,9 @@ codex= { version = "latest", minimum_release_age = "0s" }
 
 [bootstrap.hooks]
 post-tools = [
-    # ~/.claude belongs to ccp (`ccp use -g` repoints it), so it is not a
+    # ~/.claude belongs to hordo (`hordo use -g` repoints it), so it is not a
     # [dotfiles] entry; this only creates it when missing.
-    "mise exec -- bash $HOME/.dotfiles/mise/scripts/setup-ccp.sh",
+    "mise exec -- bash $HOME/.dotfiles/mise/scripts/setup-hordo.sh",
     "mise exec -- bash $HOME/.dotfiles/mise/scripts/setup-claude-mcp.sh",
     "mise exec -- bash $HOME/.dotfiles/mise/scripts/setup-claude-trust.sh",
     "bash $HOME/.dotfiles/mise/scripts/setup-font-linux.sh",
@@ -143,7 +143,7 @@ post-tools = [
 
 # cua-driver is the brew-cask:cuadriver package, not a [tools] entry; mise/scripts/cua-driver.sh explains why.
 [tasks."cua:install"]
-description = "Install or upgrade the cua-driver cask, refresh its ccp hub skill and register its MCP server"
+description = "Install or upgrade the cua-driver cask, refresh its hordo hub skill and register its MCP server"
 alias = "cua:update"
 run = "bash $HOME/.dotfiles/mise/scripts/cua-driver.sh"
 
