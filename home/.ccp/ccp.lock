@@ -40,6 +40,9 @@ commit = '055018e1660add99abd7d025ad92184809bd5b61'
 [sources.'samhvw8/skills-lab-public']
 commit = 'd69a918edb1e5c6715541ed48a05f59077a3c2e8'
 
+[sources.'samhvw8/termctl']
+commit = '24d480dba603e3d49a998c3df7795695f31e4821'
+
 [sources.'samhvw8/thinking-skills']
 commit = 'ad7ff68b4208523685ad9b90df6260587bd79bf0'
 

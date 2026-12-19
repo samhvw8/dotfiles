@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-19
+* 08:07 **Update**: Migration: removed static hub copy of agent-ops from dotfiles and installed skills/agent-ops from samhvw8/termctl via ccp; synced across Claude Code, agy, omp, opencode, codex, and pi. Runs: nothing new.
+
 ## 2026-12-17
 * 22:08 **Update**: Fixed cross-platform zstat mtime check in home/.zshrc claude() and updated zi fork base from next to main in zsh-plugin-forks.md
 * 16:15 **Update**: Install github:samhvw8/eleganchart via mise and skills/eleganchart via ccp; sync statechart fallback and ~/AGENTS.md

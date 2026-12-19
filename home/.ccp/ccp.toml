@@ -105,6 +105,14 @@ path = 'sources/samhvw8--skills-lab-public'
 ref = 'main'
 installed = ['skills/be-delusional', 'skills/reframe-as']
 
+[sources.'samhvw8/termctl']
+registry = 'github'
+provider = 'git'
+url = 'https://github.com/samhvw8/termctl.git'
+path = 'sources/samhvw8--termctl'
+ref = 'main'
+installed = ['skills/agent-ops']
+
 [sources.'samhvw8/thinking-skills']
 registry = 'github'
 provider = 'git'
