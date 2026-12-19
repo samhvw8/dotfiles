@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-19
+* 19:25 **Update**: Installed github:leostera/spock and brew:z3/apt:z3 in mise/config.toml, uninstalled orphaned http:tla2tools@1.7.4 (kept java temurin-21), added hub skill skills/spock, updated create-formal-verification-skill (TLA+ everystate + Spock + Lean 4) and statechart (removed routine Java TLC cross-check), linked to default and growtrics, and synced across Claude Code, agy, omp, opencode, codex, and pi. Runs: ~0.3 KB spock skill frontmatter per session.
 * 08:07 **Update**: Migration: removed static hub copy of agent-ops from dotfiles and installed skills/agent-ops from samhvw8/termctl via ccp; synced across Claude Code, agy, omp, opencode, codex, and pi. Runs: nothing new.
 
 ## 2026-12-17

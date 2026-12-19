@@ -91,6 +91,7 @@ fnox = "latest"
 age = "latest"
 "github:dwisiswant0/git-coworktree" = { version = "latest" }
 "github:mattzcarey/everystate" = { version = "latest", minimum_release_age = "0s" }
+"github:leostera/spock" = { version = "latest", minimum_release_age = "0s" }
 codex= { version = "latest", minimum_release_age = "0s" }
 "npm:@antithesishq/bombadil" = "latest"
 "npm:agent-messenger" = { version = "latest", minimum_release_age = "0s" }
@@ -123,6 +124,8 @@ codex= { version = "latest", minimum_release_age = "0s" }
 "apt:build-essential" = "latest"
 "apt:terminator" = "latest"
 "apt:zip" = "latest"
+"brew:z3" = { os = "macos" }
+"apt:z3" = "latest"
 
 [bootstrap.repos]
 "~/.tmux/plugins/tpm" = { url = "https://github.com/tmux-plugins/tpm" }
