@@ -1,0 +1,37 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -x \"$HOME/.local/bin/harness-ops\" ]; then exec \"$HOME/.local/bin/harness-ops\" hook session-start; else exec harness-ops hook session-start; fi",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -x \"$HOME/.local/bin/harness-ops\" ]; then exec \"$HOME/.local/bin/harness-ops\" hook prompt; else exec harness-ops hook prompt; fi",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -x \"$HOME/.local/bin/harness-ops\" ]; then exec \"$HOME/.local/bin/harness-ops\" hook post-compact; else exec harness-ops hook post-compact; fi",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
