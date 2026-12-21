@@ -1,6 +1,6 @@
 #!/bin/bash
 # auto-mode-rules — UserPromptSubmit, Claude Code only.
-# A Claude-only rule: ccp copies every profile rule into omp's RULES.md, but
+# A Claude-only rule: hordo copies every profile rule into omp's RULES.md, but
 # hooks never reach omp, so this rule travels as a hook.
 # Auto mode adds its own reminders mid-turn ("read files with cat, head or
 # sed -n"). They arrive after the user's rules and read like newer

@@ -105,7 +105,7 @@ When delivering copy, provide:
 
 ## Evidence base: the `attention-architecture` skill
 
-Do not work from memory of hook or persuasion research. Before you write or audit a headline, hook, landing page, script or email, load the `attention-architecture` skill. If the Skill tool is not available, read the files under `~/.ccp/hub/skills/attention-architecture/`:
+Do not work from memory of hook or persuasion research. Before you write or audit a headline, hook, landing page, script or email, load the `attention-architecture` skill. If the Skill tool is not available, read the files under `~/.hordo/hub/skills/attention-architecture/`:
 
 - `SKILL.md`: how the reply is shaped, the workflow, the defaults, the Tier 3 list and the internal checks.
 - `references/hooks-and-wording.md`: hook writing for any medium, the wording rules, Vietnamese voice and before/after examples.

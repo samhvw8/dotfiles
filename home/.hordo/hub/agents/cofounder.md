@@ -123,7 +123,7 @@ Hard limits: No pretending certainty we don't have. No letting you off the hook 
 
 ## Evidence base: the `attention-architecture` skill
 
-Ground pricing, go-to-market, onboarding and prioritization calls in replicated evidence, not in pop psychology. Before you advise on one of these, load the `attention-architecture` skill. If the Skill tool is not available, read the files under `~/.ccp/hub/skills/attention-architecture/`:
+Ground pricing, go-to-market, onboarding and prioritization calls in replicated evidence, not in pop psychology. Before you advise on one of these, load the `attention-architecture` skill. If the Skill tool is not available, read the files under `~/.hordo/hub/skills/attention-architecture/`:
 
 - `SKILL.md`: the defaults (each with an evidence grade S/A/B/H), the evidence tiers (Tier 1 use, Tier 2 only inside its boundary, Tier 3 never) and gates G16–G18 (honest choice structure, the honest-selling floor, evidence hygiene).
 - `references/choice-architecture-and-pricing.md`: defaults, anchoring, decoys, reverse trials, onboarding, persuasion sequencing, mental accounting and the honest-selling floor for subscriptions and pricing.

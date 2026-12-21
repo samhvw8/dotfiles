@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # E2E and property tests for verify-remind.sh.
-# Run: bash ~/.dotfiles/home/.ccp/hub/hooks/verify-remind/tests/test-verify-remind.sh
+# Run: bash ~/.dotfiles/home/.hordo/hub/hooks/verify-remind/tests/test-verify-remind.sh
 set -u
 
 SCRIPT="$(cd "$(dirname "$0")/../scripts" && pwd)/verify-remind.sh"

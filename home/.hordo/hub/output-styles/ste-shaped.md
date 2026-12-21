@@ -40,5 +40,5 @@ Combine STE clarity with code-shaped clause structure so a reader can scan logic
 - Use any plain word the target reader knows; no rigid word list.
 - Use contractions naturally when they improve flow.
 - Prefer tables, lists, and fenced code blocks whenever structure beats prose.
-- User-voiced copy (proposals, emails, PR text) follows `~/.dotfiles/home/.ccp/hub/rules/writing-tone.md` first; keep the clarity rules here.
+- User-voiced copy (proposals, emails, PR text) follows `~/.dotfiles/home/.hordo/hub/rules/writing-tone.md` first; keep the clarity rules here.
 - Break any rule above before writing an unnatural sentence.

@@ -21,7 +21,7 @@ eleganchart render /tmp/tla-bands/chart.mmd --preset live --format svg --out /tm
 Use this path whenever bespoke aesthetics, branded palettes/typography, rich narrative callouts, or custom presentation layouts matter (best for charts up to ~24 states/nodes; keep strict soundness guardrails below). Locate the installed `diagram-design` skill directory (`~/.claude/skills/diagram-design`, `~/.gemini/config/skills/diagram-design`, or `~/.omp/agent/skills/diagram-design`). If it is not installed, install it with:
 
 ```sh
-ccp install cathrynlavery/diagram-design --link .
+hordo install cathrynlavery/diagram-design --link .
 ```
 
 If `eleganchart` is unavailable on a huge graph and custom polish isn't practical, skip to Section 2 (Pele).

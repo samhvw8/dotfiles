@@ -1,6 +1,6 @@
 #!/bin/bash
 # Tests for verify-stop.sh.
-# Run: bash ~/.dotfiles/home/.ccp/hub/hooks/verify-stop/tests/test-verify-stop.sh
+# Run: bash ~/.dotfiles/home/.hordo/hub/hooks/verify-stop/tests/test-verify-stop.sh
 set -u
 hook="$(cd "$(dirname "$0")/.." && pwd)/scripts/verify-stop.sh"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
