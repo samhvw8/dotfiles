@@ -26,8 +26,10 @@ yourself.
   note — check `agent-ops` `## Memory first` (`resume .`, `scope ls --all`, `task ls --all`)
   before starting a new lead.
 - **Equip the agent.** It does not know what is installed. Name the relevant tools
-  from `CLAUDE.md` (`## Tools`) and the skills it should load (`lead-researcher`,
-  `code-quality`, `impeccable`, `git-workflow`, etc.).
+  from `CLAUDE.md` (`## Tools`), the skills it should load (`lead-researcher`,
+  `code-quality`, `impeccable`, `git-workflow`, etc.), and an **Evidence Pack**
+  (exact doc, social/issue, installed SDK/code, or `.github/workflows/` links) for
+  any external dependency or CI gate it touches.
 - **Shared machines:** a brief that touches one states its safety
   rules up front — run `tmux ls`/`nvidia-smi` before adding load; never reboot or
   switch OS while another session's job runs. A rule

@@ -47,6 +47,8 @@ Skip any step = lying, not verifying
 | Regression test works | Red-green cycle verified | Test passes once |
 | Agent completed | VCS diff shows changes | Agent reports "success" |
 | Requirements met | Line-by-line checklist | Unit tests passing |
+| External SDK / SaaS claim | Installed package source (`.venv/`, `node_modules/`, mod cache) + upstream docs/social/issues; counter-checked rejections | Model memory, marketing page only, unverified account state |
+| PR ready for review | Repo's exact `.github/workflows/` CI checks pass locally + live `gh pr checks` green after push | Test subfolder only, unpushed local checks |
 
 ## Red Flags - STOP
 
