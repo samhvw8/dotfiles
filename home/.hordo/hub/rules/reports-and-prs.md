@@ -3,8 +3,10 @@
 **Scope:** work reports (the final reply on a task, a written report) and PR
 descriptions. PR text also follows [writing-tone.md](writing-tone.md).
 
-- **Why over what.** Give the reason, the trade-off and the risk. Reviewers read
-  the diff for the what. Name a file or function only when it guides the review.
+- **Why over what (1–3 bullets, max 5).** Lead with the core ask or change, its
+  impact, and the risk stated as *"if we don't do it, what will happen, and
+  when"*. Reviewers read the diff for the what. Name a file or function only
+  when it guides the review.
 - **Plain style.** Write about 60% of the way to ASD-STE100: short sentences,
   active voice, common words, one term per meaning. Never name the style in the
   output, in code, or in comments.
