@@ -103,7 +103,7 @@ provider = 'git'
 url = 'https://github.com/samhvw8/skills-lab-public.git'
 path = 'sources/samhvw8--skills-lab-public'
 ref = 'main'
-installed = ['skills/be-delusional', 'skills/reframe-as']
+installed = ['skills/be-delusional', 'skills/reframe-as', 'skills/attention-architecture', 'skills/interaction-craft']
 
 [sources.'samhvw8/termctl']
 registry = 'github'
