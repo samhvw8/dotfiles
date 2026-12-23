@@ -6,15 +6,20 @@ follow [writing-tone.md](writing-tone.md).
 
 ## Proposals & stakeholder pitches
 
-- **Pitch before building the full doc.** Pitch leadership first in a short
-  plain-text chat message with **no link**, strictly `1–3` bullets (`max 5`):
-  core ask, business or operational impact, and risk stated as *"if we don't do
-  it, what will happen, and when"*. Write and share the full HTML/doc proposal
-  only after the core direction is agreed.
-- **Leader-first order in full proposals/reports.** Open with that same `1–3`
-  bullet summary and decision box, then why and Before/After (plus direct
-  answers to alternatives), then architecture/rollout/open decisions, and put
-  the technical audit and raw evidence appendix **last**.
+- **Local HTML for the user first; pitch leadership before sharing a doc.**
+  Always build the local HTML report for the user first so they can compare all
+  options side by side. When pitching leadership or external stakeholders, send
+  a short plain-text chat message first with **no link**, strictly `1–3`
+  bullets (`max 5`): core ask, business or operational impact, and risk stated
+  as *"if we don't do it, what will happen, and when"*. Share or publish the
+  stakeholder proposal doc only after the core direction is agreed.
+- **Short and concise, leader-first.** Keep leadership proposals and reports
+  short, concise, and scannable — **never** verbose. Open with the same `1–3`
+  bullet summary and decision box, then keep the body tight to only what is
+  needed to decide (brief why, concise option or Before/After comparison, and
+  concrete next step/open decisions). Cut filler and keep raw technical audits
+  or `file:line` evidence out of the main body (only in a compact appendix or
+  separate engineering reference when needed).
 
 ## Pull request descriptions
 
