@@ -11,16 +11,17 @@ Load for a pricing page, checkout, paywall, subscription flow, onboarding or a p
 
 ## Honest-selling floor (check G17)
 
-Check this before any conversion lever. A conversion gain never justifies a miss here. Fix every miss in the deliverable, because each one costs trust.
+Check this before any conversion lever. A conversion gain never justifies a miss here. Fix every miss in the deliverable, because each one costs trust and triggers active regulatory enforcement (`ROSCA`, `FTC Act §5`, `FTC Junk Fees 16 CFR 464`, `EU DSA Art. 25`, `EDPB 03/2022`, `CNIL Art. 82`; full penalty precedents in `interaction-craft`).
 
 | Rule | Why |
 |---|---|
-| No pre-ticked box for recurring billing, auto-renewal, insurance or any paid add-on. The user ticks it | A charge the buyer did not choose produces refunds, chargebacks and complaints |
-| Before payment, state that the plan renews or the trial converts, the amount, the date, and how to cancel. Get express consent to that | A surprise renewal charge is the most common subscription complaint |
-| Cancelling is as easy as signing up, in the same channel. No retention maze, no forced call, no loss-framed step that blocks the cancel button. One honest retention offer that the user can skip in one click is the limit | A blocked exit turns a churned customer into a public critic |
+| No pre-ticked box for recurring billing, auto-renewal, insurance or any paid add-on. The user ticks it | A charge the buyer did not choose produces refunds, chargebacks and regulatory liability (`ROSCA`, `FTC §5`) |
+| Before payment, state that the plan renews or the trial converts, the amount, the date, any early-termination fee, and how to cancel. Get express consent to that | Surprise renewal charges and hidden early-termination fees draw major enforcement actions (`ROSCA`) |
+| Cancelling is as easy as signing up, in the same channel (`EU DSA Art. 25(3)`). No retention maze, no forced call, no hidden early-termination fee, no loss-framed step that blocks the cancel button. One honest retention offer that the user can skip in one click is the limit | Blocked exits turn churned customers into public critics and violate `ROSCA` / `DSA Art. 25` |
+| No confirmshaming decline copy ("No thanks, I hate saving money") and no asymmetric cookie/consent refusal dialogs (`EDPB 03/2022`, `CNIL Art. 82`) | Guilt-tripping decline buttons and harder-to-click refusal paths are explicitly enjoined as deceptive patterns |
 | Reference prices and "was" prices are real: the product sold at that price recently | A fake discount destroys the price's credibility when the buyer finds it |
 | Urgency, scarcity, countdowns, stock counts, user counts and reviews are true. No fake or bought reviews, no fake social-proof indicators | One exposed fake makes every other claim on the page suspect |
-| One all-in price: mandatory fees are inside the shown price, not added at checkout | A fee found at checkout is a main cause of abandoned carts |
+| One all-in price: mandatory fees are inside the shown price, not added at checkout (`FTC Act §5`; `16 CFR 464` for live-event tickets & short-term lodging) | Drip fees found late are a top cause of cart abandonment and draw deceptive-pricing enforcement |
 
 ## The pricing block you deliver
 
@@ -63,7 +64,7 @@ Anchoring is the most reliable effect in the Many Labs set (`P35`). Precise anch
 - **Reverse trial and the loss-framing default (B).** Use a loss frame only when the user already holds the thing (an active trial, their own data). Full features first, then step down. At renewal or exit you may show, once and truthfully, what the user built ("4 workflows, 1,240 records"), and it must never block cancel (honest-selling floor). Endowment framing is the only loss frame with support (`P44` Brown 2024 puts loss aversion at roughly 1.5–2 depending on elicitation; gain vs loss message framing barely changes persuasion, O'Keefe & Jensen). Do not quote a lambda in a design decision.
 - **IKEA effect.** People value what they built, but only finished builds (`P47` Norton 2012; an unfinished build lowers value). Make the first build short and always completable, with a one-click sample-data path.
 - **Progress.** Credit real completed steps (account created counts) and put fast steps first. Never fake a head start. The 20–25% "endowed progress" figure comes from one car-wash loyalty-card study (Nunes & Drèze 2006); a meta-analysis of survey progress bars found slow-start bars raise drop-off (Villar, Callegaro & Yang 2013).
-- **Certainty at checkout.** Show the delivery date and the all-in price on the card (A for all-in price; H for the date).
+- **Certainty and friction at checkout.** Show the calendar delivery date and the all-in price early (A/S for all-in price; H for the date). Make **Guest Checkout** the top primary CTA (offer 1-field account creation on the receipt page) and collapse promo-code inputs behind a low-prominence toggle so open coupon boxes do not send buyers off-site hunting codes (B: Baymard; full checkout flow mechanics in `interaction-craft`).
 
 ### Fees and mental accounting (A + S)
 

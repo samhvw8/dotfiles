@@ -17,6 +17,7 @@ Source: https://www.w3.org/TR/WCAG22/ (fetched 2026-11-10).
 | 1.4.6 Contrast (Enhanced) | AAA | Text `>= 7:1`; large-scale text `>= 4.5:1`. The skill's ink-on-accent `>= 7:1` uses this level | G2 |
 | 1.4.10 Reflow | AA | No two-direction scrolling at 320 CSS px width (vertical content). Fixed-width bars and HUDs must not hide text | G4 |
 | 1.4.11 Non-text Contrast | AA | Visual information needed to identify UI components and states, and graphics needed to understand content, `>= 3:1` against adjacent colors. A button identified by its text label needs no boundary under this criterion; a pale fill on a pale page is still a weak button (H) | G2 |
+| 2.2.1 Timing Adjustable | A | Auto-dismissing alerts or 5 s Undo toasts fail unless a persistent, non-timed alternative exists (Trash, Inbox, Activity Log). Never put errors or sole recovery actions in auto-dismissing toasts (checked 2026-12-23) | G4 |
 | 2.2.2 Pause, Stop, Hide | A | Moving, blinking or scrolling content that starts automatically, lasts over 5 s and runs beside other content has a pause, stop or hide control | G3 |
 | 2.3.1 Three Flashes or Below Threshold | A | Nothing flashes more than 3 times in any 1 s, unless below the general and red flash thresholds. Applies to video montages and "beat flashes" too | G3 |
 | 2.3.3 Animation from Interactions | AAA | Motion triggered by interaction can be turned off. In CSS, honor `prefers-reduced-motion` | G3 |

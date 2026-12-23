@@ -1,6 +1,6 @@
 ---
 name: attention-architecture
-description: "Guides writing and reviewing content that must win and hold attention: hooks and headlines, landing and pricing pages, product UI copy and layout, video and podcast scripts, thumbnails and posters, comics and storyboards, slides. Gives a diagnose-first workflow, evidence-graded rules, accessibility and honest-selling floors and platform specs, for English and Vietnamese. Use when writing or reviewing one of these, when the user asks why content does not hold attention or why a page bounces, to audit or compare hooks, to make a page or script more engaging, or to check whether a persuasion, pricing or psychology claim holds up. Not for visual styling or component code (impeccable, frontend-design), and not for chart construction or chart colors (dataviz)."
+description: "Guides writing and reviewing content that must win and hold attention: hooks and headlines, landing and pricing pages, product UI copy and layout, video and podcast scripts, thumbnails and posters, comics and storyboards, slides. Gives a diagnose-first workflow, evidence-graded rules, accessibility and honest-selling floors and platform specs, for English and Vietnamese. Use when writing or reviewing one of these, when the user asks why content does not hold attention or why a page bounces, to audit or compare hooks, to make a page or script more engaging, or to check whether a persuasion, pricing or psychology claim holds up. Not for visual styling or component code (impeccable, frontend-design), interaction mechanics, CJK/IME, component craft or destructive confirmation tiers (interaction-craft), or chart construction or chart colors (dataviz)."
 ---
 
 # Attention & Information Architecture
@@ -54,6 +54,7 @@ Numbers in a rule are defaults, not cliffs; only `S` numbers are pass/fail lines
 | Hooks, headlines, CTAs, email subject lines, copy | [hooks-and-wording.md] |
 | English headlines or subject lines for a feed or inbox; comparing two headlines | add [headline-patterns.md] |
 | "Is this effect real?", a psychology or persuasion claim | [evidence-caveats.md] |
+| Interaction mechanics, forms/CJK IME, component engineering, destructive confirmation tiers | use the `interaction-craft` skill |
 
 When a task matches two rows, read both. Read [platform-specs.md] only when you need a platform or standard number (WCAG criteria, Core Web Vitals, loudness, sync, caption norms, chapters, 9:16 safe zones).
 
@@ -76,7 +77,7 @@ One value per quantity; reference files cite this table. Pricing defaults (daily
 
 Tier 1 (use freely) and Tier 2 (use inside a stated boundary): see [evidence-caveats.md] before you lean on a famous effect.
 
-**Tier 3: never use as a claim or a rationale, and tell the user when their content does.** ego depletion (Hagger 2016 multi-lab replication: d ≈ 0.04); signing at the top for honesty (retracted); money, flag or elderly priming; power posing; pen-in-mouth facial feedback; unconscious thought theory; rhyme-as-reason; color raising accuracy or creativity (Steele 2014 failed replication); disfluent fonts improving thinking (Meyer 2015 null); identity nouns raising behavior (Gerber 2016 null, n = 4,468); the identifiable-victim effect and "statistics kill sympathy" (Maier 2023 null); fixed cultural scanpath differences.
+**Tier 3: never use as a claim or a rationale, and tell the user when their content does.** ego depletion (Hagger 2016 multi-lab replication: d ≈ 0.04); signing at the top for honesty (retracted); money, flag or elderly priming; power posing; pen-in-mouth facial feedback; unconscious thought theory; rhyme-as-reason; color raising accuracy or creativity (Steele 2014 failed replication); disfluent fonts improving thinking (Meyer 2015 null); identity nouns raising behavior (Gerber 2016 null, n = 4,468); the identifiable-victim effect and "statistics kill sympathy" (Maier 2023 null); fixed cultural scanpath differences; "7±2" menu item cap (Miller's Law misapplied to visible recognition); Zeigarnik memory recall superiority (Ghibellini & Meier 2025: 0.99 null ratio; progress cues work via Ovsiankina resumption, 67%); fixed "5 users = 85%" or "10±2 = 80%" usability sample guarantees (Schmettow 2012 refutation); Aesthetic-Usability excusing severe usability defects (Tuch 2012 CHB reversal).
 
 ## Checks (internal)
 

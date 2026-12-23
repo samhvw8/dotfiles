@@ -1,0 +1,43 @@
+# Interaction Laws & Empirical Evidence
+
+Load when auditing UX rationale, setting touch/latency/spacing targets, or answering whether a UX law or sample-size rule holds up. Grades (`S`, `A`, `B`, `H`) live in [../SKILL.md](../SKILL.md).
+
+## Contents
+- Tier 1 laws and quantitative thresholds
+- Tier 2 qualified practitioner benchmarks
+- Refuted, misquoted, or weak folklore to purge
+
+## Tier 1 laws and quantitative thresholds
+
+| Law / Standard | Quantitative Rule | Grade & Primary Source | Hard Failure Boundary |
+|---|---|---|---|
+| **FFitts Law & Touch Targets** | Finger endpoint error combines motor variance + absolute finger-pad variance ($R^2 \ge 0.91$ across 1D/2D/keyboard touch); 3D perceived contact offset explains 67% of fat-finger error. One-handed thumb targets need **9.2 mm** (discrete) / **9.6 mm** (serial), leveling off `>11.5 mm`. Design primary mobile targets at **48×48 dp** (~9 mm, `>=8 px` gap) or **44×44 CSS px** AAA; desktop/web AA hard floor is **24×24 CSS px** (or a 24 px diameter spacing circle centered on undersized controls). | **A / S:** Bi, Li & Zhai (CHI 2013); Parhi et al. (MobileHCI 2006); Holz & Baudisch (CHI 2010); W3C WCAG 2.2 SC 2.5.8 (AA) & WCAG 2.1 SC 2.5.5 (AAA) | Classic cursor Fitts fails on small touch targets. **Infinite screen edges fail on touchscreens** (capacitive bezel distortion + OS edge gestures) and across **multi-monitor borders**. Keep high-precision mobile actions in the **center/lower-center comfort zone** (Hoober 2017 correction; Bergstrom-Lehtovirta & Oulasvirta CHI 2014). |
+| **Steering Law** | Moving a pointer through a constrained tunnel (cascading hover submenus, narrow sliders) scales **linearly**, not logarithmically: $T = a + b(A/W)$ ($r^2 = 0.971\text{–}0.994$, `13.7–18%` tunnel error). | **A:** Accot & Zhai (CHI 1997) | Hover submenus without directional aim polygons snap shut during diagonal pointer travel. Always pair hover menus with `safePolygon` + click/keyboard fallback. |
+| **Latency JNDs & Web INP** | Perceptual latency JNDs on touch: **11 ms** direct drag, **55 ms** indirect drag, **69 ms** direct tap, **96 ms** indirect tap (matching Nielsen's 100 ms); `8.3 ms` gains are perceivable. Production web responsiveness uses Core Web Vitals **INP** (p75): **`<=200 ms`** good, **`>500 ms`** poor. | **A / S:** Deber et al. (CHI 2015, `N=12`, 8,556 trials); web.dev Core Web Vitals INP | Exact ms values shift slightly with display refresh rate, but the direct-drag < indirect-drag < direct-tap < indirect-tap ordering holds. Never treat `100 ms` or `400 ms` as acceptable for direct manipulation. |
+| **Ovsiankina Resumption** | Interrupted tasks trigger unprovoked resumption **`67.00%`** (`N=21` studies) when a resume affordance is visible. | **A:** Ghibellini & Meier (Nature HSSC 2025, `N=59` studies) | Progress bars, saved drafts, and checklists work via **visible resumption cues**, not boosted memory recall. Hiding the resume link kills the effect. |
+| **Gestalt Pure-Distance Heuristic** | Proximity grouping decays exponentially (Oyama $\alpha \approx 2.89$); inter-group to intra-group spacing ratio **`>1.5×`** suppresses competing groupings; proximity and similarity combine additively in log-odds. | **A (dot lattices) / H (UI):** Wagemans et al. (Psych Bull 2012); Journal of Vision (2021) | Quantified on 300 ms dot lattices with no sharp cutoff on irregular layouts. Reinforce ambiguous `1.0–1.5×` UI spacing with Common Region (borders/cards/background fills). |
+| **Menu Search vs. Hick-Hyman** | Hick-Hyman ($T = k + c \log b$) holds only for trained, ordered, or memorized stimulus–response mappings. On real menus, unknown target wording slows search **`+50%`** (`1,458 -> 2,183 ms`), and clear semantic grouping beats raw item count. | **A / B:** Chen et al. (CHI 2015); NN/g Flat vs. Deep Hierarchy | Flatter, concrete, well-labeled menus beat deep ambiguous buckets until category overlap or visual clutter degrades scanning. |
+
+## Tier 2 qualified practitioner benchmarks
+
+Cite these with their provenance—never as universal physical constants:
+
+- **Cart abandonment (`70.22%`):** Baymard's unweighted 50-study pooled average (2006–2025, range `55–84%`, `42%` "just browsing"), corroborated around `~66–70%` desktop / `~80%` mobile by Stripe and Dynamic Yield (**B**).
+- **Proprietary Baymard UX-lab benchmarks:** `+35.26%` modeled full-redesign lift ceiling, `12` ideal checkout elements (`7` fields) vs. `23.48` average, `40%` extra-cost abandonment, `18%` forced account, `47%` buried Guest Checkout, `98%` generic inline errors, `>90%` broken Back scroll on Load More (**B**, single-organization lab studies).
+- **Hidden desktop navigation:** Single 6-site NN/g study (2016) found slower discovery (`>=39%` desktop); mobile hamburger impact varies by labeling (`"Menu"` vs. bare icon in ExisWeb vs. Booking.com A/B tests) (**B**).
+- **Elderly button-grid intake (`~1/3` time):** Ubie replacing smartphone sliders with ATM/Washlet-style button grids cut physician intake time to `~1/3` across 6 hospitals (independently corroborated via official PR TIMES release) (**B**).
+
+## Refuted, misquoted, or weak folklore to purge
+
+Flag these immediately whenever a spec, PR, or stakeholder relies on them, and supply the replacement rule:
+
+| Folklore / Weak Claim | Verdict | What Primary Evidence Shows & What to Do Instead |
+|---|---|---|
+| **"Limit menus to 7±2 items" (Miller's Law)** | **Refuted** | Explicitly disavowed by George Miller. Visible navigation relies on **recognition**, not unseen working-memory recall (`Cowan 4±1` governs unseen chunks held across steps). Group by concrete semantics instead of imposing an artificial 7-item cap. |
+| **"Zeigarnik Effect improves memory recall of unfinished tasks"** | **Refuted** | Ghibellini & Meier (2025, `N=59`) found an unbiased recall ratio of **`0.99`** (`N=38`, null) that **inverts under anxiety or ego-threat**. Credit **Ovsiankina resumption (`67.00%`)** and always surface an explicit resume affordance (drafts, progress banner, continue CTA). |
+| **"5 users find 85% of bugs" / "10±2 guarantees 80% discovery"** | **Refuted** | Schmettow (CACM 2012) mathematically refuted `Hwang & Salvendy (CACM 2010)` in the same journal: problem-visibility heterogeneity and incomplete-catalog bias invalidate geometric-series sample formulas. Heuristic Evaluation also suffers `5–65%` Any-Two Agreement and `2.6:1` minor-to-major skew. Run small iterative rounds (`3–5`) to flush obvious blockers fast, **never** as an 80% coverage sign-off; scale samples for quantitative or safety-critical coverage. |
+| **"400 ms Doherty Threshold is a human perceptual cliff"** | **Misquoted** | Originated in **Thadhani (1981)** (*IBM Systems Journal*, `180 -> 371 tx/hr`, `+106%` output when mainframe SRT dropped `3.0 s -> 0.3 s`) and **Doherty & Thadhani (1982)** as a mainframe productivity knee. For human perception, use `Deber CHI 2015` (`11 ms` direct drag, `69 ms` direct tap) and Web INP (`<=200 ms`). |
+| **"Aesthetic-Usability Effect makes users forgive broken UX"** | **Reverses under severe defects** | Tuch et al. (CHB 2012, `N=80`) found **zero** aesthetic effect on post-use SUS ($\eta_p^2 = .001, p = .830$) and a **reversal** under poor usability: broken UX degrades perceived aesthetics ($\eta_p^2 = .125$). Corroborated by Thielsch et al. (PeerJ 2019, null on objective task performance). *(Distinct from Tuch et al. 2012 IJHCS on 50 ms complexity × prototypicality.)* Fix usability defects before visual polish. |
+| **"Peak-End Rule governs UX enjoyment/retention (`r = 0.581`)"** | **Weak / Contested** | Alaybek et al. (OBHDP 2022) carries a **Jan 2024 Corrigendum (Vol. 180, `104278`)** noting an unresolved coding dispute (van de Mosselaar & Orquin). In interactive HCI, Gutwin et al. (CHI 2016) found **zero** Peak-End effect on enjoyment or willingness to replay in Study 2. Do not quote `r = 0.581` or neglect mid-flow friction. |
+| **"49% right-thumb bottom-corner arc" (`Hoober 2013`)** | **Superseded** | Single 2013 field observation on small pre-phablet phones. **Hoober (2017)** explicitly corrected the viral bottom-corner thumb-sweep map: users constantly shift grips and tap most accurately in the **center/lower-center** (corroborated by Bergstrom-Lehtovirta & Oulasvirta CHI 2014). |
+| **Unsourced studio percentages & tiny-N friction lifts** | **Weak** | Strip unsourced studio login percentages (e.g., JVDS `35%/+40%/>=25%`, keeping only the qualitative lazy-login pattern). Treat beneficial-friction lab numbers (`Ruiz et al. 2024` `n=15/arm` with `2.6×` exposure confounder; `Mejtoft 2019` `N=15`) as preliminary directional support only. |

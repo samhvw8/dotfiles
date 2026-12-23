@@ -66,17 +66,17 @@ Microcopy under a CTA removes the main fear, only when it is true: "No card requ
 
 - **Navigation:** 3–5 top-level items; put the rest behind progressive disclosure (H).
 - **Type scale:** at most 4 sizes or weights on one screen (H).
-- **Primary vs destructive actions:** the most salient button is the primary forward action. Destructive or rare actions (Delete, Log out) stay neutral and ask for confirmation (H). Do not use this to hide a cancel or unsubscribe control; G17 requires cancelling to be as easy as signing up.
-- **Targets:** at least 24 × 24 CSS px (S: WCAG 2.5.8); primary mobile actions at platform size (44 pt iOS, 48 dp Android). About half of phone users hold the phone in one hand (B: Hoober 2013), so frequent actions go in easy reach at the bottom. Keep back and close where the platform puts them.
+- **Primary vs destructive actions:** the most salient button is the primary forward action. Escalate destructive friction across 5 tiers by irreversibility and blast radius (H; detail: `interaction-craft`): (1) frequent reversible deletes execute immediately with Undo plus a durable Trash/History view (`WCAG 2.2 SC 2.2.1`—never put errors in auto-dismissing toasts), (2) medium rework tucks into an overflow menu, (3) irreversible/external actions use a specific verb modal (never `"OK"`/`"Yes"` or destructive Enter default), (4) cascading deletes show blast-radius counts and require typing the exact entity name, (5) high-regret purges stop billing/visibility immediately with a scheduled cooling-off window. Never use friction to hide cancel or unsubscribe (G17).
+- **Targets:** finger touch obeys FFitts Law (A: Bi et al. 2013): at least 24 × 24 CSS px AA floor (S: WCAG 2.5.8), primary mobile actions at 44 pt iOS / 48 dp Android (~9.2–9.6 mm thumb target). Users shift grips constantly and tap most accurately in the center/lower-center comfort zone (B: Hoober 2017 correction; Bergstrom-Lehtovirta & Oulasvirta 2014)—do not rely on static corner arcs or screen edges on touchscreens. Keep back and close where the platform puts them.
 - **Error messages:** say what happened and how to fix it, in plain words. Never blame the user ("You entered an invalid…") (H).
 - **Onboarding progress:** count real completed steps ("Account created: step 1 of 4 done"). Put fast steps first. Never fake progress; bars that start slow raise drop-off (B: Nunes & Drèze 2006, a car-wash loyalty card; Villar et al. 2013 meta-analysis of survey progress bars).
 - **Empty states:** show sample data or one clear next action (H).
-- **Forms:** one column, the label above the field, and only the fields you need (B).
+- **Forms:** one column, persistent top labels, and only the fields you need (B). Use "reward early, punish late" inline validation (validate on `blur` or expected length, clear live on every keystroke once active, with specific sub-rule errors) and never block `onpaste` or password autofill (S/B). For CJK/IME composition rules and complex B2B forms, use `interaction-craft`.
 - **Color is never the only signal** for state or errors; add an icon or text (S: WCAG 1.4.1).
 
 ## 6. Motion
 
-- Feedback within about 0.1 s feels instant; about 1 s keeps the flow of thought; past about 10 s people leave the task (B: Nielsen's response-time limits, after Miller 1968).
+- Feedback within about 0.1 s feels instant; about 1 s keeps the flow of thought; past about 10 s people leave the task (B: Nielsen's response-time limits, after Miller 1968). For direct manipulation, touch latency is noticed far earlier: 11 ms on direct drag, 55 ms indirect drag, 69 ms direct tap, and 96 ms indirect tap (A: Deber et al. CHI 2015, N = 12, 8,556 trials)—so classic 100 ms / 400 ms rules are too loose for direct dragging.
 - Transition durations: the motion default in SKILL.md. Longer travel on large screens can take up to about 400–500 ms (H: Material Design duration tokens).
 - Entering elements decelerate (ease-out); leaving elements accelerate (ease-in). Avoid linear easing for spatial movement (H: Material Design).
 - No infinite decorative animation. Give a pause control for motion over 5 s, cap flashes at 3 per second, and honor `prefers-reduced-motion` (S: platform-specs.md).

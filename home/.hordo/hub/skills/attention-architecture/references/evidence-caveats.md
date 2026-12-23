@@ -35,7 +35,11 @@ Load when a claim needs its evidence strength or before you build a rule on a fa
 | Position beats angle in charts | Cleveland & McGill 1984; Heer & Bostock 2010 | Pies are acceptable for 2–3 part-to-whole slices |
 | Seductive details hurt learning | `P31` Harp & Mayer 1998; Sundararajan & Adesope 2020 meta (small to moderate) | Tangents after the payoff are fine |
 | Mayer's signaling, contiguity, redundancy | Mayer's multimedia principles; Schneider 2018 meta (signaling) | Learning content; captions are an accessibility need, not redundancy |
-| Peak and end dominate remembered experience | `P34` Kahneman 1993 | Borderline p in the original; the direction is well replicated |
+| Peak and end dominate remembered experience | `P34` Kahneman 1993; Alaybek et al. 2022 (Jan 2024 Corrigendum, OBHDP Vol. 180, 104278); Gutwin et al. CHI 2016 | Direction holds in retrospective evaluations, but quantitative meta-analytic estimates are contested (unresolved Jan 2024 coding dispute) and Gutwin Study 2 found zero effect on interactive enjoyment or replay—never neglect mid-flow friction |
+| FFitts Law & touch targets | Bi, Li & Zhai CHI 2013 ($R^2 \ge 0.91$); Parhi et al. MobileHCI 2006 (9.2–9.6 mm thumb targets) | Finger touch adds absolute finger-pad variance; edge targets fail on touchscreens and multi-monitor borders (`interaction-craft`) |
+| Steering Law | Accot & Zhai CHI 1997 ($T = a + b(A/W)$, $r^2 = 0.971\text{–}0.994$) | Constrained tunnels (cascading hover menus) scale linearly; requires directional safe polygons |
+| Touch latency JNDs | Deber et al. CHI 2015 (N = 12, 8,556 trials: 11 ms direct drag, 55 ms indirect drag, 69 ms direct tap, 96 ms indirect tap) | Exact ms thresholds shift slightly with refresh rate, but direct-drag sensitivity is far tighter than classic 100 ms / 400 ms rules |
+| Ovsiankina resumption | Ghibellini & Meier, Nature HSSC 2025 (67.00% resumption, N = 21) | Interrupted tasks drive resumption when a visible cue is shown; does **not** prove Zeigarnik memory recall |
 
 ### Tier 2: use inside the boundary and say it
 
@@ -75,6 +79,10 @@ Load when a claim needs its evidence strength or before you build a rule on a fa
 | Fixed East vs West scanpaths | Chua 2005 not replicated (Rayner 2007; Evans 2009) |
 | Dunning-Kruger quartile chart | `P72` Gignac & Zajenkowski 2020: an artefact of regression to the mean |
 | Brain-mechanism names as proof of a style rule | MMN, amygdala, dopamine and V1 explanations in older drafts had no study linking them to the rule |
+| "Limit menus to 7±2 items" (Miller's Law) | Disavowed by George Miller; visible menus rely on recognition, not unseen working-memory recall (`Cowan 4±1`) |
+| Zeigarnik Effect improves memory recall | Ghibellini & Meier 2025 (N = 59): unbiased recall ratio 0.99 (N = 38, null) and inverts under anxiety/ego-threat; cite Ovsiankina resumption (67%) instead |
+| Fixed "5 users = 85%" / "10±2 = 80%" usability sample-size guarantees | Schmettow CACM 2012 mathematically refuted Hwang & Salvendy (CACM 2010) due to visibility variance and incomplete-catalog bias; small rounds flush obvious blockers, not 80% coverage |
+| Aesthetic-Usability excuses severe usability defects | Tuch et al. CHB 2012 (N = 80): zero post-use SUS boost ($\eta_p^2 = .001$) and reverses under poor usability (lowers aesthetics, $\eta_p^2 = .125$); Thielsch et al. PeerJ 2019 null on objective task performance |
 
 ## Citation index P01–P74
 
