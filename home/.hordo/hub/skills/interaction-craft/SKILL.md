@@ -1,6 +1,6 @@
 ---
 name: interaction-craft
-description: "Guides designing, auditing, and implementing interactive UI/UX mechanics: empirical interaction laws (FFitts, Steering, touch latency JNDs, Ovsiankina), flow pitfalls (forms, checkout, onboarding, Back-button scroll, search/filters, loading/SWR), CSS/ARIA/component engineering (hit targets, safePolygon, CLS, scroll-lock, focus/Escape stacking, hybrid input, virtual tables), CJK/IME ergonomics, EN/ZH/JA density calibration, and 5-tier ethical friction vs. dark-pattern compliance. Use when auditing or building interactive flows, forms, modals, menus, checkouts, CJK/IME inputs, destructive confirmations, or checking whether a UX law or usability sample-size rule holds up. Not for visual styling or design tokens (impeccable, frontend-design), copy/hooks/attention/pricing pages (attention-architecture), motion choreography (motion-graphics), or chart design (dataviz)."
+description: "Guides designing, auditing, and implementing interactive UI/UX mechanics: empirical interaction laws (FFitts, Steering, touch latency JNDs, Ovsiankina), classic HCI principles (Norman, Shneiderman, Raskin, Gestalt, Nielsen H1-H10), flow pitfalls (forms, checkout, onboarding, Back-button scroll, search/filters, loading/SWR), CSS/ARIA/component engineering (hit targets, safePolygon, CLS, zero-jump controls, scroll-lock, focus/Escape stacking, hybrid input, virtual tables), modern web/mobile & AI/agentic UI pitfalls (live feeds, optimistic rollback, inputmode/100dvh, streaming scroll yield, approval gates), CJK/IME ergonomics, EN/ZH/JA density calibration, and 5-tier ethical friction vs. dark-pattern compliance. Use when auditing or building interactive flows, forms, modals, menus, checkouts, mobile touch layouts, streaming AI UIs, CJK/IME inputs, destructive confirmations, or checking whether a UX law or usability sample-size rule holds up. Not for visual styling or design tokens (impeccable, frontend-design), copy/hooks/attention/pricing pages (attention-architecture), motion choreography (motion-graphics), or chart design (dataviz)."
 ---
 
 # Interaction Craft
@@ -14,7 +14,7 @@ Grades, check IDs, and internal cross-links are working material. The user sees 
 - **Lead with the deliverable or ranked findings.** Asked to build or fix: ship working markup/CSS/JS, state rules, or revised flow specs first, then brief rationale. Asked to audit or review: rank findings by user harm first, then give the concrete fix for each.
 - **Rank by harm:** (1) legal/compliance red lines and data-loss or blocking defects (broken IME, broken Back, trapped focus, hidden fees), (2) flow abandonment and interaction-physics failures, (3) micro-craft polish. Never let a rule's evidence grade override real user harm.
 - **Write each finding as:** exact defect (quoted code/spec or measured value), why it breaks for this user/device/script, and the concrete replacement.
-- **Show no scaffolding.** Never emit grade letters (`S/A/B/H`), check IDs (`C1–C8`), or meta-phrases ("this skill"). Cite a standard (WCAG SC, statute, WebKit/Radix/AntD bug) or primary study only when it settles a compliance floor or overturns folklore the user's spec relies on.
+- **Show no scaffolding.** Never emit grade letters (`S/A/B/H`), check IDs (`C1–C9`), or meta-phrases ("this skill"). Cite a standard (WCAG SC, statute, WebKit/Radix/AntD bug) or primary study only when it settles a compliance floor or overturns folklore the user's spec relies on.
 - **State boundaries once.** Qualify proprietary benchmarks (e.g., Baymard lab averages) and note when a rule depends on script, device class, or task risk. Never invent metrics.
 
 ## Workflow
@@ -37,7 +37,8 @@ Grades, check IDs, and internal cross-links are working material. The user sees 
 |---|---|
 | Interaction laws, touch targets, latency thresholds, "is this UX law / sample-size rule real?" | [laws-and-evidence.md] |
 | Forms, inline validation, onboarding/auth, navigation/Back, search/filters, checkout, loading/SWR | [flow-pitfalls.md] |
-| Hit targets, `safePolygon`, CLS, scroll-lock, focus/Escape/portals, hybrid input, virtual tables, CJK/IME, EN/ZH/JA density & typography | [component-craft-and-ime.md] |
+| Hit targets, `safePolygon`, CLS, zero-jump controls, scroll-lock, focus/Escape/portals, hybrid input, virtual tables, CJK/IME, EN/ZH/JA density & typography | [component-craft-and-ime.md] |
+| Mode errors, microcopy, truncated IDs, live feeds, optimistic rollback, mobile touch (`inputmode`, `100dvh`, hover-only), AI streaming & approval gates | [modern-mobile-and-ai-ui.md] |
 | Dark patterns, regulatory red lines (ROSCA/FTC/DSA/CNIL/MIIT), destructive confirmations, Undo/toasts, interactive UX reference sites | [ethical-friction-and-compliance.md] |
 
 When a request spans multiple areas (e.g., CJK checkout form or dark-pattern modal audit), read every matching row.
@@ -62,8 +63,10 @@ Run silently on every deliverable and fix misses before replying.
 | C6 | **Focus, keyboard & overlays.** `:focus-visible` (`>=3:1`), roving `tabindex` default, `<FloatingTree>` leaf-only Escape + focus restore, portal focus-trap check, `prefers-reduced-motion` progressive enhancement. |
 | C7 | **Script & density calibration.** Match density to market/task (CJK structured density vs. Western funnels vs. elderly/novice simplicity); `確認画面` boundary; Japanese `~35–40` chars, `>=16 px`, `1.5–1.75` prose (`1.2–1.3` tables), zero synthetic italic, heading-only `word-break: auto-phrase`. |
 | C8 | **Compliance & proportional friction.** Zero dark patterns (no pre-ticked charges, confirmshaming, drip fees, cancel mazes, asymmetric cookie walls, popup storms). Escalate destructive actions across 5 tiers; back transient Undo toasts with durable Trash/History (`WCAG 2.2.1`); never put errors in auto-dismissing toasts. |
+| C9 | **State, mobile & AI/agentic safety.** Loud active modes (no double negatives or ambiguous `[Cancel]/[OK]`), no false affordances, middle-truncated IDs, zero-jump controls and live feeds (`"N new"` pill), explicit optimistic-UI rollback + pending-write guard, no hover-only critical actions, `100dvh`/`svh` + `inputmode`/`autocomplete`, and AI streaming scroll-yield (`"Jump to latest"`), live Cancel/Stop, cited uncertainty, and Approve/Cancel diff gates for irreversible side effects. |
 
 [laws-and-evidence.md]: references/laws-and-evidence.md
 [flow-pitfalls.md]: references/flow-pitfalls.md
 [component-craft-and-ime.md]: references/component-craft-and-ime.md
+[modern-mobile-and-ai-ui.md]: references/modern-mobile-and-ai-ui.md
 [ethical-friction-and-compliance.md]: references/ethical-friction-and-compliance.md

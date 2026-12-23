@@ -5,6 +5,7 @@ Load when auditing UX rationale, setting touch/latency/spacing targets, or answe
 ## Contents
 - Tier 1 laws and quantitative thresholds
 - Tier 2 qualified practitioner benchmarks
+- Classic HCI principles, Gestalt & heuristics
 - Refuted, misquoted, or weak folklore to purge
 
 ## Tier 1 laws and quantitative thresholds
@@ -26,6 +27,26 @@ Cite these with their provenance—never as universal physical constants:
 - **Proprietary Baymard UX-lab benchmarks:** `+35.26%` modeled full-redesign lift ceiling, `12` ideal checkout elements (`7` fields) vs. `23.48` average, `40%` extra-cost abandonment, `18%` forced account, `47%` buried Guest Checkout, `98%` generic inline errors, `>90%` broken Back scroll on Load More (**B**, single-organization lab studies).
 - **Hidden desktop navigation:** Single 6-site NN/g study (2016) found slower discovery (`>=39%` desktop); mobile hamburger impact varies by labeling (`"Menu"` vs. bare icon in ExisWeb vs. Booking.com A/B tests) (**B**).
 - **Elderly button-grid intake (`~1/3` time):** Ubie replacing smartphone sliders with ATM/Washlet-style button grids cut physician intake time to `~1/3` across 6 hospitals (independently corroborated via official PR TIMES release) (**B**).
+
+## Classic HCI principles, Gestalt & heuristics
+
+Established interaction frameworks and perceptual principles. Grade honestly: most are **A** (perceptual/cognitive mechanisms) or **H** (design syntheses and checklists), **never** universal physical equations.
+
+| Principle / Framework | Core Rule & UI Implication | Grade & Source | Boundary / Caveat |
+|---|---|---|---|
+| **Norman's 7 Principles** | Discoverability, feedback, conceptual model, affordances, signifiers, natural mappings, constraints. Separate real affordances from visible signifiers. | **H:** Norman (*The Design of Everyday Things*, 1988/2013) | Conceptual design framework, not a quantitative metric; validate mappings with real users. |
+| **Shneiderman's 8 Golden Rules** | Consistency, universal usability/shortcuts, informative feedback, dialogs yielding closure, error prevention, easy reversal, internal locus of control, reduced short-term memory load. | **H:** Shneiderman (*Designing the User Interface*) | Broad checklist; prioritize high-harm violations (data loss, blocked reversal) over minor style variance. |
+| **Raskin's Laws & Mode Errors** | A system must not harm user work; never ask users to memorize hidden modes. Prefer modeless actions or spring-loaded (held) gestures over persistent silent modes. | **H / A:** Raskin (*The Humane Interface*, 2000) | Expert power tools (e.g., modal editors) succeed when users commit to training and mode indicators are unmistakable. |
+| **Principle of Least Astonishment (POLA)** | Controls and shortcuts must behave consistently with platform conventions and user expectations—no surprise side effects on hover, blur, or Escape. | **H:** Classic HCI / systems engineering | Novelty beats convention only when the improvement dramatically outweighs relearning cost. |
+| **Direct Manipulation** | Continuous visual representation of objects, physical actions instead of cryptic syntax, and rapid incremental reversible operations. | **A / H:** Shneiderman (1983) | Scales poorly to bulk/batch or abstract parametric tasks—pair with command palettes or scripts for power users. |
+| **Information Foraging & Scent** | Users follow link/label cues ("information scent") maximizing expected value per click cost, stopping when patch yield drops. | **A:** Pirolli & Card (Psych Review 1999) | Generic labels (`"Learn more"`, `"Resources"`) destroy scent regardless of page depth. Show concrete nouns and facet counts. |
+| **Power Law of Practice** | Task time declines with repetition following a power (or exponential) curve; provide keyboard shortcuts and command palettes (`Cmd+K`) for repeat operators. | **A:** Newell & Rosenbloom (1981) | Novice discovery still requires visible menus; accelerators layer on top rather than replacing discoverability. |
+| **Conway's Law in UI** | Product navigation and workflows frequently mirror internal org charts instead of user tasks—flattening duplicate settings and cross-team handoffs removes dead ends. | **H:** Conway (1968), applied to IA | Acceptable only when internal divisions match the user's own mental model (e.g., distinct billing vs. legal entities). |
+| **Weber's Law (JND Scaling)** | Just-noticeable difference scales proportionally with stimulus intensity ($\Delta I / I = k$); small linear increments vanish at large scales (use logarithmic/ratio steps for sliders, spacing, zoom). | **A:** Classic psychophysics (Weber/Fechner) | Breaks at extreme floor/ceiling thresholds and for absolute touch latency (use `Deber CHI 2015` ms JNDs). |
+| **Psychology of Waiting** | Occupied, explained, known-duration, and fair waits feel substantially shorter than idle, unexplained, or uncertain waits. | **H / B:** Maister (1984) | Progress bars never justify inflating slow latency; use real elapsed steps or determinate ETAs when measurable. |
+| **Remaining Gestalt Principles** | **Closure** (clipped horizontal card edge peek signals scrollability), **Continuity** (aligned grid/form axes guide scanning), **Figure–Ground** (scrim/elevation isolates active dialogs), **Common Fate** (synchronized motion signals grouping). | **A (perception) / H (UI):** Wertheimer / Wagemans et al. (Psych Bull 2012) | Weak grouping signals lose to hard borders or competing contrast; test overlays in both light and dark polarity. |
+| **Cross-cutting UX Heuristics** | **Postel's Law** (liberal input parsing like phone/date formatting, strict canonical output), **Tesler's Law** (irreducible complexity shifts from user to system), **Occam's Razor** (fewest elements that preserve clarity), **Pareto** (optimize top 20% frequent tasks), **Serial Position** (first/last items noticed most), **Von Restorff** (one visually isolated primary CTA wins attention). | **H / A (Serial Position, Von Restorff)** | Postel fails if permissive parsing accepts silently ambiguous security/financial inputs. Von Restorff collapses when every button screams. |
+| **Nielsen's 10 Usability Heuristics (H1–H10)** | **H1** Visibility of system status · **H2** Match real world · **H3** User control & freedom · **H4** Consistency & standards · **H5** Error prevention · **H6** Recognition over recall · **H7** Flexibility & efficiency · **H8** Aesthetic & minimalist design · **H9** Recognize/diagnose/recover from errors · **H10** Help & documentation. | **H:** Nielsen (1994) | Broad inspection rubric with high inter-rater variance (`5–65%` Any-Two Agreement, `2.6:1` minor-to-major skew). Pair with task testing—never treat checklist pass as proof of usability. |
 
 ## Refuted, misquoted, or weak folklore to purge
 

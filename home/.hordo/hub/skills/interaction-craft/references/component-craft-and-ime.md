@@ -10,12 +10,16 @@ Load when implementing or reviewing CSS/ARIA interactive components, hit targets
 ## Design-engineering and component craft gates
 
 ### Hit targets and pointer geometry
-- **Invisible hit-target expansion (S/H):** Keep icons visually crisp (`16–20 px`) while expanding tap zones to `>=44 px` (or `>=24 px` AA floor, WCAG 2.2 SC 2.5.8):
+- **Invisible hit-target expansion (S/H):** Keep icons visually crisp (`16–20 px`) while expanding tap zones to `>=44 px` (or `>=24 px` AA floor, WCAG 2.2 SC 2.5.8). Use centered explicit dimensions rather than `inset: -12px`, because `box-sizing: border-box` with a `1 px` border shrinks the padding box (`18 px -> 16 px`, making `inset: -13px` yield `42 px` instead of `44 px`), and add a near-transparent painted fill (`alpha 0.001`) so WebKit reliably hit-tests the pseudo-element:
   ```css
-  .icon-btn { position: relative; touch-action: manipulation; }
-  .icon-btn::after { content: ""; position: absolute; inset: -12px; }
+  .icon-btn { position: relative; touch-action: manipulation; overflow: visible; }
+  .icon-btn::after {
+    content: ""; position: absolute; top: 50%; left: 50%;
+    width: 44px; height: 44px; transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.001);
+  }
   ```
-  Verify no ancestor clips the pseudo-element with `overflow: hidden`, and verify adjacent siblings' `::after` boxes do not overlap. Set `pointer-events: none` on purely decorative overlays.
+  Verify no ancestor clips the pseudo-element with `overflow: hidden`, and verify adjacent siblings' `::after` boxes do not overlap. Set `pointer-events: none` on purely decorative overlays. Blur mouse-triggered icon clicks (`if (e.detail > 0) btn.blur()`) when a focus ring would confuse which moving target is active; keep `:focus-visible` strictly for keyboard focus.
 - **Concentric radii & optical alignment (H):** Match nested corners with `R_outer = R_inner + padding + outerBorderWidth` (stop forcing concentricity when `padding > ~24 px`). Shift play triangles `+1–2 px` toward the apex, and trim icon-side button padding by `2 px` using logical properties (`padding-inline-start`).
 
 ### Hover menus, safe polygons, and tooltip grouping
@@ -31,6 +35,7 @@ Load when implementing or reviewing CSS/ARIA interactive components, hit targets
   .btn > .label, .btn > .spinner { grid-area: 1 / 1; }
   .btn[data-loading="true"] > .label { visibility: hidden; }
   ```
+- **Zero-jump interactive controls (H):** **Never** right-align sliders, steppers, or toggle buttons next to variable-width badges inside a wrapping flex header; as the readout text widens or shortens (e.g., `"1.0× · Ambiguous"` → `"1.8× · Clear clusters"`), the slider handle jumps horizontally under the pointer. Place continuous controls in a dedicated left-aligned toolbar row, lock readout widths (`min-width` / `width` + `tabular-nums`), and give preview stages a fixed `min-height`.
 - **Single-mechanism scroll-lock rule (S):** **Never** combine `html { scrollbar-gutter: stable }` with JS body-padding scroll-lock (`Radix #3251`, `Element Plus #16844`)—it creates a `15 px` leftward double-shift on Windows. Pick strictly one mechanism (either `scrollbar-gutter: stable` with JS body-padding disabled, or JS scroll-lock compensation alone) and verify with always-visible classic scrollbars at `125–150%` Windows DPI.
 - **Theme-toggle transition suppression (H):** Prevent stale color transitions during light/dark switches by injecting `* { transition: none !important; }`, toggling the theme class, forcing a synchronous `getComputedStyle(document.body).opacity` flush, and removing the style tag.
 
