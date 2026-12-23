@@ -97,6 +97,17 @@ even when it works.
   it breaks silently when the other program changes.
 - A plan that adds anything ends with **Runs:** what it adds, or "nothing new". If
   my request adds it, say so once, then do what I decide.
+- **Single source of truth.** Reuse an existing server field, SQL expression, or
+  shared helper across every affected call site instead of duplicating a rule or
+  adding a client-side filter.
+- **Zero speculative or unread surface.** Check live schemas, migrations, and
+  callers first; never invent HTTP headers, config knobs, or broader security
+  relaxations without a real consumer.
+- **Honest user copy.** State only what the code actually observed (never claim
+  a connection or feature "still works" unless probed).
+- **Tight, high-signal tests.** Prove the bug fails on `main` and passes on the
+  branch; cover real concurrency, symlink/`$HOME`, clock-skew, and narrow
+  exception boundaries without repetitive test boilerplate.
 
 ## When corrected
 
