@@ -12,8 +12,8 @@ import subprocess
 import sys
 import tomllib
 
-HOME = os.path.expanduser("~")
-REPO = os.path.join(HOME, ".dotfiles")
+HOME = os.environ.get("DOTFILES_HOME") or os.path.expanduser("~")
+REPO = os.environ.get("DOTFILES_REPO") or os.path.join(HOME, ".dotfiles")
 CONFIGS = ["mise/conf.d/dotfiles.toml", "mise/config.toml", "mise/minimal.toml"]
 REPO_HOME = "~/.dotfiles/home/"
 
@@ -75,15 +75,57 @@ def local_only_hub_items():
     return items
 
 
+def broken_hordo_links():
+    """Return error messages for broken hordo config symlinks or stale .ccp links."""
+    errors = []
+    hordo_dir = os.path.join(HOME, ".hordo")
+    for name in ("hordo.toml", "hordo.lock"):
+        p = os.path.join(hordo_dir, name)
+        if os.path.islink(p) and not os.path.exists(p):
+            target = os.readlink(p)
+            errors.append(
+                f"error: ~/.hordo/{name} is a broken symlink -> {target}; "
+                f"run: mise run dot:update"
+            )
+
+    repo_ccp_prefix = os.path.normpath(os.path.join(REPO, "home", ".ccp")) + os.sep
+    tracked = subprocess.run(
+        ["git", "-C", REPO, "ls-files", "home/.hordo"],
+        capture_output=True, text=True, check=True,
+    ).stdout.splitlines()
+    stale_ccp = []
+    for path in tracked:
+        rel = path[len("home/"):]
+        link_path = os.path.join(HOME, rel)
+        if not os.path.islink(link_path):
+            continue
+        target = os.readlink(link_path)
+        resolved = target if os.path.isabs(target) else os.path.normpath(os.path.join(os.path.dirname(link_path), target))
+        if resolved.startswith(repo_ccp_prefix):
+            stale_ccp.append(rel)
+    if stale_ccp:
+        sample = ", ".join(f"~/{r}" for r in stale_ccp[:3])
+        if len(stale_ccp) > 3:
+            sample += f", +{len(stale_ccp) - 3} more"
+        errors.append(
+            f"error: {len(stale_ccp)} symlink(s) under ~/.hordo still point to "
+            f"~/.dotfiles/home/.ccp/... ({sample}); run: mise run dot:update"
+        )
+    return errors
+
+
 def main():
     missing = unlinked_files()
     for rel in missing:
         print(f"error: home/{rel} is committed but no [dotfiles] entry links it; "
               f"add an entry to mise/conf.d/dotfiles.toml", file=sys.stderr)
+    link_errors = broken_hordo_links()
+    for msg in link_errors:
+        print(msg, file=sys.stderr)
     for rel in local_only_hub_items():
         print(f"warning: ~/.hordo/hub/{rel} exists only on this machine; "
               f"store it with: mise run dot:add ~/.hordo/hub/{rel}", file=sys.stderr)
-    sys.exit(1 if missing else 0)
+    sys.exit(1 if (missing or link_errors) else 0)
 
 
 main()
