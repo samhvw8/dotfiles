@@ -68,6 +68,11 @@ file:
   browser. Do not publish it with `artifact-server` unless the user asks.
 - **Self-contained page.** Give it `<!doctype html>`, `<meta charset="utf-8">`
   and a viewport meta. Inline the CSS and SVG. Load nothing from the network.
+- **Visual craft & restraint.** Load the `artifact-design` skill when building
+  HTML reports: pick **Utilitarian** over ornate editorial styling unless the
+  task calls for showcase design, support 3-state theme (`auto` / `light` /
+  `dark`), use `gap` layout and hue-tinted neutrals, and render all content
+  visible at rest.
 - **Left sidebar TOC & diff highlights.** For multi-section reports, include a
   sticky left sidebar TOC (plus a mobile `<details>` TOC). Keep drafts at `v1`
   until published; on revisions (`v2`, `v3`, ...), add a top `#version-history`
