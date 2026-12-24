@@ -5,7 +5,7 @@ version = 1
 
 [sources]
 [sources.'Derrors/iphone-control']
-commit = '2c2820c04e32a3bddb5f2f26fb6e5643665e5eaf'
+commit = '2e28aa5ff39210be7b73428053324900671e1d36'
 
 [sources.'alchaincyf/huashu-design']
 commit = '7dbb8799f0efe46c97f0845505eef3ec6baee3ec'
@@ -17,22 +17,22 @@ commit = '719bc4d770751e89b8937629f83a2f87bcdef070'
 commit = 'aadb0331b392a43329d6bae45f5976e22a519a24'
 
 [sources.'cursor/plugins']
-commit = '48669ee2546d78385e7ef9373fa389050f03b910'
+commit = '3f7f415a493a0d5d42c8a178469f0146e8e7f6a1'
 
 [sources.'elayadesign/ai-design-skills']
 commit = '456d9e0d3e2d84c748bb143c6ca3d90c45e16213'
 
 [sources.'morluto/rea']
-commit = '6f7db65e4cf362e228affce6543fecc6314765a7'
+commit = 'eb420fbb5d6b165508b668c5fdba3031f0e82ddf'
 
 [sources.'pbakaus/impeccable']
-commit = '3c761b60f7ef4c27c8254692b7138b63ff9a90df'
+commit = 'a6ee310ec2cd7dd51334d47a111dd25fc38ecdef'
 
 [sources.'samhvw8/eleganchart']
 commit = '9d51b3edde84c4f5605547e1161974cdd06f66d6'
 
 [sources.'samhvw8/harness-ordo']
-commit = 'c6e461c45917d2831ad11c0a7911e5ddd4dc7fcd'
+commit = 'fb4f510d586f995c94876af287b9b6e10d325d4a'
 
 [sources.'samhvw8/okf']
 commit = '0bb26d8e587a551e10c2b8de9ed06d3df4f34b1a'
@@ -44,7 +44,7 @@ commit = '1871f6cbe92a7df4922aaa4dedb388eaac6a8d24'
 commit = '23883fc7eb40408470a0e1460116f7033a03981a'
 
 [sources.'samhvw8/thinking-skills']
-commit = 'db2d168d5d9dd946c760516812fa721cce41ecce'
+commit = '7470784cd78604f65e7a505095b960edbd174bce'
 
 [sources.'typesafe-ai/skills']
 commit = '302eea662c54bca6730873fe245bec1d69ebc23d'
