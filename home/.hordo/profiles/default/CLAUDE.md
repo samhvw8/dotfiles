@@ -128,7 +128,7 @@ Routing detail is in `rules/eval-and-tools.md` and `rules/codegraph.md`.
 |------|-----|
 | `eval` (`omp`) | Default for 2+ chained tool or MCP calls |
 | Parallax | Default for anything on the web. In Claude Code, prefer the Parallax MCP over `WebSearch`/`WebFetch` |
-| codegraph | Default for any question about code |
+| Panograph (`pano`) | Default for any question about code (`pano_query`, `pano_impact`, `pano_audit`, or `pano find`/`blast`/`simulate`) |
 | `bsk`, `kagemusha`, `browser` (`omp`), `cua` | Prefer `bsk` (logged-in Chrome; load `browser-skill`) over `kagemusha`; use `kagemusha` only for fresh-profile testing or when `bsk` is unavailable. Native macOS GUI: `cua` (load `cua-driver`). Do web-console steps (dashboards, settings, sign-ups) yourself; don't hand me steps you can do. Update `bsk`: `mise up github:Tencent/BrowserSkill && bsk daemon restart`, never `bsk update` |
 | `gh` CLI | GitHub, incl. `gh search issues/prs` for breakage and workarounds |
 

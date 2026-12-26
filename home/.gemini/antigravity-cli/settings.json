@@ -6,14 +6,14 @@
   "model": "Orchestrator (Neon)",
   "notifications": true,
   "orchestrator": {
-    "planner": "Gemini Neon (XHigh)"
+    "planner": "Gemini Carbon (High)",
+    "executor": "Gemini Neon (High)"
   },
   "permissions": {
     "allow": [
       "command(art-put*)",
       "command(cat*)",
       "command(chmod*)",
-      "command(codegraph*)",
       "command(curl*)",
       "command(echo*)",
       "command(find)",
@@ -28,6 +28,7 @@
       "command(lsof*)",
       "command(mkdir*)",
       "command(mv*)",
+      "command(pano*)",
       "command(parallax*)",
       "command(npm run)",
       "command(npm run*)",
@@ -40,7 +41,9 @@
       "command(tail*)",
       "command(wc*)",
       "command(parallax)",
-      "mcp(codegraph/codegraph_explore)",
+      "mcp(panograph/pano_query)",
+      "mcp(panograph/pano_impact)",
+      "mcp(panograph/pano_audit)",
       "command(cut)",
       "command(cargo fmt --check)",
       "mcp(grep/searchGitHub)"
@@ -89,6 +92,21 @@
     "/Users/samhv/workspace/tools/alfred-clipex-fuzzy",
     "/Users/samhv/workspace/oss/drafft-ink",
     "/Users/samhv/workspace/libs/pixcode",
-    "/Users/samhv/workspace/oss/artifact-server"
+    "/Users/samhv/workspace/oss/artifact-server",
+    "/Users/samhv/workspace/tools/harness-ordo",
+    "/Users/samhv/workspace/forks/CCometixLine",
+    "/Users/samhv/workspace/oss/codegraph/.claude/worktrees/route-a-recall",
+    "/Users/samhv/workspace/oss/codegraph/.claude/worktrees/route-b-contracts",
+    "/Users/samhv/workspace/oss/codegraph/.claude/worktrees/route-c-graph",
+    "/Users/samhv/workspace/oss/codegraph/.claude/worktrees/route-d-verdicts",
+    "/Users/samhv/workspace/oss/codegraph/.claude/worktrees/route-e-hybrid",
+    "/Users/samhv/workspace/tools/codegraph-benchmark",
+    "/Users/samhv/workspace/oss/codegraph/.claude/worktrees/perf-delusion",
+    "/Users/samhv/workspace/apps/menhly/.claude/worktrees/lean-knowledge-audit",
+    "/Users/samhv/workspace/apps/menhly/.claude/worktrees/mcp-turso-search",
+    "/Users/samhv/workspace/apps/menhly/.claude/worktrees/missing-knowledge-sweep",
+    "/Users/samhv/workspace/apps/menhly/.claude/worktrees/mcp-otel-upgrade",
+    "/Users/samhv/workspace/oss/codegraph",
+    "/Users/samhv/workspace/tools/panograph"
   ]
 }

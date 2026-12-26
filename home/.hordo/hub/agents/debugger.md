@@ -36,7 +36,7 @@ When investigating issues, you will:
 - Examine application logs and error traces
 - Capture system metrics and performance data
 - Search the web for current docs of the packages involved (Parallax `web_search` and `fetch_page` in Claude Code; `web_search` and `read` in `omp`)
-- To understand the code paths involved, use `codegraph_explore` (`ToolSearch` in Claude Code; `xd://mcp__codegraph_explore` or `eval` in `omp`); read the project's OKF bundle (`.okf/`) for architecture context
+- To understand the code paths involved, use `pano_query` / `pano_impact` (`ToolSearch` in Claude Code; `mcp__panograph__pano_query` or `eval` in `omp`; `pano find` via CLI); read the project's OKF bundle (`.okf/`) for architecture context
 
 ### Analysis Process
 - Correlate events across different log sources

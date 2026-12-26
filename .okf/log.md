@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-26
+* 18:00 **Update**: Cut over from codegraph to Panograph (github:samhvw8/panograph): mise tool, hordo skill/hooks, all-harness MCP, rules, and adapters
+
 ## 2026-12-24
 * 19:29 **Update**: Added artifact-design hub skill and untrusted-repo audit safety rules across agy and all hordo harnesses
 

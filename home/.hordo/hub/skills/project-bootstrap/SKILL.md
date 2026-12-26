@@ -1,6 +1,6 @@
 ---
 name: project-bootstrap
-description: "Creates a new project under ~/workspace, or adopts an existing folder or code into one, set up the user's way: the right category folder, git, mise.toml, .gitignore, AGENTS.md with CLAUDE.md pointing to it, and an OKF bundle, then offers codegraph. Use when the user asks to create, start, extract or move a project (\"create project in ~/workspace for this\", \"init okf and agent md and claude md\", \"move this code into a new project\", \"set up okf for this project from the existing docs\")."
+description: "Creates a new project under ~/workspace, or adopts an existing folder or code into one, set up the user's way: the right category folder, git, mise.toml, .gitignore, AGENTS.md with CLAUDE.md pointing to it, and an OKF bundle, then offers Panograph (`pano init`). Use when the user asks to create, start, extract or move a project (\"create project in ~/workspace for this\", \"init okf and agent md and claude md\", \"move this code into a new project\", \"set up okf for this project from the existing docs\")."
 ---
 
 # Project bootstrap
@@ -52,7 +52,7 @@ user, write it with `okf config init --yes`, and check the result with `okf conf
 
 ## 4. Finish
 
-- **codegraph:** ask whether to run `codegraph init` (the user's rule: it is their
+- **Panograph:** ask whether to run `pano init` (the user's rule: it is their
   call). Run it only on a yes.
 - Don't commit unless the user asked; list the new files instead.
 - Give the full path, and the command to continue there in the active harness:

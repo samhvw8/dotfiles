@@ -1,6 +1,0 @@
-name: codegraph-remind
-type: PreToolUse
-matcher: "Grep|Bash"
-timeout: 5
-command: codegraph-remind.sh
-interpreter: bash

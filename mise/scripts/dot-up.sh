@@ -38,6 +38,13 @@ else
     echo "okf not installed; skipped the okf adapters"
 fi
 
+# panograph owns its opencode, omp and pi adapters: written from the binary, so they match its version.
+if command -v pano >/dev/null 2>&1; then
+    run_step "pano install" pano install --harness opencode,omp,pi --no-mcp --replace-codegraph --yes --force
+else
+    echo "pano not installed; skipped the panograph adapters"
+fi
+
 # cua-driver is a cask, which mise up does not touch, and its hub skill is a copy that must match
 # the binary. Only where the app is installed.
 if [ -d /Applications/CuaDriver.app ]; then

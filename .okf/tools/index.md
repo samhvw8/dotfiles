@@ -10,4 +10,5 @@
 * [ccline (Claude Code status line)](ccline.md) - The pinned ccline status line with quota pace bars: mise install, config under ~/.config/ccline, risk review, and how to bump the pin.
 * [Parallax CLI](parallax.md) - How omp and agy reach Parallax through the parallax binary instead of an MCP server, how mise installs it from dl.3cxo.work, and how to share it with a px_ key.
 * [okf CLI and its hooks](okf.md) - How this repo installs okf (github:samhvw8/okf) and wires it into Claude Code and agy, and which files own each piece.
+* [Panograph (`pano`) CLI, MCP, and hooks](panograph.md) - How this repo installs Panograph (github:samhvw8/panograph), wires its MCP server and <2 ms hooks across all harnesses, and replaces legacy codegraph-remind.
 * [Herdr](herdr.md) - The herdr TUI, the Herdr desktop app and herdr-core: what each one is, how each is installed here, and how Claude Code and omp report status.

@@ -151,6 +151,47 @@ setup_claude_mcp() {
         done
     fi
 
+    # Setup Panograph MCP (github:samhvw8/panograph, run from its mise shim)
+    # Run from $HOME so a repo-local .mcp.json does not mask user-scope registration.
+    local pano_bin="$HOME/.local/share/mise/shims/pano"
+    if (cd "$HOME" && claude mcp get codegraph >/dev/null 2>&1); then
+        (cd "$HOME" && claude mcp remove -s user codegraph >/dev/null 2>&1) || true
+        log_info "Removed legacy Claude codegraph MCP server"
+    fi
+    if (cd "$HOME" && claude mcp get panograph >/dev/null 2>&1); then
+        log_info "Claude panograph MCP already configured, skipping"
+    elif [[ ! -x "$pano_bin" ]]; then
+        log_info "pano not installed by mise, skipping panograph MCP setup"
+    elif ! (cd "$HOME" && claude mcp add panograph -s user -- "$pano_bin" mcp); then
+        log_error "Failed to add Claude panograph MCP server"
+        return 1
+    else
+        log_success "Claude panograph MCP setup completed"
+    fi
+
+    # Keep panograph MCP in sync (and prune legacy codegraph) in omp, agy, pi, and hordo profile mcp.json
+    if [[ -x "$pano_bin" ]] && command -v jq >/dev/null 2>&1; then
+        local cfg tmp
+        for cfg in "$HOME/.omp/agent/mcp.json" "$HOME/.gemini/config/mcp_config.json" "$HOME/.pi/agent/mcp.json" "$HOME/.hordo/profiles/default/mcp.json"; do
+            [[ -f "$cfg" ]] || continue
+            tmp=$(mktemp)
+            if jq --arg cmd "$pano_bin" '
+                (has("$schema") or (.mcpServers | to_entries | any(.value.type == "stdio"))) as $needs_type |
+                .mcpServers = ((.mcpServers // {}) | del(.codegraph)) |
+                .mcpServers.panograph = (
+                    (.mcpServers.panograph // {})
+                    | (if $needs_type then .type = "stdio" else . end)
+                    | .command = $cmd
+                    | .args = ["mcp"]
+                )
+            ' "$cfg" > "$tmp" && cat "$tmp" > "$cfg" && rm -f "$tmp"; then
+                log_info "Updated panograph MCP in $cfg"
+            else
+                rm -f "$tmp"
+            fi
+        done
+    fi
+
     # Concat MCP is not registered by default: it starts one process per session.
     # Add it per project when a task needs it (see the Tools table in CLAUDE.md).
 }

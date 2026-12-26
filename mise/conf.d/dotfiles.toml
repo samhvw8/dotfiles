@@ -141,6 +141,8 @@ run = [
   # okf owns its opencode, omp and pi adapters: written from the binary, so they match its version.
   # okf is pinned to latest, so mise install keeps an old binary; upgrade it only when it lacks okf install.
   "if command -v okf >/dev/null; then okf install --help >/dev/null 2>&1 || { echo 'okf has no install command; upgrading okf'; mise up github:samhvw8/okf; }; okf install --harness opencode,omp,pi --yes --force; else echo 'okf not installed; skipped the okf adapters'; fi",
+  # panograph owns its opencode, omp and pi adapters: written from the binary, so they match its version.
+  "if command -v pano >/dev/null; then pano install --harness opencode,omp,pi --no-mcp --replace-codegraph --yes --force; else echo 'pano not installed; skipped the panograph adapters'; fi",
   "python3 $HOME/.dotfiles/mise/scripts/dot-check.py",
 ]
 

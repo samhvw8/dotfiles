@@ -42,7 +42,7 @@ wrangler = "latest"
 claude = { version = "latest", minimum_release_age = "0s" }
 gcloud = "594.0.1"
 "npm:impeccable" = { version = "latest", minimum_release_age = "0s", depends = ["github:samhvw8/harness-ordo"], postinstall = "bash $HOME/.dotfiles/mise/scripts/impeccable-postinstall.sh" }
-"github:colbymchenry/codegraph" = { version = "latest", minimum_release_age = "0s" }
+"github:samhvw8/panograph" = { version = "latest", minimum_release_age = "0s" }
 "pipx:fal" = "1.84.1"
 antigravity-cli = { version = "latest", minimum_release_age = "0s" }
 pandoc = "latest"

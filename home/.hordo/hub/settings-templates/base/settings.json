@@ -40,8 +40,8 @@
       "WebFetch(domain:*)",
       "WebSearch",
       "Write",
-      "mcp__codegraph",
-      "Bash(codegraph:*)",
+      "mcp__panograph",
+      "Bash(pano:*)",
       "Bash(okf:*)"
     ],
     "ask": [

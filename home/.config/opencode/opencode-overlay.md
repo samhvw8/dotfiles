@@ -23,7 +23,7 @@ The Tools table in `CLAUDE.md` is written for Claude Code and `omp`. Here:
 | Job | Use |
 |-----|-----|
 | Files and shell | `bash`, `read`, `edit`, `glob`, `grep`, `list`, `todowrite` |
-| Code questions | `codegraph explore "<names or question>"` through `bash` (`rules/codegraph.md`, "No MCP tool") |
+| Code questions | `pano find "<names or question>"` (`pano blast`, `pano simulate`) through `bash` (`rules/codegraph.md`, "No MCP tool") |
 | Web and social | `parallax call <tool> '<json>'` through `bash` (load the `parallax-cli` skill); `webfetch` for a plain page |
 | GitHub | `gh` through `bash` |
 | MCP | None by default. `rea` is defined in `opencode.json` but off; ask the user to enable it for reverse-engineering work. opencode names MCP tools `<server>_<tool>`; there is no `ToolSearch` |

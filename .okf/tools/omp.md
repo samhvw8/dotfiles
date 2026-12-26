@@ -29,7 +29,7 @@ sources:
 |------|-------|
 | `config.yml` | This repository — model roles, presets, subagent model routing (`task.agentModelOverrides`), and `skills.ignoredSkills`[^omp-dir] |
 | `models.yml` | This repository — OpenRouter provider routing and custom provider/model definitions (such as `tokenharbor`)[^omp-dir] |
-| `extensions/codegraph-remind.ts` | This repository — omp port of the Claude Code `codegraph-remind` hook[^omp-dir] |
+| `extensions/panograph.ts` | panograph — written by `pano install` (see [Panograph](panograph.md)); a real file, not a link into this repository (replaced `extensions/codegraph-remind.ts`) |
 | `extensions/cost-remind.ts` | This repository — omp port of the Claude Code `cost-remind` hook[^omp-dir] |
 | `extensions/dge-guard.ts` | This repository — omp port of the Claude Code `session-start` `<dge_loop>` rule[^omp-dir] |
 | `extensions/mediasift-hint.ts` | This repository — omp port of the Claude Code `mediasift-hint` hook and `MEDIASIFT_ON` env sync from `~/.claude/settings.json`[^omp-dir] |

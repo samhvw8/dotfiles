@@ -4,11 +4,10 @@
       "command": "/Applications/DaVinci Resolve/DaVinci Resolve.app/Contents/Applications/ResolveMCP",
       "args": []
     },
-    "codegraph": {
-      "command": "/Users/samhv/.local/share/mise/shims/codegraph",
+    "panograph": {
+      "command": "/Users/samhv/.local/share/mise/shims/pano",
       "args": [
-        "serve",
-        "--mcp"
+        "mcp"
       ]
     },
     "notebooklm": {

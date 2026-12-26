@@ -97,6 +97,14 @@ path = 'sources/samhvw8--okf'
 ref = 'main'
 installed = ['skills/okf', 'hooks/okf']
 
+[sources.'samhvw8/panograph']
+registry = 'github'
+provider = 'git'
+url = 'https://github.com/samhvw8/panograph.git'
+path = 'sources/samhvw8--panograph'
+ref = 'main'
+installed = ['skills/panograph', 'hooks/panograph']
+
 [sources.'samhvw8/skills-lab-public']
 registry = 'github'
 provider = 'git'

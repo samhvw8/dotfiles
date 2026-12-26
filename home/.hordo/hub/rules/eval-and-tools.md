@@ -13,4 +13,4 @@ Tool rules name a tool. This table says how to call an MCP tool in each harness.
 | opencode | `<server>_<tool>`, declared directly. Only servers in `opencode.json` `mcp` exist there. |
 | pi | `mcp__<server>__<tool>`. The server's `exposure` in `mcp.json` sets the path: `direct` (call it), `deferred` (`tool_search`), `codemode` (a `codemode` script with `searchTools()`). |
 
-If a full name does not match, search by the short name (`codegraph_explore`). If the harness has no MCP tool for it, use the tool's CLI (`codegraph explore "..."`).
+If a full name does not match, search by the short name (`pano_query`). If the harness has no MCP tool for it, use the tool's CLI (`pano find "..."`).
