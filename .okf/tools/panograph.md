@@ -10,7 +10,7 @@ generated: { by: human:samhv, at: 2026-12-26T18:00:00+07:00 }
 
 # What it is
 
-`pano` (Panograph) is a single-binary Rust code-intelligence kernel replacing `codegraph` (`github:colbymchenry/codegraph`) and the legacy `codegraph-remind` hook scripts across all harnesses. It indexes multi-language repositories into `.panograph/` (SQLite v2 + read-only `mmap` `graph.cg` + `<6 ms` `delta.cg` + bit-31 linked git worktree overlays), opens legacy `.codegraph/codegraph.db` (`v18`) repositories strictly read-only, exposes a 3-tool MCP server (`pano_query`, `pano_impact`, `pano_audit`), and runs `<2 ms` daemonless hooks (`session-start`, `prompt`, `pre-tool`) with SSD-safe local JSONL telemetry (`~/.local/state/panograph/usage.jsonl`).
+`pano` (Panograph) is a single-binary Rust code-intelligence kernel replacing `codegraph` (`github:colbymchenry/codegraph`) and the legacy `codegraph-remind` hook scripts across all harnesses. It indexes multi-language repositories into `.panograph/` (SQLite v3 + read-only `mmap` `graph.cg` v2 + `<6 ms` `delta.cg` + bit-31 linked git worktree overlays), opens legacy `.codegraph/codegraph.db` (`v18`) repositories strictly read-only, exposes a 3-tool MCP server (`pano_query`, `pano_impact`, `pano_audit`), and runs `<2 ms` daemonless hooks (`session-start`, `prompt`, `pre-tool`) with SSD-safe local JSONL telemetry (`~/.local/state/panograph/usage.jsonl`).
 
 # Where each piece lives
 

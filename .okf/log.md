@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-28
+* 01:02 **Update**: Upgrade panograph to v0.2.0 (hordo.lock 3d71ada, SQLite v3 + CSR v2)
+
 ## 2026-12-26
 * 18:00 **Update**: Cut over from codegraph to Panograph (github:samhvw8/panograph): mise tool, hordo skill/hooks, all-harness MCP, rules, and adapters
 

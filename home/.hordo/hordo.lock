@@ -5,7 +5,7 @@ version = 1
 
 [sources]
 [sources.'Derrors/iphone-control']
-commit = '436144889f4be622f88144a19f8edf791a05f2fb'
+commit = 'f01a63a1f1bf98cf67be9e911f5a151e59524592'
 
 [sources.'alchaincyf/huashu-design']
 commit = 'ba83cc2e3b6554b353edda6bc1cf2254a1c697f7'
@@ -23,7 +23,7 @@ commit = '3f7f415a493a0d5d42c8a178469f0146e8e7f6a1'
 commit = '456d9e0d3e2d84c748bb143c6ca3d90c45e16213'
 
 [sources.'morluto/rea']
-commit = '580fd7d342a0d84c902f4ea53ef599b088c7c1bf'
+commit = '949e5469c5c5807f84a6ce3a7233b24f7c95d113'
 
 [sources.'pbakaus/impeccable']
 commit = '6e7765487e0753ba4ac7fd9cd8af6b6086e7d78a'
@@ -38,7 +38,7 @@ commit = 'fb4f510d586f995c94876af287b9b6e10d325d4a'
 commit = 'f0a721f2ee94eff60e8c136f1ec193dc46da2d67'
 
 [sources.'samhvw8/panograph']
-commit = 'a3ebd4cb64c2d672989402582459cd0ac8514601'
+commit = '3d71adaacc04566dce9d5cc87fbc8bc237b0a65b'
 
 [sources.'samhvw8/skills-lab-public']
 commit = '1871f6cbe92a7df4922aaa4dedb388eaac6a8d24'
