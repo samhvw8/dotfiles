@@ -49,8 +49,8 @@ const READ_TOOLS: Record<string, true> = {
 
 // MCP tools reach the model as a `write` to an `xd://` device path, not as their
 // own tool name, so they are classified from that path — and never counted as a
-// mutation, or one codegraph call would reset the budget it spends reads on.
-const READ_DEVICE = /xd:\/\/(?:mcp__)?(?:codegraph|sem|parallax)_/;
+// mutation, or one panograph call would reset the budget it spends reads on.
+const READ_DEVICE = /xd:\/\/(?:mcp__)?(?:panograph|pano|sem|parallax)_/;
 
 // Producing something ends the budget and starts the next one.
 const ACTION_TOOLS: Record<string, true> = {

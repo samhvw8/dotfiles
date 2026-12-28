@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-28
+* 22:50 **Update**: Removed remaining legacy codegraph references from default settings, auto-mode-rules hook, skills, dge-guard, opencode agents, and OKF docs; broadened setup-claude-mcp.sh to sync all hordo profile mcp.json files.
 * 01:02 **Update**: Upgrade panograph to v0.2.0 (hordo.lock 3d71ada, SQLite v3 + CSR v2)
 
 ## 2026-12-26

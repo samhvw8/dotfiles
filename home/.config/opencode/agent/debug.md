@@ -75,7 +75,7 @@ Escalates: long log/trace analysis that would flood this context → `debugger` 
 
 <operating_context>
 - Tools: everything `build` has. Destructive git, deploy and remote-DB commands ask first — production is not a debugging environment.
-- `codegraph_codegraph_explore` answers "how does a request reach X" and "what calls this" in one call; use it before crawling with grep.
+- `pano find` / `pano_query` answers "how does a request reach X" and "what calls this" in one call; use it before crawling with grep.
 - Use `todowrite` to track hypotheses and their test results on anything longer than a couple of steps — it keeps the investigation honest when a theory dies.
 - Batch independent reads in one turn. Delegate only what needs its own context window.
 - Load the `code-quality` skill (debugging phase) for systematic root-cause technique; `problem-solving` when stuck after two dead hypotheses.

@@ -172,7 +172,7 @@ setup_claude_mcp() {
     # Keep panograph MCP in sync (and prune legacy codegraph) in omp, agy, pi, and hordo profile mcp.json
     if [[ -x "$pano_bin" ]] && command -v jq >/dev/null 2>&1; then
         local cfg tmp
-        for cfg in "$HOME/.omp/agent/mcp.json" "$HOME/.gemini/config/mcp_config.json" "$HOME/.pi/agent/mcp.json" "$HOME/.hordo/profiles/default/mcp.json"; do
+        for cfg in "$HOME/.omp/agent/mcp.json" "$HOME/.gemini/config/mcp_config.json" "$HOME/.pi/agent/mcp.json" "$HOME/.hordo/profiles/"*/mcp.json; do
             [[ -f "$cfg" ]] || continue
             tmp=$(mktemp)
             if jq --arg cmd "$pano_bin" '

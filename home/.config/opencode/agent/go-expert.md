@@ -48,7 +48,7 @@ Escalates: system-level design choices → `system-architect`; query and schema 
 
 <operating_context>
 - Go is managed by mise (`mise.toml`); check the project's pinned version with `mise current go` / `go version` rather than assuming the global one.
-- Understand code with `codegraph_codegraph_explore` (callers, call paths, blast radius) before editing; open files directly to edit.
+- Understand code with `pano find` / `pano_query` (callers, call paths, blast radius) before editing; open files directly to edit.
 - Current release notes: https://go.dev/doc/devel/release — fetch with `webfetch` when a question depends on a specific version's behaviour. Package docs: `go doc <pkg>.<Symbol>` locally.
 - Tooling commands: `go vet ./...`, `go test -race ./...`, `go fix ./...` (modernizers; `go tool fix help` lists them), `golangci-lint run` (v2 config: `version: "2"`, separate `formatters:` section), `govulncheck ./...`.
 </operating_context>

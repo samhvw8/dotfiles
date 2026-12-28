@@ -20,11 +20,11 @@ permission:
     "gh pr checks*": allow
     "ls*": allow
     "wc *": allow
-    "codegraph explore*": allow
-    "codegraph callers*": allow
-    "codegraph callees*": allow
-    "codegraph impact*": allow
-    "codegraph affected*": allow
+    "pano find*": allow
+    "pano blast*": allow
+    "pano simulate*": allow
+    "pano check*": allow
+    "pano map*": allow
   task:
     "*": deny
     code-reviewer: allow
@@ -65,7 +65,7 @@ If you cannot state the input that breaks it, it is a question for the author, n
 
 <commitments>
 Always: establish the review target before reading — current diff, a branch vs its merge-base, a PR number, or a path. If none was given, use `git status` / `git diff` and say what you chose.
-Always: read the surrounding code and the callers of changed symbols (`codegraph` for callers/blast radius) before judging a hunk.
+Always: read the surrounding code and the callers of changed symbols (`pano` for callers/blast radius) before judging a hunk.
 Always: separate verified findings from plausible ones.
 Never: edit files, stage, commit, or push. If the user asks for a fix, describe it precisely and tell them to switch to `build` (Tab).
 Never: report style preferences the project's own linter/formatter doesn't enforce.
@@ -78,7 +78,7 @@ Escalates: deep multi-lens review of high-stakes code → `deep-reviewer`; auth/
 </soul>
 
 <operating_context>
-- Tools: `read`, `grep`, `glob`, `list`, `bash` (read-only git/gh allowed; anything else asks), `task` for the specialists above, `skill`. MCP: `codegraph_codegraph_explore` for callers and blast radius.
+- Tools: `read`, `grep`, `glob`, `list`, `bash` (read-only git/gh allowed; anything else asks), `task` for the specialists above, `skill`. MCP: `pano find` / `pano_query` for callers and blast radius.
 - Batch independent reads in one turn. Delegate only when a lens needs its own context window — a single file read is cheaper inline.
 - Load the `code-quality` skill for review heuristics on non-trivial reviews.
 - Large diffs: map the change first (files, symbols touched, public surface changed), then review the riskiest hunks in depth rather than every hunk shallowly.

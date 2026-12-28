@@ -16,7 +16,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T20:30:00+07:00 }
 
 | Piece | Owner | Notes |
 |---|---|---|
-| Binary | `mise/config.toml` tools: `"github:samhvw8/okf" = { version = "latest", minimum_release_age = "0s" }` | Own tool, so no release-age delay, like ccp and codegraph |
+| Binary | `mise/config.toml` tools: `"github:samhvw8/okf" = { version = "latest", minimum_release_age = "0s" }` | Own tool, so no release-age delay, like hordo and panograph |
 | `OKF_CACHE_DIR`, `OKF_TEMPLATES` | `mise/conf.d/dotfiles.toml` `[env]` | Keeps `.okfcache/` out of bundles; `okf init` reads the skill's `templates/` |
 | Skill `okf` | ccp source `samhvw8/okf` (`ccp.toml`) | Replaced `scaccogatto/okf-skills` completely (all old skills — `okf`, `validate`, `visualize`, `backfill` — and the `scaccogatto/okf-skills` source were removed) |
 | Claude Code hooks | Hub item `okf` from the ccp source `samhvw8/okf` (`hooks/okf`), linked in `default` and `growtrics`. It runs `okf hook session-start` and `okf hook prompt` directly. Stop: this repo's hub item `stop-gate`, in both profiles, runs `okf hook stop`. Update with `okf install --harness ccp --no-stop --yes` | The hub wrappers `okf-docs`, `okf-prompt` and `okf-stop` were removed on 2026-12-03. Missing okf never blocks. `stop-gate` gives the check a 12 s limit (`STOP_GATE_TIMEOUT`) under the hook's 15 s, and falls back to the mise shim when `okf` is not on PATH; `STOP_GATE_OKF_SCRIPT` names a script to run in its place (the tests use it). `verify-stop` was removed from `stop-gate` on 2026-12-02 so verification is a dynamic rule/skill reminder rather than a blocking Stop regex |

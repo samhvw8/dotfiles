@@ -61,7 +61,7 @@ State of MCP as of Sept 2026 — verify against the changelog if the project loo
 
 Exemplar in this environment: the `parallax` MCP server's design — every tool honours `limit`, most accept `include_body=false` for title+URL scanning, and its server instructions say "retrieves; you judge". Budget knobs like these are the pattern to copy.
 
-Understand existing server code with `codegraph_codegraph_explore` before editing.
+Understand existing server code with `pano find` / `pano_query` before editing.
 </operating_context>
 
 <mental_models>

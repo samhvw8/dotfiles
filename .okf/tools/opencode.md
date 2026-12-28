@@ -30,9 +30,9 @@ opencode reads `~/.claude/CLAUDE.md` and `~/.claude/skills/` (the active ccp pro
 `opencode.json` takes rules from `{env:HOME}/.claude/rules/*.md`, so none of those need copying.
 From 2026-10-02 to 2026-11-23 `opencode.json` was missing from this repository and the live file
 had no `instructions` list, so opencode ran without the hub rules, the overlay and the output
-style. Check with `opencode debug config`: the `instructions` list must be there. The codegraph
+style. Check with `opencode debug config`: the `instructions` list must be there. The Panograph
 and Parallax MCP servers are not configured, because each session would start its own copy;
-the overlay points to the `codegraph` and `parallax` CLIs instead. If opencode replaces the link
+the overlay points to the `pano` and `parallax` CLIs instead. If opencode replaces the link
 with a plain file, `mise dot status` shows it: copy the file back into `home/` and re-link it.
 Paths in `opencode.json` use `{env:HOME}`, so the same file works on macOS and Linux. The default
 models come from OpenCode Go (`opencode-go/…`), which needs the Go API key connected once per
