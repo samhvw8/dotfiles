@@ -29,10 +29,11 @@ fi
 
 # An app installed by hand (the vendor installer) is not yet the cask. mise adopts
 # it only when it is identical to the cask's download ([bootstrap.brew] adopt), so
-# first move it to the latest release with its own updater, which keeps the macOS
-# privacy grants. The env vars stop the updater from editing agent configs and
-# shell startup files.
-if [[ -x "$APP_BIN" && ! -d /opt/homebrew/Caskroom/cuadriver ]]; then
+# first move it to the latest release with its own updater when it still has one
+# (`update` was removed in 0.88.0), which keeps the macOS privacy grants. The env
+# vars stop the updater from editing agent configs and shell startup files.
+if [[ -x "$APP_BIN" && ! -d /opt/homebrew/Caskroom/cuadriver ]] && \
+    "$APP_BIN" --help 2>/dev/null | grep -qE '^[[:space:]]+update[[:space:]]'; then
     log_info "Adopting the hand-installed $("$APP_BIN" --version) as $CASK"
     CUA_DRIVER_NO_CONNECT=1 CUA_DRIVER_NO_TEST=1 CUA_DRIVER_NO_MODIFY_PATH=1 \
         CUA_DRIVER_RS_TELEMETRY_ENABLED=0 "$APP_BIN" update --apply
@@ -56,33 +57,29 @@ ln -sfn "$APP_BIN" "$BIN"
 version=$("$BIN" --version | awk '{print $2}')
 log_info "cua-driver $version"
 
-# The hordo hub skill is a copy of the release's skill pack, so it goes stale when
-# the binary moves on. Replace it with the pack of the installed version. This
-# does not use `cua-driver skills update`: that command also writes links into
-# agent skill folders, which hordo owns.
+# The hordo hub skill is a copy of the release's skill folder, so it goes stale when
+# the binary moves on. Fetch it from the matching release tag in trycua/cua (upstream
+# dropped both `cua-driver skills` and the `-skills.tar.gz` release asset in 0.88.0).
 hub_version=$(sed -n 's/^ *version: *\([0-9][0-9.]*\).*/\1/p' "$HUB_SKILL/SKILL.md" 2>/dev/null | head -n 1)
 if [[ -d "$HOME/.dotfiles/.git" && "$hub_version" != "$version" ]]; then
     log_info "Updating the hordo hub skill: ${hub_version:-none} -> $version"
     tag="cua-driver-rs-v$version"
-    pack="$tag-skills.tar.gz"
+    skill_rel="libs/cua-driver/rust/Skills/cua-driver"
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
-    curl -fsSL "https://github.com/trycua/cua/releases/download/$tag/$pack" -o "$tmp/$pack"
-    curl -fsSL "https://github.com/trycua/cua/releases/download/$tag/checksums.txt" -o "$tmp/checksums.txt"
-    want=$(awk -v f="$pack" '$2 == f {print $1}' "$tmp/checksums.txt")
-    got=$(shasum -a 256 "$tmp/$pack" | awk '{print $1}')
-    if [[ -z "$want" || "$want" != "$got" ]]; then
-        echo "cua-driver: sha256 of $pack is $got, checksums.txt says ${want:-nothing}; hub skill not changed" >&2
-        exit 1
-    fi
-    tar -xzf "$tmp/$pack" -C "$tmp"
-    if [[ ! -f "$tmp/$tag-skills/SKILL.md" ]]; then
-        echo "cua-driver: $pack has no $tag-skills/SKILL.md; hub skill not changed" >&2
+    git clone --quiet --depth 1 --filter=blob:none --no-checkout --branch "$tag" \
+        https://github.com/trycua/cua.git "$tmp/repo"
+    git -C "$tmp/repo" sparse-checkout init --no-cone
+    git -C "$tmp/repo" sparse-checkout set "/$skill_rel/"
+    git -C "$tmp/repo" checkout --quiet
+    skill_src="$tmp/repo/$skill_rel"
+    if [[ ! -f "$skill_src/SKILL.md" ]]; then
+        echo "cua-driver: $tag has no $skill_rel/SKILL.md; hub skill not changed" >&2
         exit 1
     fi
     rm -rf "$HUB_SKILL"
     mkdir -p "$HUB_SKILL"
-    cp -R "$tmp/$tag-skills/." "$HUB_SKILL/"
+    cp -R "$skill_src/." "$HUB_SKILL/"
     # Link the pack into ~/.hordo the way the ~/.hordo entry does (a real folder, one
     # link per file), and drop links to files the new pack no longer has. Not
     # `mise dot apply`: it covers every entry and stops on any unrelated conflict.

@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-29
+* 18:58 **Fix**: Update cua-driver.sh to fetch Skills/cua-driver via shallow sparse checkout at tag cua-driver-rs-v<version> (upstream removed the -skills.tar.gz release asset and the skills/update subcommands in 0.88.0), guard hand-install adoption on update subcommand presence, and update tools/dot-tasks.md.
+
 ## 2026-12-28
 * 22:50 **Update**: Removed remaining legacy codegraph references from default settings, auto-mode-rules hook, skills, dge-guard, opencode agents, and OKF docs; broadened setup-claude-mcp.sh to sync all hordo profile mcp.json files.
 * 01:02 **Update**: Upgrade panograph to v0.2.0 (hordo.lock 3d71ada, SQLite v3 + CSR v2)

@@ -79,21 +79,25 @@ and `dot:up` runs the same script. The script:
 1. Adopts an app installed by hand. `[bootstrap.brew] adopt` takes an existing
    app only when it is identical to the cask's download, so the script first runs
    `cua-driver update --apply` (the vendor updater, which keeps the privacy
-   grants) when the app exists and the cask is not installed.
+   grants) when the app exists, the cask is not installed, and the binary still
+   exposes `update` (`update` was removed in `0.88.0`).
 2. Runs `mise bootstrap packages apply` and `upgrade --yes` for the cask.
 3. Keeps `~/.local/bin/cua-driver` linked to the app, because MCP configs name
    that path, and disables telemetry.
-4. Replaces the ccp hub skill `hub/skills/cua-driver` with the
-   `cua-driver-rs-v<version>-skills.tar.gz` pack of the installed version, checked
-   against the release's `checksums.txt`, when the versions differ. It leaves the
-   change uncommitted for `dot:save`. The skill is a copy with no ccp source, so
-   `ccp source update` and `ccp hub update` never touch it.
+4. Replaces the ccp hub skill `hub/skills/cua-driver` via a shallow, blobless
+   sparse checkout of `libs/cua-driver/rust/Skills/cua-driver` at tag
+   `cua-driver-rs-v<version>` from `trycua/cua` when the versions differ
+   (upstream dropped both `cua-driver skills` and the
+   `cua-driver-rs-v<version>-skills.tar.gz` release asset in `0.88.0`). It leaves
+   the change uncommitted for `dot:save`. The skill is a copy with no ccp source,
+   so `ccp source update` and `ccp hub update` never touch it.
 5. Registers the `cua-computer-use` MCP server with Claude Code if missing, and
    prints the permission status. Grants still need `cua-driver permissions grant`,
    by hand, once per machine.
 
-The script does not use `cua-driver skills update`: that command also writes
-links into agent skill folders, which ccp owns.
+Upstream removed `cua-driver skills` in `0.88.0` (earlier versions wrote links
+into agent skill folders, which hordo owns), so fetching the tagged folder keeps
+all skill links owned by hordo.
 
 cua-driver is not a `[tools]` entry. The grants follow the bundle ID and signing
 team, not the path, but `cua-driver mcp` relaunches itself with
