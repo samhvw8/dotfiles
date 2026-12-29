@@ -15,7 +15,9 @@ binstall = true
 [settings.github]
 # Run the real gh binary, not the mise shim: the shim starts mise again,
 # and mise asks for a token again, which can loop without end.
-credential_command = '"$HOME"/.local/share/mise/installs/gh/latest/*/bin/gh auth token'
+# Pin GH_CONFIG_DIR to the global gh config so work folders with their own
+# GH_CONFIG_DIR still let mise authenticate as the personal account.
+credential_command = 'GH_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/gh" "$HOME"/.local/share/mise/installs/gh/latest/*/bin/gh auth token'
 
 [tools]
 go = { version = "latest", minimum_release_age = "0s" }

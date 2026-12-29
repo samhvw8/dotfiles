@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-29
+* 19:09 **Update**: Pin GH_CONFIG_DIR to global gh config in mise settings.github.credential_command (mise/config.toml), update home/.base.gitconfig credential comment, and update decisions/zsh-startup.md so work folders using an isolated GH_CONFIG_DIR keep mise on the personal GitHub account.
 * 18:58 **Fix**: Update cua-driver.sh to fetch Skills/cua-driver via shallow sparse checkout at tag cua-driver-rs-v<version> (upstream removed the -skills.tar.gz release asset and the skills/update subcommands in 0.88.0), guard hand-install adoption on update subcommand presence, and update tools/dot-tasks.md.
 
 ## 2026-12-28
