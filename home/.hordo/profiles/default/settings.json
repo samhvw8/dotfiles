@@ -66,7 +66,7 @@
       {
         "hooks": [
           {
-            "command": "if [ -x \"$HOME/.local/bin/harness-ops\" ]; then exec \"$HOME/.local/bin/harness-ops\" hook post-compact; else exec harness-ops hook post-compact; fi",
+            "command": "if [ -x \"$HOME/.local/share/mise/shims/harness-ops\" ]; then exec \"$HOME/.local/share/mise/shims/harness-ops\" hook post-compact; else exec harness-ops hook post-compact; fi",
             "timeout": 5,
             "type": "command"
           }
@@ -168,7 +168,7 @@
       {
         "hooks": [
           {
-            "command": "if [ -x \"$HOME/.local/bin/harness-ops\" ]; then exec \"$HOME/.local/bin/harness-ops\" hook session-start; else exec harness-ops hook session-start; fi",
+            "command": "if [ -x \"$HOME/.local/share/mise/shims/harness-ops\" ]; then exec \"$HOME/.local/share/mise/shims/harness-ops\" hook session-start; else exec harness-ops hook session-start; fi",
             "timeout": 5,
             "type": "command"
           }
@@ -226,7 +226,7 @@
       {
         "hooks": [
           {
-            "command": "if [ -x \"$HOME/.local/bin/harness-ops\" ]; then exec \"$HOME/.local/bin/harness-ops\" hook prompt; else exec harness-ops hook prompt; fi",
+            "command": "if [ -x \"$HOME/.local/share/mise/shims/harness-ops\" ]; then exec \"$HOME/.local/share/mise/shims/harness-ops\" hook prompt; else exec harness-ops hook prompt; fi",
             "timeout": 5,
             "type": "command"
           }
