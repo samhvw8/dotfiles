@@ -40,7 +40,7 @@ fi
 
 # panograph owns its opencode, omp and pi adapters: written from the binary, so they match its version.
 if command -v pano >/dev/null 2>&1; then
-    run_step "pano install" pano install --harness opencode,omp,pi --no-mcp --replace-codegraph --yes --force
+    run_step "pano install" pano install --harness opencode,omp,pi --no-mcp --yes --force
 else
     echo "pano not installed; skipped the panograph adapters"
 fi
