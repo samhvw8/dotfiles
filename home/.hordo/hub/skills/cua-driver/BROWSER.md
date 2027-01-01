@@ -4,10 +4,13 @@ Use this guide for page content in Chromium-family browsers and Electron when pa
 
 ## Default MCP
 
+**Known issue in 0.88.0:** the packed `browser` tool cannot attach to a visible browser or start an isolated one. Both fail with `Browser targets require a named session` ([#11093](https://github.com/trycua/cua/issues/11093)). If you see that error, do not retry: use `computer`, or the full registry (`cua-driver mcp --legacy-mcp` or the CLI) with a named session.
+
 Check `browser.cdp` in `apps({})` for the intended app's front window:
 
 - `grant_required` or `unavailable`: select the PID with `apps({"select":PID})` and use `computer`. Standard mode needs a runtime grant for an existing profile: either run `cua-driver grant existing-profile` interactively (no restart, optionally scoped with `--browser` and `--ttl`) or start the driver with `--grant existing-profile`. Bounded mode needs a matching approved manifest.
-- `endpoint_required` or `attached`: call `browser({})` to read the selected or frontmost supported browser. If remote debugging is off, only the user can turn it on at `chrome://inspect/#remote-debugging`; use `computer` until then. `browser` never launches an isolated browser.
+- `endpoint_required` or `attached`: on a fresh connection, call `browser({})` to read the selected or frontmost supported browser without launching one. If remote debugging is off, only the user can turn it on at `chrome://inspect/#remote-debugging`; use `computer` until then.
+- For a driver-owned browser, explicitly call `browser({"profile":"isolated"})` for a throwaway profile or `browser({"profile":"isolated:work"})` for a named, reusable profile. The host must allow the launch and any applicable manifest must cover the requested profile and tools.
 
 Pass exactly one selector (`{"pid":844}` or exact `{"app":"Google Chrome"}`) to select and act in one call; use `pid` when several processes share a name. That process also becomes the selection for `computer`. With host permission, the driver can focus the window for the DevTools prompt; if window order is ambiguous, bring the intended window forward with permission.
 
@@ -28,6 +31,28 @@ Each turn returns tabs, URL, title, scroll position, focus, controls, and page t
 ```
 
 ### CLI and legacy MCP
+
+#### Native tabs
+
+Open a web URL in the OS default browser with
+`launch_app({"urls":["https://example.org/"]})`. Respect `app_excluded` and
+any background activation refusal. Use the native window ID and owning
+PID from `list_windows`. For CLI calls, keep the same named `session` on
+both requests so the reference stays valid.
+
+1. Call `browser_window_tabs({"session":"tabs","pid":42,"window_id":123})`. Only an
+   `available` result can include tab labels and a sanitized page origin.
+   Leave private windows alone. An `unknown` result means the accessibility
+   provider could not verify the strip.
+2. To switch tabs, pass an exact returned reference to
+   `select_browser_tab({"session":"tabs","pid":42,"window_id":123,"tab_ref":"TAB_REF"})`
+   in the same session. The window may activate. Re-read after a stale
+   reference or unconfirmed selection.
+
+These calls use native accessibility and never attach a debugger. CDP
+target IDs and native tab references belong to separate interfaces.
+
+#### Browser debugging
 
 The CLI, SDK, and full MCP registry expose `browser_prepare`, `get_browser_state`, and `browser_cdp`. Replace sample IDs in the examples below with returned values, and pass a non-empty, non-`default` `session` on every call (`start_session` is optional except to revive an ended name):
 
