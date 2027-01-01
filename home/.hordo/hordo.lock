@@ -5,7 +5,7 @@ version = 1
 
 [sources]
 [sources.'Derrors/iphone-control']
-commit = 'd7c5195179c2f86dbbdbcaaef1dbc524ff847bee'
+commit = '922017b6c8d437c006da1e79a990cf5ac486a698'
 
 [sources.'alchaincyf/huashu-design']
 commit = '186aea4961e30b8104580717fddaa034828336b8'
@@ -14,19 +14,19 @@ commit = '186aea4961e30b8104580717fddaa034828336b8'
 commit = '719bc4d770751e89b8937629f83a2f87bcdef070'
 
 [sources.'cathrynlavery/diagram-design']
-commit = '917cb1c9ad547d7a30fa8be2cfbc2e94ec5c49cb'
+commit = 'd11bed3ec1e1da14d7c35999b493090a4f28f69a'
 
 [sources.'cursor/plugins']
-commit = '21a2ea88a5d73022a8f8079f6a710399e343113b'
+commit = '6806285baa693aa11896f68bdb1b9d12d54ff779'
 
 [sources.'elayadesign/ai-design-skills']
 commit = '456d9e0d3e2d84c748bb143c6ca3d90c45e16213'
 
 [sources.'morluto/rea']
-commit = '6b60e2c25387557a1347c9308ab1860f5ecd16b3'
+commit = 'ec47190da03da0f7022cb23c2f8bcf3c95c120a9'
 
 [sources.'pbakaus/impeccable']
-commit = '814eac1833422d0d17069e36d81cffcf32acd73e'
+commit = '992e025dd2c1b4e8e85a8abbbbc409810e808e47'
 
 [sources.'samhvw8/eleganchart']
 commit = '9d51b3edde84c4f5605547e1161974cdd06f66d6'
@@ -38,16 +38,16 @@ commit = 'fb4f510d586f995c94876af287b9b6e10d325d4a'
 commit = '592bcee137c98b8a7a47aec303f6c55ec5f566cc'
 
 [sources.'samhvw8/panograph']
-commit = '08a68c2336ee70f3544f0ea7c089bc5317a689b7'
+commit = 'b85ffe234f8ceb5b85ff3867b925d1fd01d4e3ee'
 
 [sources.'samhvw8/skills-lab-public']
 commit = '1871f6cbe92a7df4922aaa4dedb388eaac6a8d24'
 
 [sources.'samhvw8/termctl']
-commit = '5e360d36472c27311978d448d82ecb588515e3bb'
+commit = '8e15be37cbff0a35beefa283df6c7f5a649370b9'
 
 [sources.'samhvw8/thinking-skills']
 commit = '7470784cd78604f65e7a505095b960edbd174bce'
 
 [sources.'typesafe-ai/skills']
-commit = '302eea662c54bca6730873fe245bec1d69ebc23d'
+commit = 'd8e0c1cf5c4f896804ce8498ea2a989af1aacdac'
