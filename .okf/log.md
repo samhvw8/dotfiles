@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2027-01-02
+* 22:43 **Update**: Document Herdr/Rex mod and adapter sync in README.md and tools/herdr.md (tools/herdr.md)
 * 22:04 **Update**: Sync termctl Herdr mods and Rex plugin in dot:up and dot:update, and update hordo source lockfile to termctl v0.35.1 (tools/dot-tasks.md)
 
 ## 2027-01-01
