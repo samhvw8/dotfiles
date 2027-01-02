@@ -1,5 +1,8 @@
 # Update Log
 
+## 2027-01-02
+* 22:04 **Update**: Sync termctl Herdr mods and Rex plugin in dot:up and dot:update, and update hordo source lockfile to termctl v0.35.1 (tools/dot-tasks.md)
+
 ## 2027-01-01
 * 08:39 **Update**: Drop removed --replace-codegraph flag from pano install in dot:up and dot:update
 

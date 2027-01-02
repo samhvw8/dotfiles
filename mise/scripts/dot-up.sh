@@ -45,6 +45,20 @@ else
     echo "pano not installed; skipped the panograph adapters"
 fi
 
+# harness-ops owns the Herdr desktop mods and Rex Lua plugin: written from the binary, so they match its version.
+if command -v harness-ops >/dev/null 2>&1; then
+    if [ -d "$HOME/.config/herdr-app" ] || [ -d /Applications/Herdr.app ]; then
+        run_step "herdr-mod install" harness-ops herdr-mod install
+    fi
+    if [ -d "$HOME/.config/rex" ] || [ -d /Applications/Rex.app ]; then
+        if command -v rex >/dev/null 2>&1 || [ -x "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex" ]; then
+            run_step "rex-mod install" harness-ops rex-mod install --wire --reload --force
+        else
+            run_step "rex-mod install" harness-ops rex-mod install --wire --force
+        fi
+    fi
+fi
+
 # cua-driver is a cask, which mise up does not touch, and its hub skill is a copy that must match
 # the binary. Only where the app is installed.
 if [ -d /Applications/CuaDriver.app ]; then
