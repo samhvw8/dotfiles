@@ -22,6 +22,9 @@ commit = 'a5edb84a705ff364f9892d4489bde657e4a99cfe'
 [sources.'elayadesign/ai-design-skills']
 commit = '456d9e0d3e2d84c748bb143c6ca3d90c45e16213'
 
+[sources.'janestreet/agent_skills']
+commit = '45a7e47ad18b692e0df94df5619bc38b482f3d51'
+
 [sources.'morluto/rea']
 commit = 'ec47190da03da0f7022cb23c2f8bcf3c95c120a9'
 

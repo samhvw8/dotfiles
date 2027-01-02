@@ -57,6 +57,14 @@ path = 'sources/elayadesign--ai-design-skills'
 ref = 'main'
 installed = ['skills/landing-page-design']
 
+[sources.'janestreet/agent_skills']
+registry = 'manual'
+provider = 'git'
+url = 'https://github.com/janestreet/agent_skills'
+path = 'sources/janestreet--agent_skills'
+ref = 'master'
+installed = ['skills/socratic-tutor']
+
 [sources.'morluto/rea']
 registry = 'github'
 provider = 'git'
